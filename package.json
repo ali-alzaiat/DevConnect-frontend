@@ -16,7 +16,6 @@
     "test-storybook": "test-storybook"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.4.0",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@hookform/resolvers": "^5.0.1",
@@ -28,7 +27,6 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.3.0",
     "lucide-react": "^1.94.0",
-    "msw": "^2.14.6",
     "radix-ui": "^1.9.1",
     "react": "^19.0.0",
     "react-day-picker": "^10.0.1",
@@ -48,6 +46,7 @@
     "@commitlint/cli": "^21.0.1",
     "@commitlint/config-conventional": "^21.0.1",
     "@eslint/js": "^9.22.0",
+    "@faker-js/faker": "^10.4.0",
     "@rolldown/plugin-babel": "^0.2.3",
     "@storybook/addon-essentials": "^8.6.18",
     "@storybook/addon-interactions": "^8.6.18",
@@ -83,6 +82,7 @@
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.0.5",
+    "msw": "^2.14.6",
     "orval": "^8.13.0",
     "postcss": "^8.5.3",
     "prettier": "^3.8.3",
