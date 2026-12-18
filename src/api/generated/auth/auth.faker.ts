@@ -7,13 +7,27 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { LoginResponseDto, UserResponseDTO } from '../../model';
+import type { LoginResponseDto, MessageResponseDto, UserResponseDTO } from '../../model';
 
 export const getLoginResponseMock = (
   overrideResponse: Partial<Extract<LoginResponseDto, object>> = {}
 ): LoginResponseDto => ({
   token: faker.string.alpha({ length: { min: 10, max: 20 } }),
   user: {},
+  ...overrideResponse
+});
+
+export const getForgotPasswordResponseMock = (
+  overrideResponse: Partial<Extract<MessageResponseDto, object>> = {}
+): MessageResponseDto => ({
+  message: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  ...overrideResponse
+});
+
+export const getResetPasswordResponseMock = (
+  overrideResponse: Partial<Extract<MessageResponseDto, object>> = {}
+): MessageResponseDto => ({
+  message: faker.string.alpha({ length: { min: 10, max: 20 } }),
   ...overrideResponse
 });
 
