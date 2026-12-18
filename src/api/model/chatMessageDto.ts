@@ -10,8 +10,16 @@ import type { ChatUserDto } from './chatUserDto';
 export interface ChatMessageDto {
   id: number;
   chatId: number;
+  /** Empty when the message was deleted */
   content: string;
   createdAt: string;
+  /**
+   * When the author last edited the message
+   * @nullable
+   */
+  editedAt: string | null;
+  /** True when the author deleted the message */
+  deleted: boolean;
   /**
    * Null when the author account was deleted
    * @nullable

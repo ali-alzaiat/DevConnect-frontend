@@ -15,7 +15,8 @@ import type {
   ChatPageDto,
   ChatResponseDto,
   ChatUserDto,
-  MessagePageDto
+  MessagePageDto,
+  UnreadTotalDto
 } from '../../model';
 
 export const getGetChatsResponseMock = (
@@ -39,6 +40,11 @@ export const getGetChatsResponseMock = (
           chatId: faker.number.float({ fractionDigits: 2 }),
           content: faker.string.alpha({ length: { min: 10, max: 20 } }),
           createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          editedAt: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+            null
+          ]),
+          deleted: faker.datatype.boolean(),
           author: faker.helpers.arrayElement([
             {
               ...{
@@ -85,6 +91,14 @@ export const getCreateChatResponseMock = (
             chatId: faker.number.float({ fractionDigits: 2 }),
             content: faker.string.alpha({ length: { min: 10, max: 20 } }),
             createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+            editedAt: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                faker.date.past().toISOString().slice(0, 19) + 'Z',
+                null
+              ]),
+              null
+            ]),
+            deleted: faker.datatype.boolean(),
             author: faker.helpers.arrayElement([
               {
                 ...{
@@ -121,6 +135,14 @@ export const getCreateChatResponseMock = (
             chatId: faker.number.float({ fractionDigits: 2 }),
             content: faker.string.alpha({ length: { min: 10, max: 20 } }),
             createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+            editedAt: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                faker.date.past().toISOString().slice(0, 19) + 'Z',
+                null
+              ]),
+              null
+            ]),
+            deleted: faker.datatype.boolean(),
             author: faker.helpers.arrayElement([
               {
                 ...{
@@ -147,6 +169,10 @@ export const getFindPeopleResponseMock = (): ChatUserDto[] =>
     name: faker.string.alpha({ length: { min: 10, max: 20 } })
   }));
 
+export const getGetUnreadTotalResponseMock = (
+  overrideResponse: Partial<Extract<UnreadTotalDto, object>> = {}
+): UnreadTotalDto => ({ total: faker.number.float({ fractionDigits: 2 }), ...overrideResponse });
+
 export const getGetChatResponseMock = (
   overrideResponse: Partial<Extract<ChatResponseDto, object>> = {}
 ): ChatResponseDto => ({
@@ -167,6 +193,11 @@ export const getGetChatResponseMock = (
         chatId: faker.number.float({ fractionDigits: 2 }),
         content: faker.string.alpha({ length: { min: 10, max: 20 } }),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        editedAt: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          null
+        ]),
+        deleted: faker.datatype.boolean(),
         author: faker.helpers.arrayElement([
           {
             ...{
@@ -194,6 +225,11 @@ export const getGetMessagesResponseMock = (
     chatId: faker.number.float({ fractionDigits: 2 }),
     content: faker.string.alpha({ length: { min: 10, max: 20 } }),
     createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    editedAt: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+      null
+    ]),
+    deleted: faker.datatype.boolean(),
     author: faker.helpers.arrayElement([
       {
         ...{
@@ -218,6 +254,59 @@ export const getSendMessageResponseMock = (
   chatId: faker.number.float({ fractionDigits: 2 }),
   content: faker.string.alpha({ length: { min: 10, max: 20 } }),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  editedAt: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+    null
+  ]),
+  deleted: faker.datatype.boolean(),
+  author: faker.helpers.arrayElement([
+    {
+      ...{
+        id: faker.number.float({ fractionDigits: 2 }),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    null
+  ]),
+  ...overrideResponse
+});
+
+export const getEditMessageResponseMock = (
+  overrideResponse: Partial<Extract<ChatMessageDto, object>> = {}
+): ChatMessageDto => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  chatId: faker.number.float({ fractionDigits: 2 }),
+  content: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  editedAt: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+    null
+  ]),
+  deleted: faker.datatype.boolean(),
+  author: faker.helpers.arrayElement([
+    {
+      ...{
+        id: faker.number.float({ fractionDigits: 2 }),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    null
+  ]),
+  ...overrideResponse
+});
+
+export const getDeleteMessageResponseMock = (
+  overrideResponse: Partial<Extract<ChatMessageDto, object>> = {}
+): ChatMessageDto => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  chatId: faker.number.float({ fractionDigits: 2 }),
+  content: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  editedAt: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+    null
+  ]),
+  deleted: faker.datatype.boolean(),
   author: faker.helpers.arrayElement([
     {
       ...{
@@ -300,6 +389,30 @@ export const getFindPeopleMockHandler = (
   );
 };
 
+export const getGetUnreadTotalMockHandler = (
+  overrideResponse?:
+    | UnreadTotalDto
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0]
+      ) => Promise<UnreadTotalDto> | UnreadTotalDto),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/v1/chat/unread',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetUnreadTotalResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
 export const getGetChatMockHandler = (
   overrideResponse?:
     | ChatResponseDto
@@ -372,6 +485,73 @@ export const getSendMessageMockHandler = (
   );
 };
 
+export const getEditMessageMockHandler = (
+  overrideResponse?:
+    | ChatMessageDto
+    | ((
+        info: Parameters<Parameters<typeof http.patch>[1]>[0]
+      ) => Promise<ChatMessageDto> | ChatMessageDto),
+  options?: RequestHandlerOptions
+) => {
+  return http.patch(
+    '*/v1/chat/:id/messages/:messageId',
+    async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getEditMessageResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
+export const getDeleteMessageMockHandler = (
+  overrideResponse?:
+    | ChatMessageDto
+    | ((
+        info: Parameters<Parameters<typeof http.delete>[1]>[0]
+      ) => Promise<ChatMessageDto> | ChatMessageDto),
+  options?: RequestHandlerOptions
+) => {
+  return http.delete(
+    '*/v1/chat/:id/messages/:messageId',
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDeleteMessageResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
+export const getLeaveChatMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions
+) => {
+  return http.delete(
+    '*/v1/chat/:id/members/me',
+    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options
+  );
+};
+
 export const getMarkReadMockHandler = (
   overrideResponse?:
     | void
@@ -394,8 +574,12 @@ export const getChatsMock = () => [
   getGetChatsMockHandler(),
   getCreateChatMockHandler(),
   getFindPeopleMockHandler(),
+  getGetUnreadTotalMockHandler(),
   getGetChatMockHandler(),
   getGetMessagesMockHandler(),
   getSendMessageMockHandler(),
+  getEditMessageMockHandler(),
+  getDeleteMessageMockHandler(),
+  getLeaveChatMockHandler(),
   getMarkReadMockHandler()
 ];

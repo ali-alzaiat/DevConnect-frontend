@@ -27,12 +27,14 @@ import type {
   ChatResponseDto,
   ChatUserDto,
   CreateChatDto,
+  EditMessageDto,
   FindPeopleParams,
   GetChatsParams,
   GetMessagesParams,
   MarkReadDto,
   MessagePageDto,
-  SendMessageDto
+  SendMessageDto,
+  UnreadTotalDto
 } from '../../model';
 
 import { customFetch } from '../../../../axios-instance';
@@ -320,6 +322,113 @@ export function useFindPeople<TData = Awaited<ReturnType<typeof findPeople>>, TE
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getFindPeopleQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Count unread messages across all of the user's chats
+ */
+export const getUnreadTotal = (
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<UnreadTotalDto>({ url: `/v1/chat/unread`, method: 'GET', signal }, options);
+};
+
+export const getGetUnreadTotalQueryKey = () => {
+  return [`/v1/chat/unread`] as const;
+};
+
+export const getGetUnreadTotalQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUnreadTotal>>,
+  TError = unknown
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadTotal>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetUnreadTotalQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getUnreadTotal>>> = ({ signal }) =>
+    getUnreadTotal(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getUnreadTotal>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetUnreadTotalQueryResult = NonNullable<Awaited<ReturnType<typeof getUnreadTotal>>>;
+export type GetUnreadTotalQueryError = unknown;
+
+export function useGetUnreadTotal<
+  TData = Awaited<ReturnType<typeof getUnreadTotal>>,
+  TError = unknown
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadTotal>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUnreadTotal>>,
+          TError,
+          Awaited<ReturnType<typeof getUnreadTotal>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetUnreadTotal<
+  TData = Awaited<ReturnType<typeof getUnreadTotal>>,
+  TError = unknown
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadTotal>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUnreadTotal>>,
+          TError,
+          Awaited<ReturnType<typeof getUnreadTotal>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetUnreadTotal<
+  TData = Awaited<ReturnType<typeof getUnreadTotal>>,
+  TError = unknown
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadTotal>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Count unread messages across all of the user's chats
+ */
+
+export function useGetUnreadTotal<
+  TData = Awaited<ReturnType<typeof getUnreadTotal>>,
+  TError = unknown
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getUnreadTotal>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetUnreadTotalQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -625,6 +734,222 @@ export const useSendMessage = <TError = void, TContext = unknown>(
   TContext
 > => {
   return useMutation(getSendMessageMutationOptions(options), queryClient);
+};
+/**
+ * @summary Edit one of your own messages
+ */
+export const editMessage = (
+  id: number,
+  messageId: number,
+  editMessageDto: EditMessageDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<ChatMessageDto>(
+    {
+      url: `/v1/chat/${id}/messages/${messageId}`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: editMessageDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getEditMessageMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof editMessage>>,
+    TError,
+    { id: number; messageId: number; data: EditMessageDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof editMessage>>,
+  TError,
+  { id: number; messageId: number; data: EditMessageDto },
+  TContext
+> => {
+  const mutationKey = ['editMessage'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof editMessage>>,
+    { id: number; messageId: number; data: EditMessageDto }
+  > = (props) => {
+    const { id, messageId, data } = props ?? {};
+
+    return editMessage(id, messageId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EditMessageMutationResult = NonNullable<Awaited<ReturnType<typeof editMessage>>>;
+export type EditMessageMutationBody = EditMessageDto;
+export type EditMessageMutationError = void;
+
+/**
+ * @summary Edit one of your own messages
+ */
+export const useEditMessage = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof editMessage>>,
+      TError,
+      { id: number; messageId: number; data: EditMessageDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof editMessage>>,
+  TError,
+  { id: number; messageId: number; data: EditMessageDto },
+  TContext
+> => {
+  return useMutation(getEditMessageMutationOptions(options), queryClient);
+};
+/**
+ * The message stays in the history as deleted, with its content removed.
+ * @summary Delete one of your own messages
+ */
+export const deleteMessage = (
+  id: number,
+  messageId: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<ChatMessageDto>(
+    { url: `/v1/chat/${id}/messages/${messageId}`, method: 'DELETE', signal },
+    options
+  );
+};
+
+export const getDeleteMessageMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteMessage>>,
+    TError,
+    { id: number; messageId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteMessage>>,
+  TError,
+  { id: number; messageId: number },
+  TContext
+> => {
+  const mutationKey = ['deleteMessage'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteMessage>>,
+    { id: number; messageId: number }
+  > = (props) => {
+    const { id, messageId } = props ?? {};
+
+    return deleteMessage(id, messageId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteMessageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMessage>>>;
+
+export type DeleteMessageMutationError = void;
+
+/**
+ * @summary Delete one of your own messages
+ */
+export const useDeleteMessage = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteMessage>>,
+      TError,
+      { id: number; messageId: number },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteMessage>>,
+  TError,
+  { id: number; messageId: number },
+  TContext
+> => {
+  return useMutation(getDeleteMessageMutationOptions(options), queryClient);
+};
+/**
+ * A group is deleted when its last member leaves.
+ * @summary Leave a group chat
+ */
+export const leaveChat = (
+  id: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<void>({ url: `/v1/chat/${id}/members/me`, method: 'DELETE', signal }, options);
+};
+
+export const getLeaveChatMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof leaveChat>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<Awaited<ReturnType<typeof leaveChat>>, TError, { id: number }, TContext> => {
+  const mutationKey = ['leaveChat'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof leaveChat>>, { id: number }> = (
+    props
+  ) => {
+    const { id } = props ?? {};
+
+    return leaveChat(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LeaveChatMutationResult = NonNullable<Awaited<ReturnType<typeof leaveChat>>>;
+
+export type LeaveChatMutationError = void;
+
+/**
+ * @summary Leave a group chat
+ */
+export const useLeaveChat = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof leaveChat>>,
+      TError,
+      { id: number },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof leaveChat>>, TError, { id: number }, TContext> => {
+  return useMutation(getLeaveChatMutationOptions(options), queryClient);
 };
 /**
  * @summary Mark a chat as read, up to a message or entirely

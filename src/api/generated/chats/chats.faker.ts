@@ -12,7 +12,8 @@ import type {
   ChatPageDto,
   ChatResponseDto,
   ChatUserDto,
-  MessagePageDto
+  MessagePageDto,
+  UnreadTotalDto
 } from '../../model';
 
 export const getGetChatsResponseMock = (
@@ -36,6 +37,11 @@ export const getGetChatsResponseMock = (
           chatId: faker.number.float({ fractionDigits: 2 }),
           content: faker.string.alpha({ length: { min: 10, max: 20 } }),
           createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          editedAt: faker.helpers.arrayElement([
+            faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+            null
+          ]),
+          deleted: faker.datatype.boolean(),
           author: faker.helpers.arrayElement([
             {
               ...{
@@ -82,6 +88,14 @@ export const getCreateChatResponseMock = (
             chatId: faker.number.float({ fractionDigits: 2 }),
             content: faker.string.alpha({ length: { min: 10, max: 20 } }),
             createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+            editedAt: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                faker.date.past().toISOString().slice(0, 19) + 'Z',
+                null
+              ]),
+              null
+            ]),
+            deleted: faker.datatype.boolean(),
             author: faker.helpers.arrayElement([
               {
                 ...{
@@ -118,6 +132,14 @@ export const getCreateChatResponseMock = (
             chatId: faker.number.float({ fractionDigits: 2 }),
             content: faker.string.alpha({ length: { min: 10, max: 20 } }),
             createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+            editedAt: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                faker.date.past().toISOString().slice(0, 19) + 'Z',
+                null
+              ]),
+              null
+            ]),
+            deleted: faker.datatype.boolean(),
             author: faker.helpers.arrayElement([
               {
                 ...{
@@ -144,6 +166,10 @@ export const getFindPeopleResponseMock = (): ChatUserDto[] =>
     name: faker.string.alpha({ length: { min: 10, max: 20 } })
   }));
 
+export const getGetUnreadTotalResponseMock = (
+  overrideResponse: Partial<Extract<UnreadTotalDto, object>> = {}
+): UnreadTotalDto => ({ total: faker.number.float({ fractionDigits: 2 }), ...overrideResponse });
+
 export const getGetChatResponseMock = (
   overrideResponse: Partial<Extract<ChatResponseDto, object>> = {}
 ): ChatResponseDto => ({
@@ -164,6 +190,11 @@ export const getGetChatResponseMock = (
         chatId: faker.number.float({ fractionDigits: 2 }),
         content: faker.string.alpha({ length: { min: 10, max: 20 } }),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        editedAt: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+          null
+        ]),
+        deleted: faker.datatype.boolean(),
         author: faker.helpers.arrayElement([
           {
             ...{
@@ -191,6 +222,11 @@ export const getGetMessagesResponseMock = (
     chatId: faker.number.float({ fractionDigits: 2 }),
     content: faker.string.alpha({ length: { min: 10, max: 20 } }),
     createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    editedAt: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+      null
+    ]),
+    deleted: faker.datatype.boolean(),
     author: faker.helpers.arrayElement([
       {
         ...{
@@ -215,6 +251,59 @@ export const getSendMessageResponseMock = (
   chatId: faker.number.float({ fractionDigits: 2 }),
   content: faker.string.alpha({ length: { min: 10, max: 20 } }),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  editedAt: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+    null
+  ]),
+  deleted: faker.datatype.boolean(),
+  author: faker.helpers.arrayElement([
+    {
+      ...{
+        id: faker.number.float({ fractionDigits: 2 }),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    null
+  ]),
+  ...overrideResponse
+});
+
+export const getEditMessageResponseMock = (
+  overrideResponse: Partial<Extract<ChatMessageDto, object>> = {}
+): ChatMessageDto => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  chatId: faker.number.float({ fractionDigits: 2 }),
+  content: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  editedAt: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+    null
+  ]),
+  deleted: faker.datatype.boolean(),
+  author: faker.helpers.arrayElement([
+    {
+      ...{
+        id: faker.number.float({ fractionDigits: 2 }),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    null
+  ]),
+  ...overrideResponse
+});
+
+export const getDeleteMessageResponseMock = (
+  overrideResponse: Partial<Extract<ChatMessageDto, object>> = {}
+): ChatMessageDto => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  chatId: faker.number.float({ fractionDigits: 2 }),
+  content: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  editedAt: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]),
+    null
+  ]),
+  deleted: faker.datatype.boolean(),
   author: faker.helpers.arrayElement([
     {
       ...{
