@@ -55,7 +55,7 @@ export const login = (
   );
 };
 
-export const getLoginMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getLoginMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof login>>,
     TError,
@@ -84,12 +84,12 @@ export const getLoginMutationOptions = <TError = unknown, TContext = unknown>(op
 
 export type LoginMutationResult = NonNullable<Awaited<ReturnType<typeof login>>>;
 export type LoginMutationBody = LoginDto;
-export type LoginMutationError = unknown;
+export type LoginMutationError = void;
 
 /**
  * @summary Login
  */
-export const useLogin = <TError = unknown, TContext = unknown>(
+export const useLogin = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof login>>,
@@ -123,7 +123,7 @@ export const signup = (
   );
 };
 
-export const getSignupMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getSignupMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof signup>>,
     TError,
@@ -157,12 +157,12 @@ export const getSignupMutationOptions = <TError = unknown, TContext = unknown>(o
 
 export type SignupMutationResult = NonNullable<Awaited<ReturnType<typeof signup>>>;
 export type SignupMutationBody = SignupDto;
-export type SignupMutationError = unknown;
+export type SignupMutationError = void;
 
 /**
  * @summary Signup
  */
-export const useSignup = <TError = unknown, TContext = unknown>(
+export const useSignup = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof signup>>,
@@ -196,7 +196,7 @@ export const forgotPassword = (
   );
 };
 
-export const getForgotPasswordMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getForgotPasswordMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof forgotPassword>>,
     TError,
@@ -231,12 +231,12 @@ export const getForgotPasswordMutationOptions = <TError = unknown, TContext = un
 
 export type ForgotPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof forgotPassword>>>;
 export type ForgotPasswordMutationBody = ForgotPasswordDto;
-export type ForgotPasswordMutationError = unknown;
+export type ForgotPasswordMutationError = void;
 
 /**
  * @summary Request a password reset link by email
  */
-export const useForgotPassword = <TError = unknown, TContext = unknown>(
+export const useForgotPassword = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof forgotPassword>>,

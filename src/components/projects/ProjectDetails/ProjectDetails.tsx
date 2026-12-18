@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -12,10 +13,15 @@ import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import { countTaskStatuses } from '@/lib/projectUtils';
 import { getPersonId, getPersonName } from '@/lib/utils';
+import { useAiEnabled } from '@/hooks/api/useAiEnabled';
+import AiActionButton from '@/components/ai/AiActionButton';
+import SuggestTasksDialog from '@/components/ai/SuggestTasksDialog';
 
 const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { data: project, isLoading, isError } = useGetProjectById(Number(id));
+  const aiEnabled = useAiEnabled();
+  const [suggestOpen, setSuggestOpen] = useState(false);
 
   if (isLoading || isError || !project) {
     return (
@@ -64,8 +70,20 @@ const ProjectDetails = () => {
               />
             </span>
           }
+          actions={
+            aiEnabled && (
+              <AiActionButton label="Suggest tasks" onClick={() => setSuggestOpen(true)} />
+            )
+          }
         />
         <ProjectDetailsContent tasks={project.tasks ?? []} />
+        {aiEnabled && (
+          <SuggestTasksDialog
+            projectId={project.id}
+            open={suggestOpen}
+            onOpenChange={setSuggestOpen}
+          />
+        )}
       </Page>
     </DndProvider>
   );
