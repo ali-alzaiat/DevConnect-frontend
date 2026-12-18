@@ -10,8 +10,11 @@ import PageHeader from '@/components/general/PageHeader';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
+import GithubMark from '@/components/general/GithubMark';
+import { githubProfileUrl } from '@/lib/githubSignIn';
 import KindIcon, { type ContentKind } from '@/components/general/KindIcon';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import EditProfileDialog from './EditProfileDialog';
 import DeleteAccountDialog from './DeleteAccountDialog';
 
@@ -57,6 +60,7 @@ const Profile = () => {
             <InitialsAvatar
               name={user.name}
               index={user.id}
+              src={user.avatarUrl}
               className="size-16 rounded-xl sm:size-20"
               textSize="text-2xl"
               hideTooltip
@@ -71,7 +75,12 @@ const Profile = () => {
         }
       />
 
-      <dl className="grid gap-x-8 gap-y-5 border-y py-6 sm:grid-cols-3">
+      <dl
+        className={cn(
+          'grid gap-x-8 gap-y-5 border-y py-6',
+          user.githubUsername ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+        )}
+      >
         <div>
           <dt className="text-sm text-muted-foreground">Email</dt>
           <dd className="mt-1 truncate font-medium">{user.email}</dd>
@@ -84,6 +93,22 @@ const Profile = () => {
           <dt className="text-sm text-muted-foreground">Member since</dt>
           <dd className="mt-1 font-medium">{formatDate(user.createdAt)}</dd>
         </div>
+        {user.githubUsername && (
+          <div>
+            <dt className="text-sm text-muted-foreground">GitHub</dt>
+            <dd className="mt-1 truncate font-medium">
+              <a
+                href={githubProfileUrl(user.githubUsername)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+              >
+                <GithubMark className="size-4" />
+                {user.githubUsername}
+              </a>
+            </dd>
+          </div>
+        )}
       </dl>
 
       <section className="mt-10" aria-labelledby="profile-work">
