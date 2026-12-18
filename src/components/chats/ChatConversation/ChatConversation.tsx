@@ -6,7 +6,6 @@ import InitialsAvatar from '@/components/general/InitialsAvatar';
 import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { useOnVisible } from '@/hooks/useOnVisible';
 import { formatMessageTime, getChatStatus } from '@/lib/chatUtils';
 
@@ -103,16 +102,10 @@ const ChatConversation = ({
         ) : (
           <>
             {hasOlder && <div ref={topRef} aria-hidden />}
-            {hasOlder && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="self-center"
-                disabled={isLoadingOlder}
-                onClick={onLoadOlder}
-              >
-                {isLoadingOlder ? 'Loading...' : 'Load earlier messages'}
-              </Button>
+            {isLoadingOlder && (
+              <p className="self-center text-xs text-muted-foreground" role="status">
+                Loading earlier messages...
+              </p>
             )}
             {messages.map((message) => {
               const mine = message.author?.id === currentUserId;

@@ -60,7 +60,16 @@ describe('ChatConversation', () => {
     expect(screen.getByText('No messages yet')).toBeTruthy();
   });
 
-  it('offers to load earlier messages', () => {
+  it('loads earlier messages when the top of the list scrolls into view', () => {
+    let trigger: IntersectionObserverCallback = () => {};
+    const original = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = class {
+      constructor(cb: IntersectionObserverCallback) {
+        trigger = cb;
+      }
+      observe() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
     const onLoadOlder = vi.fn();
     render(
       <ChatConversation
@@ -72,7 +81,23 @@ describe('ChatConversation', () => {
         onSend={vi.fn()}
       />
     );
-    fireEvent.click(screen.getByText('Load earlier messages'));
-    expect(onLoadOlder).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /earlier messages/i })).toBeNull();
+    trigger([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+    expect(onLoadOlder).toHaveBeenCalledTimes(1);
+    globalThis.IntersectionObserver = original;
+  });
+
+  it('shows a loading line while earlier messages load', () => {
+    render(
+      <ChatConversation
+        chat={chat}
+        messages={messages}
+        currentUserId={1}
+        hasOlder
+        isLoadingOlder
+        onSend={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('status').textContent).toBe('Loading earlier messages...');
   });
 });
