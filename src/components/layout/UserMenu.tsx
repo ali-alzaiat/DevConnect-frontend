@@ -37,6 +37,7 @@ const UserMenu = () => {
               <InitialsAvatar
                 name={name}
                 index={user?.id ?? 0}
+                src={user?.avatarUrl}
                 className="size-8 rounded-md"
                 hideTooltip
               />

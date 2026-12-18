@@ -22,12 +22,15 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AuthProvidersDto,
   ForgotPasswordDto,
+  GithubCallbackParams,
   LoginDto,
   LoginResponseDto,
   MessageResponseDto,
   ResetPasswordDto,
   SignupDto,
+  StartGithubSignInParams,
   UserResponseDTO
 } from '../../model';
 
@@ -523,6 +526,353 @@ export function useCheckLoginStatus<
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getCheckLoginStatusQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List the sign-in methods offered besides email
+ */
+export const getAuthProviders = (
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<AuthProvidersDto>(
+    { url: `/v1/auth/providers`, method: 'GET', signal },
+    options
+  );
+};
+
+export const getGetAuthProvidersQueryKey = () => {
+  return [`/v1/auth/providers`] as const;
+};
+
+export const getGetAuthProvidersQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAuthProviders>>,
+  TError = unknown
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAuthProvidersQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuthProviders>>> = ({ signal }) =>
+    getAuthProviders(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAuthProviders>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAuthProvidersQueryResult = NonNullable<Awaited<ReturnType<typeof getAuthProviders>>>;
+export type GetAuthProvidersQueryError = unknown;
+
+export function useGetAuthProviders<
+  TData = Awaited<ReturnType<typeof getAuthProviders>>,
+  TError = unknown
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuthProviders>>,
+          TError,
+          Awaited<ReturnType<typeof getAuthProviders>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAuthProviders<
+  TData = Awaited<ReturnType<typeof getAuthProviders>>,
+  TError = unknown
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuthProviders>>,
+          TError,
+          Awaited<ReturnType<typeof getAuthProviders>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAuthProviders<
+  TData = Awaited<ReturnType<typeof getAuthProviders>>,
+  TError = unknown
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List the sign-in methods offered besides email
+ */
+
+export function useGetAuthProviders<
+  TData = Awaited<ReturnType<typeof getAuthProviders>>,
+  TError = unknown
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetAuthProvidersQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Open this URL in the browser (not with fetch). It redirects to GitHub, which redirects back to /v1/auth/github/callback.
+ * @summary Start signing in with GitHub
+ */
+export const startGithubSignIn = (
+  params?: StartGithubSignInParams,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<unknown>({ url: `/v1/auth/github`, method: 'GET', params, signal }, options);
+};
+
+export const getStartGithubSignInQueryKey = (params?: StartGithubSignInParams) => {
+  return [`/v1/auth/github`, ...(params ? [params] : [])] as const;
+};
+
+export const getStartGithubSignInQueryOptions = <
+  TData = Awaited<ReturnType<typeof startGithubSignIn>>,
+  TError = void
+>(
+  params?: StartGithubSignInParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof startGithubSignIn>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getStartGithubSignInQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof startGithubSignIn>>> = ({ signal }) =>
+    startGithubSignIn(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof startGithubSignIn>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type StartGithubSignInQueryResult = NonNullable<
+  Awaited<ReturnType<typeof startGithubSignIn>>
+>;
+export type StartGithubSignInQueryError = void;
+
+export function useStartGithubSignIn<
+  TData = Awaited<ReturnType<typeof startGithubSignIn>>,
+  TError = void
+>(
+  params: undefined | StartGithubSignInParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof startGithubSignIn>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof startGithubSignIn>>,
+          TError,
+          Awaited<ReturnType<typeof startGithubSignIn>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useStartGithubSignIn<
+  TData = Awaited<ReturnType<typeof startGithubSignIn>>,
+  TError = void
+>(
+  params?: StartGithubSignInParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof startGithubSignIn>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof startGithubSignIn>>,
+          TError,
+          Awaited<ReturnType<typeof startGithubSignIn>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useStartGithubSignIn<
+  TData = Awaited<ReturnType<typeof startGithubSignIn>>,
+  TError = void
+>(
+  params?: StartGithubSignInParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof startGithubSignIn>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Start signing in with GitHub
+ */
+
+export function useStartGithubSignIn<
+  TData = Awaited<ReturnType<typeof startGithubSignIn>>,
+  TError = void
+>(
+  params?: StartGithubSignInParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof startGithubSignIn>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getStartGithubSignInQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Signs in, links or creates the account, sets the refresh cookie and redirects to the app. On failure it redirects to /login?error=github_<reason>.
+ * @summary GitHub sends the browser back here
+ */
+export const githubCallback = (
+  params?: GithubCallbackParams,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<unknown>(
+    { url: `/v1/auth/github/callback`, method: 'GET', params, signal },
+    options
+  );
+};
+
+export const getGithubCallbackQueryKey = (params?: GithubCallbackParams) => {
+  return [`/v1/auth/github/callback`, ...(params ? [params] : [])] as const;
+};
+
+export const getGithubCallbackQueryOptions = <
+  TData = Awaited<ReturnType<typeof githubCallback>>,
+  TError = void
+>(
+  params?: GithubCallbackParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof githubCallback>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGithubCallbackQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof githubCallback>>> = ({ signal }) =>
+    githubCallback(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof githubCallback>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GithubCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof githubCallback>>>;
+export type GithubCallbackQueryError = void;
+
+export function useGithubCallback<
+  TData = Awaited<ReturnType<typeof githubCallback>>,
+  TError = void
+>(
+  params: undefined | GithubCallbackParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof githubCallback>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof githubCallback>>,
+          TError,
+          Awaited<ReturnType<typeof githubCallback>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGithubCallback<
+  TData = Awaited<ReturnType<typeof githubCallback>>,
+  TError = void
+>(
+  params?: GithubCallbackParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof githubCallback>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof githubCallback>>,
+          TError,
+          Awaited<ReturnType<typeof githubCallback>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGithubCallback<
+  TData = Awaited<ReturnType<typeof githubCallback>>,
+  TError = void
+>(
+  params?: GithubCallbackParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof githubCallback>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary GitHub sends the browser back here
+ */
+
+export function useGithubCallback<
+  TData = Awaited<ReturnType<typeof githubCallback>>,
+  TError = void
+>(
+  params?: GithubCallbackParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof githubCallback>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGithubCallbackQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

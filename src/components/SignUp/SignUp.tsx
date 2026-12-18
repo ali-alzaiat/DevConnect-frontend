@@ -8,6 +8,7 @@ import { Button } from '../ui/button';
 import AuthLayout from '../general/AuthLayout';
 import { Link } from 'react-router';
 import useSignup from '@/hooks/api/useSignup';
+import GithubSignIn from '../general/GithubSignIn';
 
 const signupSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
@@ -46,6 +47,7 @@ const SignUp = () => {
         </>
       }
     >
+      <GithubSignIn />
       <form id="signup-form" onSubmit={form.handleSubmit(onSubmit)}>
         <FieldGroup>
           <Controller

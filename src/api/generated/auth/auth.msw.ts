@@ -10,7 +10,12 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
-import type { LoginResponseDto, MessageResponseDto, UserResponseDTO } from '../../model';
+import type {
+  AuthProvidersDto,
+  LoginResponseDto,
+  MessageResponseDto,
+  UserResponseDTO
+} from '../../model';
 
 export const getLoginResponseMock = (
   overrideResponse: Partial<Extract<LoginResponseDto, object>> = {}
@@ -49,10 +54,22 @@ export const getCheckLoginStatusResponseMock = (
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   email: faker.string.alpha({ length: { min: 10, max: 20 } }),
   role: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  avatarUrl: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    null
+  ]),
+  githubUsername: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    null
+  ]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   preferences: {},
   ...overrideResponse
 });
+
+export const getGetAuthProvidersResponseMock = (
+  overrideResponse: Partial<Extract<AuthProvidersDto, object>> = {}
+): AuthProvidersDto => ({ github: faker.datatype.boolean(), ...overrideResponse });
 
 export const getLoginMockHandler = (
   overrideResponse?:
@@ -211,6 +228,68 @@ export const getCheckLoginStatusMockHandler = (
     options
   );
 };
+
+export const getGetAuthProvidersMockHandler = (
+  overrideResponse?:
+    | AuthProvidersDto
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0]
+      ) => Promise<AuthProvidersDto> | AuthProvidersDto),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/v1/auth/providers',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetAuthProvidersResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
+export const getStartGithubSignInMockHandler = (
+  overrideResponse?:
+    | unknown
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<unknown> | unknown),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/v1/auth/github',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 200 });
+    },
+    options
+  );
+};
+
+export const getGithubCallbackMockHandler = (
+  overrideResponse?:
+    | unknown
+    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<unknown> | unknown),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/v1/auth/github/callback',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 200 });
+    },
+    options
+  );
+};
 export const getAuthMock = () => [
   getLoginMockHandler(),
   getRefreshTokenMockHandler(),
@@ -218,5 +297,8 @@ export const getAuthMock = () => [
   getSignupMockHandler(),
   getForgotPasswordMockHandler(),
   getResetPasswordMockHandler(),
-  getCheckLoginStatusMockHandler()
+  getCheckLoginStatusMockHandler(),
+  getGetAuthProvidersMockHandler(),
+  getStartGithubSignInMockHandler(),
+  getGithubCallbackMockHandler()
 ];

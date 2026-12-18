@@ -7,7 +7,12 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { LoginResponseDto, MessageResponseDto, UserResponseDTO } from '../../model';
+import type {
+  AuthProvidersDto,
+  LoginResponseDto,
+  MessageResponseDto,
+  UserResponseDTO
+} from '../../model';
 
 export const getLoginResponseMock = (
   overrideResponse: Partial<Extract<LoginResponseDto, object>> = {}
@@ -46,7 +51,19 @@ export const getCheckLoginStatusResponseMock = (
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   email: faker.string.alpha({ length: { min: 10, max: 20 } }),
   role: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  avatarUrl: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    null
+  ]),
+  githubUsername: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    null
+  ]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   preferences: {},
   ...overrideResponse
 });
+
+export const getGetAuthProvidersResponseMock = (
+  overrideResponse: Partial<Extract<AuthProvidersDto, object>> = {}
+): AuthProvidersDto => ({ github: faker.datatype.boolean(), ...overrideResponse });

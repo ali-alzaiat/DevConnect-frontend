@@ -5,6 +5,9 @@ import PageHeader from '@/components/general/PageHeader';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
+import GithubMark from '@/components/general/GithubMark';
+import { githubProfileUrl } from '@/lib/githubSignIn';
+import { cn } from '@/lib/utils';
 import { useFindUserByID } from '@/api/generated/users/users';
 
 const formatDate = (iso: string) =>
@@ -50,6 +53,7 @@ const UserDetail = () => {
             <InitialsAvatar
               name={name}
               index={Number(id)}
+              src={user.avatarUrl}
               className="size-16 rounded-xl sm:size-20"
               textSize="text-2xl"
               hideTooltip
@@ -58,7 +62,12 @@ const UserDetail = () => {
           </span>
         }
       />
-      <dl className="grid gap-x-8 gap-y-5 border-y py-6 sm:grid-cols-3">
+      <dl
+        className={cn(
+          'grid gap-x-8 gap-y-5 border-y py-6',
+          user.githubUsername ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
+        )}
+      >
         <div>
           <dt className="text-sm text-muted-foreground">Email</dt>
           <dd className="mt-1 truncate font-medium">
@@ -75,6 +84,22 @@ const UserDetail = () => {
           <div>
             <dt className="text-sm text-muted-foreground">Member since</dt>
             <dd className="mt-1 font-medium">{formatDate(user.createdAt)}</dd>
+          </div>
+        )}
+        {user.githubUsername && (
+          <div>
+            <dt className="text-sm text-muted-foreground">GitHub</dt>
+            <dd className="mt-1 truncate font-medium">
+              <a
+                href={githubProfileUrl(user.githubUsername)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+              >
+                <GithubMark className="size-4" />
+                {user.githubUsername}
+              </a>
+            </dd>
           </div>
         )}
       </dl>
