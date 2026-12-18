@@ -6,8 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 import type { PaginatedResponseDto } from './paginatedResponseDto';
-import type { SnippetResponseDTO } from './snippetResponseDTO';
+import type { SnippetListItemDto } from './snippetListItemDto';
 
 export type GetAllSnippets200 = PaginatedResponseDto & {
-  data?: SnippetResponseDTO[];
+  data?: SnippetListItemDto[];
 };

@@ -56,22 +56,15 @@ export const getGetAllProjectsResponseMock = (): GetAllProjects200 => ({
           faker.string.alpha({ length: { min: 10, max: 20 } }),
           undefined
         ]),
-        tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
-          () => ({
-            id: faker.number.float({ fractionDigits: 2 }),
-            title: faker.string.alpha({ length: { min: 10, max: 20 } }),
-            description: faker.string.alpha({ length: { min: 10, max: 20 } }),
-            dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-            status: faker.string.alpha({ length: { min: 10, max: 20 } })
-          })
-        ),
-        owner: faker.helpers.arrayElement([{}, undefined]),
+        taskCounts: {
+          todo: faker.number.float({ fractionDigits: 2 }),
+          inProgress: faker.number.float({ fractionDigits: 2 }),
+          done: faker.number.float({ fractionDigits: 2 }),
+          total: faker.number.float({ fractionDigits: 2 })
+        },
+        owner: faker.helpers.arrayElement([faker.helpers.arrayElement([null]), undefined]),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-        permission: faker.helpers.arrayElement([
-          faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
-          undefined
-        ])
+        updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
       })),
       undefined
     ])

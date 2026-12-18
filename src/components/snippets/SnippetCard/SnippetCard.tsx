@@ -1,13 +1,12 @@
 import { Link } from 'react-router';
-import type { SnippetResponseDTO } from '@/api/model';
+import type { SnippetListItemDto } from '@/api/model';
 import CodeBlock from '@/components/general/CodeBlock';
 import { Badge } from '@/components/ui/badge';
-import { parseSnippetCode } from '@/lib/snippetCode';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 
 type SnippetCardProps = {
-  snippet: SnippetResponseDTO;
+  snippet: SnippetListItemDto;
   /** How many lines of code to preview. */
   previewLines?: number;
   className?: string;
@@ -15,7 +14,8 @@ type SnippetCardProps = {
 
 /** A snippet shown by its code first, then its name, tags and age. */
 const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps) => {
-  const { code, language } = parseSnippetCode(snippet.code);
+  // The list API sends the code's first lines without a markdown fence
+  const { codePreview: code, language } = snippet;
 
   return (
     <article

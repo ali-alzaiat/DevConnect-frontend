@@ -1,21 +1,21 @@
 import { Link } from 'react-router';
-import type { ProjectResponseDto } from '@/api/model';
+import type { ProjectListItemDto } from '@/api/model';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import TaskProgress from '@/components/general/TaskProgress';
-import { countTaskStatuses } from '@/lib/projectUtils';
 import { getPersonId, getPersonName } from '@/lib/utils';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 
 type ProjectCardProps = {
-  project: ProjectResponseDto;
+  project: ProjectListItemDto;
   className?: string;
 };
 
 /** A project with its board's progress, owner and last update. */
 const ProjectCard = ({ project, className }: ProjectCardProps) => {
   const owner = getPersonName(project.owner);
-  const counts = countTaskStatuses(project.tasks);
+  const { todo, inProgress, done, total } = project.taskCounts;
+  const counts = { todo, doing: inProgress, done, total };
 
   return (
     <Link
