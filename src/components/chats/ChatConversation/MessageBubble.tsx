@@ -2,7 +2,7 @@ import { useState } from 'react';
 import clsx from 'clsx';
 import { Pencil, Trash2 } from 'lucide-react';
 import type { ChatMessageDto } from '@/api/model';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { formatMessageTime } from '@/lib/chatUtils';
 
 interface MessageBubbleProps {
@@ -82,19 +82,25 @@ const MessageBubble = ({
         )}
         {editing ? (
           <div className="flex flex-col gap-1">
-            <Input
+            <Textarea
               aria-label="Edit message"
               value={draft}
               maxLength={4000}
               autoFocus
-              className="h-8 bg-surface text-primary"
+              className="min-h-0 max-h-40 resize-none bg-surface text-primary text-sm"
+              onFocus={(e) => e.currentTarget.setSelectionRange(draft.length, draft.length)}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') save();
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  save();
+                }
                 if (e.key === 'Escape') onCancelEdit?.();
               }}
             />
-            <p className="text-[10px] text-on-brand/80">Enter to save, Esc to cancel</p>
+            <p className="text-[10px] text-on-brand/80">
+              Enter to save, Shift+Enter for a new line, Esc to cancel
+            </p>
           </div>
         ) : message.deleted ? (
           <p className={clsx('italic', mine ? 'text-on-brand/80' : 'text-muted')}>
