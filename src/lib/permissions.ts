@@ -9,3 +9,7 @@ export const EDIT_LEVELS: ItemPermission[] = ['ADMIN', 'OWNER', 'EDIT'];
 
 export const canEditItem = (permission: string | undefined): boolean =>
   !!permission && EDIT_LEVELS.includes(permission as ItemPermission);
+
+/** Only the owner (or an admin) decides who can see an item; editors cannot. */
+export const canChangeVisibility = (permission: string | undefined): boolean =>
+  permission === 'OWNER' || permission === 'ADMIN';

@@ -9,10 +9,15 @@ import EmptyContent from '@/components/general/EmptyContent';
 import { Badge } from '@/components/ui/badge';
 import { parseSnippetCode } from '@/lib/snippetCode';
 import { timeAgo } from '@/lib/time-ago';
+import { canChangeVisibility } from '@/lib/permissions';
+import { useChangeSnippetVisibility } from '@/hooks/api/useChangeVisibility';
+import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
 
 const SnippetDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { data: snippet, isLoading, isError } = useGetSnippetById(Number(id));
+  const visibility = useChangeSnippetVisibility(Number(id));
 
   if (isLoading || isError || !snippet) {
     return (
@@ -36,6 +41,7 @@ const SnippetDetails = () => {
 
   const { code, language } = parseSnippetCode(snippet.code);
   const lineCount = code ? code.split('\n').length : 0;
+  const isOwner = canChangeVisibility(String(snippet.permission));
 
   return (
     <Page>
@@ -43,8 +49,18 @@ const SnippetDetails = () => {
         crumbs={[{ label: 'Snippets', href: '/snippets' }, { label: snippet.name }]}
         title={snippet.name}
         description={snippet.description}
+        actions={
+          isOwner && (
+            <VisibilityMenu
+              value={snippet.visibility}
+              onChange={visibility.changeVisibility}
+              pending={visibility.isPending}
+            />
+          )
+        }
         meta={
           <span className="flex flex-wrap items-center gap-1.5">
+            {!isOwner && <VisibilityBadge visibility={snippet.visibility} showPublic />}
             {snippet.tags?.map((tag) => (
               <Badge key={tag} variant="secondary" className="font-normal">
                 {tag}

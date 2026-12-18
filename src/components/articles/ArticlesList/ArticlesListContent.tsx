@@ -4,13 +4,20 @@ import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import { Button } from '@/components/ui/button';
 import ArticleRow from '../ArticleRow/ArticleRow';
+import { ListScope } from '@/api/model';
 
 type ArticlesListContentProps = {
   onCreate?: () => void;
+  /** all (default) includes everyone's public articles; mine keeps yours and shared ones. */
+  scope?: ListScope;
 };
 
-const ArticlesListContent = ({ onCreate }: ArticlesListContentProps) => {
-  const { data: articles, isLoading, isError } = useGetAllArticles();
+const ArticlesListContent = ({ onCreate, scope = ListScope.all }: ArticlesListContentProps) => {
+  const {
+    data: articles,
+    isLoading,
+    isError
+  } = useGetAllArticles(scope === ListScope.mine ? { scope } : undefined);
   const articleList = articles?.data ?? [];
 
   if (isLoading) return <CustomSpinner />;

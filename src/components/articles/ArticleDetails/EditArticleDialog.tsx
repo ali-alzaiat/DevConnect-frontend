@@ -21,6 +21,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useUpdateArticle } from '@/api/generated/articles/articles';
 import { toast } from 'sonner';
+import VisibilityField from '@/components/general/Visibility/VisibilityField';
+import { Visibility } from '@/api/model';
 
 type EditArticleDialogProps = {
   open: boolean;
@@ -30,7 +32,10 @@ type EditArticleDialogProps = {
     title: string;
     description: string;
     content: string;
+    visibility: Visibility;
   };
+  /** Editors who are not the owner can change the content but not who sees it. */
+  canChangeVisibility?: boolean;
 };
 
 const formSchema = z.object({
@@ -39,23 +44,35 @@ const formSchema = z.object({
     .string()
     .min(1, 'Description is required')
     .max(200, 'Description must be less than 200 characters'),
-  content: z.string().min(1, 'Content is required')
+  content: z.string().min(1, 'Content is required'),
+  visibility: z.enum([Visibility.PUBLIC, Visibility.UNLISTED, Visibility.PRIVATE])
 });
 
-const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogProps) => {
+type FormValues = z.infer<typeof formSchema>;
+
+const EditArticleDialog = ({
+  open,
+  onOpenChange,
+  article,
+  canChangeVisibility = false
+}: EditArticleDialogProps) => {
   const { mutateAsync: updateArticle, isPending } = useUpdateArticle();
-  const form = useForm({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: article.title,
       description: article.description,
-      content: article.content
+      content: article.content,
+      visibility: article.visibility
     }
   });
 
-  const onSubmit = async (data: { title: string; description: string; content: string }) => {
+  const onSubmit = async ({ visibility, ...content }: FormValues) => {
     try {
-      await updateArticle({ id: article.id, data });
+      await updateArticle({
+        id: article.id,
+        data: canChangeVisibility ? { ...content, visibility } : content
+      });
       toast.success('Article saved');
       onOpenChange(false);
     } catch {
@@ -115,6 +132,25 @@ const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogPro
                 </FormItem>
               )}
             />
+            {canChangeVisibility && (
+              <FormField
+                control={form.control}
+                name="visibility"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Who can see it</FormLabel>
+                    <FormControl>
+                      <VisibilityField
+                        value={field.value}
+                        onChange={field.onChange}
+                        noun="article"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel

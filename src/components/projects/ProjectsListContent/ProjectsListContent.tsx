@@ -4,13 +4,20 @@ import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import { Button } from '@/components/ui/button';
 import ProjectCard from '../ProjectCard/ProjectCard';
+import { ListScope } from '@/api/model';
 
 type ProjectsListContentProps = {
   onCreate?: () => void;
+  /** all (default) includes everyone's public projects; mine keeps yours and shared ones. */
+  scope?: ListScope;
 };
 
-const ProjectsListContent = ({ onCreate }: ProjectsListContentProps) => {
-  const { data: projects, isLoading, isError } = useGetAllProjects({});
+const ProjectsListContent = ({ onCreate, scope = ListScope.all }: ProjectsListContentProps) => {
+  const {
+    data: projects,
+    isLoading,
+    isError
+  } = useGetAllProjects(scope === ListScope.mine ? { scope } : {});
 
   if (isLoading) return <CustomSpinner />;
 

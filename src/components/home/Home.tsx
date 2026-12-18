@@ -5,6 +5,7 @@ import { useCheckLoginStatus } from '@/api/generated/auth/auth';
 import { useGetAllProjects } from '@/api/generated/projects/projects';
 import { useGetAllArticles } from '@/api/generated/articles/articles';
 import { useGetAllSnippets } from '@/api/generated/snippets/snippets';
+import { ListScope } from '@/api/model';
 import Page from '../general/Page';
 import { CustomSpinner } from '../general/CustomSpinner';
 import { Button } from '../ui/button';
@@ -63,7 +64,12 @@ const Home = () => {
     month: 'long'
   });
 
-  const projects = useGetAllProjects({ limit: 4, sortBy: 'updatedAt', sortOrder: 'desc' });
+  const projects = useGetAllProjects({
+    limit: 4,
+    sortBy: 'updatedAt',
+    sortOrder: 'desc',
+    scope: ListScope.mine
+  });
   const articles = useGetAllArticles({ limit: 4 });
   const snippets = useGetAllSnippets({ limit: 3 });
 

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { parseSnippetCode } from '@/lib/snippetCode';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
+import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 
 type SnippetCardProps = {
   snippet: SnippetResponseDTO;
@@ -55,6 +56,7 @@ const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps)
               {tag}
             </Badge>
           ))}
+          <VisibilityBadge visibility={snippet.visibility} />
           <span className="ml-auto">{timeAgo(snippet.updatedAt)}</span>
         </div>
       </div>

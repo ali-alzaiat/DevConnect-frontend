@@ -12,10 +12,15 @@ import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import { countTaskStatuses } from '@/lib/projectUtils';
 import { getPersonId, getPersonName } from '@/lib/utils';
+import { canChangeVisibility } from '@/lib/permissions';
+import { useChangeProjectVisibility } from '@/hooks/api/useChangeVisibility';
+import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
 
 const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { data: project, isLoading, isError } = useGetProjectById(Number(id));
+  const visibility = useChangeProjectVisibility(Number(id));
 
   if (isLoading || isError || !project) {
     return (
@@ -38,6 +43,7 @@ const ProjectDetails = () => {
   }
 
   const owner = getPersonName(project.owner);
+  const isOwner = canChangeVisibility(String(project.permission));
 
   return (
     <DndProvider backend={HTML5Backend}>
@@ -46,6 +52,15 @@ const ProjectDetails = () => {
           crumbs={[{ label: 'Projects', href: '/projects' }, { label: project.title }]}
           title={project.title}
           description={project.description}
+          actions={
+            isOwner && (
+              <VisibilityMenu
+                value={project.visibility}
+                onChange={visibility.changeVisibility}
+                pending={visibility.isPending}
+              />
+            )
+          }
           meta={
             <span className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <span className="flex items-center gap-2">
@@ -58,6 +73,7 @@ const ProjectDetails = () => {
                 />
                 <span className="font-medium text-foreground">{owner}</span>
               </span>
+              {!isOwner && <VisibilityBadge visibility={project.visibility} showPublic />}
               <TaskProgress
                 counts={countTaskStatuses(project.tasks)}
                 className="w-64 flex-row items-center gap-3 [&>p]:shrink-0"

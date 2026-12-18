@@ -22,11 +22,17 @@ import { Button } from '@/components/ui/button';
 import { useCreateProject } from '@/hooks/api/useCreateProject';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import VisibilityField from '@/components/general/Visibility/VisibilityField';
+import { DEFAULT_VISIBILITY } from '@/components/general/Visibility/constants';
+import { Visibility } from '@/api/model';
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required').max(50, 'Title must be less than 50 characters'),
-  description: z.string().max(200, 'Description must be less than 200 characters')
+  description: z.string().max(200, 'Description must be less than 200 characters'),
+  visibility: z.enum([Visibility.PUBLIC, Visibility.UNLISTED, Visibility.PRIVATE])
 });
+
+type FormValues = z.infer<typeof formSchema>;
 
 type CreateProjectDialogProps = {
   open: boolean;
@@ -36,15 +42,16 @@ type CreateProjectDialogProps = {
 const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) => {
   const navigate = useNavigate();
   const { mutateAsync: createProject, isPending } = useCreateProject();
-  const form = useForm({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: '',
-      description: ''
+      description: '',
+      visibility: DEFAULT_VISIBILITY
     }
   });
 
-  const onSubmit = async (data: { title: string; description?: string }) => {
+  const onSubmit = async (data: FormValues) => {
     try {
       const project = await createProject({ data });
       toast.success('Project created');
@@ -58,7 +65,7 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>New project</DialogTitle>
           <DialogDescription>
@@ -92,6 +99,19 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
                       placeholder="One or two sentences about the goal"
                       {...field}
                     />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="visibility"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Who can see it</FormLabel>
+                  <FormControl>
+                    <VisibilityField value={field.value} onChange={field.onChange} noun="project" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

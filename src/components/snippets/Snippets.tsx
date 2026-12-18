@@ -8,10 +8,16 @@ import EmptyContent from '@/components/general/EmptyContent';
 import SnippetCreateDialog from './SnippetCreate/SnippetCreateDialog';
 import SnippetCard from './SnippetCard/SnippetCard';
 import { useCreateParam } from '@/hooks/useCreateParam';
+import ListScopeTabs from '@/components/general/Visibility/ListScopeTabs';
+import { useListScope } from '@/hooks/useListScope';
+import { ListScope } from '@/api/model';
 
 const Snippets = () => {
   const [createOpen, setCreateOpen] = useCreateParam();
-  const { data, isLoading, isError } = useGetAllSnippets();
+  const [scope, setScope] = useListScope();
+  const { data, isLoading, isError } = useGetAllSnippets(
+    scope === ListScope.mine ? { scope } : undefined
+  );
   const snippets = data?.data ?? [];
 
   const newButton = (
@@ -27,6 +33,7 @@ const Snippets = () => {
         description="Small pieces of code worth keeping: commands, helpers, configs."
         actions={newButton}
       />
+      <ListScopeTabs value={scope} onChange={setScope} className="mb-6" />
       {isLoading ? (
         <CustomSpinner />
       ) : isError ? (

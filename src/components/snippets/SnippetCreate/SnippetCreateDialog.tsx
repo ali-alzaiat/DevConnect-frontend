@@ -20,12 +20,16 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateSnippet } from '@/hooks/api/useCreateSnippet';
 import { toast } from 'sonner';
+import VisibilityField from '@/components/general/Visibility/VisibilityField';
+import { DEFAULT_VISIBILITY } from '@/components/general/Visibility/constants';
+import { Visibility } from '@/api/model';
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100, 'Name must be less than 100 characters'),
   description: z.string().max(500, 'Description must be less than 500 characters').optional(),
   code: z.string().min(1, 'Code is required'),
-  tags: z.string().optional()
+  tags: z.string().optional(),
+  visibility: z.enum([Visibility.PUBLIC, Visibility.UNLISTED, Visibility.PRIVATE])
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -43,7 +47,8 @@ const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) =
       name: '',
       description: '',
       code: '',
-      tags: ''
+      tags: '',
+      visibility: DEFAULT_VISIBILITY
     }
   });
 
@@ -59,7 +64,8 @@ const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) =
                 .map((t) => t.trim())
                 .filter(Boolean)
             : [],
-          description: data.description ?? ''
+          description: data.description ?? '',
+          visibility: data.visibility
         }
       });
       toast.success('Snippet saved');
@@ -134,6 +140,19 @@ const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) =
                     <Input placeholder="e.g. React, TypeScript, hooks" {...field} />
                   </FormControl>
                   <p className="text-xs text-muted-foreground">Comma-separated list of tags</p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="visibility"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Who can see it</FormLabel>
+                  <FormControl>
+                    <VisibilityField value={field.value} onChange={field.onChange} noun="snippet" />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
