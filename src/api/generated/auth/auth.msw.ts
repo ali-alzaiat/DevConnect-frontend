@@ -20,6 +20,14 @@ export const getLoginResponseMock = (
   ...overrideResponse
 });
 
+export const getRefreshTokenResponseMock = (
+  overrideResponse: Partial<Extract<LoginResponseDto, object>> = {}
+): LoginResponseDto => ({
+  token: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  user: {},
+  ...overrideResponse
+});
+
 export const getForgotPasswordResponseMock = (
   overrideResponse: Partial<Extract<MessageResponseDto, object>> = {}
 ): MessageResponseDto => ({
@@ -65,6 +73,49 @@ export const getLoginMockHandler = (
           : getLoginResponseMock(),
         { status: 200 }
       );
+    },
+    options
+  );
+};
+
+export const getRefreshTokenMockHandler = (
+  overrideResponse?:
+    | LoginResponseDto
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0]
+      ) => Promise<LoginResponseDto> | LoginResponseDto),
+  options?: RequestHandlerOptions
+) => {
+  return http.post(
+    '*/v1/auth/refresh',
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRefreshTokenResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
+export const getLogoutMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions
+) => {
+  return http.post(
+    '*/v1/auth/logout',
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
     },
     options
   );
@@ -162,6 +213,8 @@ export const getCheckLoginStatusMockHandler = (
 };
 export const getAuthMock = () => [
   getLoginMockHandler(),
+  getRefreshTokenMockHandler(),
+  getLogoutMockHandler(),
   getSignupMockHandler(),
   getForgotPasswordMockHandler(),
   getResetPasswordMockHandler(),
