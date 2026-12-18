@@ -24,13 +24,14 @@ const Login = lazy(() => import('./components/login/Login'));
 const NotFound = lazy(() => import('./components/general/NotFound'));
 
 function App() {
-  const { data: user, isLoading } = useCheckLoginStatus();
-  const hasToken = !!localStorage.getItem('accessToken');
+  // On a fresh load there is no access token yet: /auth/me answers 401, the
+  // API client refreshes with the cookie and retries, so this resolves to the
+  // user when the session is still alive. No retry: a 401 here means signed out.
+  const { data: user, isLoading } = useCheckLoginStatus({ query: { retry: false } });
 
   if (isLoading) return <CustomSpinner fullPage />;
 
-  const isAuthenticated = user != null;
-  const showProtected = isAuthenticated || hasToken;
+  const showProtected = user != null;
 
   return (
     <Suspense fallback={null}>

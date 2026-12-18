@@ -4,6 +4,8 @@ import { useLogout } from './useLogout';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { logout as endSession } from '@/api/generated/auth/auth';
+import { getAccessToken, setAccessToken } from '@/lib/authSession';
 
 vi.mock('react-router', () => ({
   useNavigate: vi.fn()
@@ -11,6 +13,10 @@ vi.mock('react-router', () => ({
 
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: vi.fn()
+}));
+
+vi.mock('@/api/generated/auth/auth', () => ({
+  logout: vi.fn()
 }));
 
 vi.mock('sonner', () => ({
@@ -27,24 +33,33 @@ describe('useLogout', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (useNavigate as any).mockReturnValue(mockNavigate);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (useQueryClient as any).mockReturnValue(mockQueryClient);
-    localStorage.clear();
+    vi.mocked(useNavigate).mockReturnValue(mockNavigate);
+    vi.mocked(useQueryClient).mockReturnValue(
+      mockQueryClient as unknown as ReturnType<typeof useQueryClient>
+    );
+    setAccessToken('mock-token');
   });
 
-  it('should clear storage, cache, show toast and navigate to login', () => {
-    localStorage.setItem('accessToken', 'mock-token');
+  it('revokes the session, clears the token and cache, and navigates to login', async () => {
+    vi.mocked(endSession).mockResolvedValue(undefined);
     const { result } = renderHook(() => useLogout());
 
-    act(() => {
-      result.current.logout();
-    });
+    await act(() => result.current.logout());
 
-    expect(localStorage.getItem('accessToken')).toBeNull();
+    expect(endSession).toHaveBeenCalled();
+    expect(getAccessToken()).toBeNull();
     expect(mockQueryClient.clear).toHaveBeenCalled();
     expect(toast.success).toHaveBeenCalledWith('You have been logged out.');
+    expect(mockNavigate).toHaveBeenCalledWith('/login', { replace: true });
+  });
+
+  it('still signs out locally when the server cannot be reached', async () => {
+    vi.mocked(endSession).mockRejectedValue(new Error('Network Error'));
+    const { result } = renderHook(() => useLogout());
+
+    await act(() => result.current.logout());
+
+    expect(getAccessToken()).toBeNull();
     expect(mockNavigate).toHaveBeenCalledWith('/login', { replace: true });
   });
 });
