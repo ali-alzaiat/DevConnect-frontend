@@ -14,6 +14,7 @@ const SnippetDetails = lazy(() => import('./components/snippets/SnippetDetails/S
 const Articles = lazy(() => import('./components/articles/Articles'));
 const ArticleDetails = lazy(() => import('./components/articles/ArticleDetails/ArticleDetails'));
 const Preferences = lazy(() => import('./components/Settings/Preferences'));
+const DeveloperSettings = lazy(() => import('./components/developer/DeveloperSettings'));
 const Profile = lazy(() => import('./components/profile/Profile'));
 const Chats = lazy(() => import('./components/chats/Chats'));
 const Explore = lazy(() => import('./components/explore/Explore'));
@@ -50,6 +51,7 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/users/:id" element={<UserDetail />} />
             <Route path="/settings" element={<Preferences />} />
+            <Route path="/settings/developer" element={<DeveloperSettings />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>

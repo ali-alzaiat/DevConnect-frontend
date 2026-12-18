@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Moon, Plus, Search, Settings2, Sun, UserRound } from 'lucide-react';
+import { CodeXml, Moon, Plus, Search, Settings2, Sun, UserRound } from 'lucide-react';
 import {
   CommandDialog,
   CommandEmpty,
@@ -72,6 +72,10 @@ const CommandMenu = ({ open, onOpenChange }: CommandMenuProps) => {
           <CommandItem onSelect={() => run(() => navigate('/settings'))}>
             <Settings2 />
             Preferences
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => navigate('/settings/developer'))}>
+            <CodeXml />
+            Developer settings
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />

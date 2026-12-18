@@ -53,7 +53,7 @@ export const getGetAllSnippetsQueryKey = (params?: GetAllSnippetsParams) => {
 
 export const getGetAllSnippetsQueryOptions = <
   TData = Awaited<ReturnType<typeof getAllSnippets>>,
-  TError = unknown
+  TError = void
 >(
   params?: GetAllSnippetsParams,
   options?: {
@@ -76,11 +76,11 @@ export const getGetAllSnippetsQueryOptions = <
 };
 
 export type GetAllSnippetsQueryResult = NonNullable<Awaited<ReturnType<typeof getAllSnippets>>>;
-export type GetAllSnippetsQueryError = unknown;
+export type GetAllSnippetsQueryError = void;
 
 export function useGetAllSnippets<
   TData = Awaited<ReturnType<typeof getAllSnippets>>,
-  TError = unknown
+  TError = void
 >(
   params: undefined | GetAllSnippetsParams,
   options: {
@@ -99,7 +99,7 @@ export function useGetAllSnippets<
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useGetAllSnippets<
   TData = Awaited<ReturnType<typeof getAllSnippets>>,
-  TError = unknown
+  TError = void
 >(
   params?: GetAllSnippetsParams,
   options?: {
@@ -118,7 +118,7 @@ export function useGetAllSnippets<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useGetAllSnippets<
   TData = Awaited<ReturnType<typeof getAllSnippets>>,
-  TError = unknown
+  TError = void
 >(
   params?: GetAllSnippetsParams,
   options?: {
@@ -133,7 +133,7 @@ export function useGetAllSnippets<
 
 export function useGetAllSnippets<
   TData = Awaited<ReturnType<typeof getAllSnippets>>,
-  TError = unknown
+  TError = void
 >(
   params?: GetAllSnippetsParams,
   options?: {
@@ -171,7 +171,7 @@ export const createSnippet = (
   );
 };
 
-export const getCreateSnippetMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getCreateSnippetMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof createSnippet>>,
     TError,
@@ -206,12 +206,12 @@ export const getCreateSnippetMutationOptions = <TError = unknown, TContext = unk
 
 export type CreateSnippetMutationResult = NonNullable<Awaited<ReturnType<typeof createSnippet>>>;
 export type CreateSnippetMutationBody = CreateSnippetDTO;
-export type CreateSnippetMutationError = unknown;
+export type CreateSnippetMutationError = void;
 
 /**
  * @summary Create a new snippet
  */
-export const useCreateSnippet = <TError = unknown, TContext = unknown>(
+export const useCreateSnippet = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createSnippet>>,
@@ -372,7 +372,7 @@ export const updateSnippet = (
   );
 };
 
-export const getUpdateSnippetMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getUpdateSnippetMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof updateSnippet>>,
     TError,
@@ -407,12 +407,12 @@ export const getUpdateSnippetMutationOptions = <TError = unknown, TContext = unk
 
 export type UpdateSnippetMutationResult = NonNullable<Awaited<ReturnType<typeof updateSnippet>>>;
 export type UpdateSnippetMutationBody = UpdateSnippetDto;
-export type UpdateSnippetMutationError = unknown;
+export type UpdateSnippetMutationError = void;
 
 /**
  * @summary Update a snippet
  */
-export const useUpdateSnippet = <TError = unknown, TContext = unknown>(
+export const useUpdateSnippet = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateSnippet>>,
@@ -442,7 +442,7 @@ export const deleteSnippet = (
   return customFetch<void>({ url: `/v1/snippet/${id}`, method: 'DELETE', signal }, options);
 };
 
-export const getDeleteSnippetMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getDeleteSnippetMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof deleteSnippet>>,
     TError,
@@ -476,12 +476,12 @@ export const getDeleteSnippetMutationOptions = <TError = unknown, TContext = unk
 
 export type DeleteSnippetMutationResult = NonNullable<Awaited<ReturnType<typeof deleteSnippet>>>;
 
-export type DeleteSnippetMutationError = unknown;
+export type DeleteSnippetMutationError = void;
 
 /**
  * @summary Delete a snippet
  */
-export const useDeleteSnippet = <TError = unknown, TContext = unknown>(
+export const useDeleteSnippet = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteSnippet>>,

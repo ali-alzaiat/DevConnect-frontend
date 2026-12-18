@@ -1,4 +1,4 @@
-import { ChevronsUpDown, LogOut, Moon, Settings2, Sun, UserRound } from 'lucide-react';
+import { ChevronsUpDown, CodeXml, LogOut, Moon, Settings2, Sun, UserRound } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import {
   DropdownMenu,
@@ -64,6 +64,9 @@ const UserMenu = () => {
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => navigate('/settings')}>
                 <Settings2 /> Preferences
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => navigate('/settings/developer')}>
+                <CodeXml /> Developer
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={toggle}>
                 {resolved === 'dark' ? <Sun /> : <Moon />}
