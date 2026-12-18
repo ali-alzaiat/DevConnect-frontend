@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Send } from 'lucide-react';
 import type { ChatResponseDto, MessageResponseDto } from '@/api/model';
@@ -7,6 +7,7 @@ import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useOnVisible } from '@/hooks/useOnVisible';
 import { formatMessageTime, getChatStatus } from '@/lib/chatUtils';
 
 interface ChatConversationProps {
@@ -35,13 +36,30 @@ const ChatConversation = ({
   onSend
 }: ChatConversationProps) => {
   const [draft, setDraft] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const lastMessageId = messages[messages.length - 1]?.id;
+  const distanceFromBottom = useRef(0);
+  const firstMessageId = messages[0]?.id;
+  const lastMessageId = messages.at(-1)?.id;
 
   // Follow the conversation when a new message arrives, not when older ones load
   useEffect(() => {
     bottomRef.current?.scrollIntoView?.({ block: 'end' });
   }, [lastMessageId, chat.id]);
+
+  // When older messages are added above, keep the same messages on screen
+  // instead of letting the view jump
+  useLayoutEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+    container.scrollTop = container.scrollHeight - distanceFromBottom.current;
+  }, [firstMessageId]);
+
+  // Load older messages automatically when the user scrolls near the top
+  const topRef = useOnVisible<HTMLDivElement>(() => onLoadOlder?.(), {
+    enabled: hasOlder && !isLoadingOlder && messages.length > 0,
+    root: scrollRef
+  });
 
   const send = () => {
     const content = draft.trim();
@@ -65,7 +83,14 @@ const ChatConversation = ({
           <span className="block text-xs text-muted">{getChatStatus(chat)}</span>
         </span>
       </header>
-      <div className="flex-1 flex flex-col gap-2 p-4 overflow-y-auto">
+      <div
+        ref={scrollRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          distanceFromBottom.current = el.scrollHeight - el.scrollTop;
+        }}
+        className="flex-1 flex flex-col gap-2 p-4 overflow-y-auto"
+      >
         {isLoading ? (
           <CustomSpinner />
         ) : isError ? (
@@ -77,6 +102,7 @@ const ChatConversation = ({
           />
         ) : (
           <>
+            {hasOlder && <div ref={topRef} aria-hidden />}
             {hasOlder && (
               <Button
                 variant="ghost"

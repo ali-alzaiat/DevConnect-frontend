@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { io } from 'socket.io-client';
 import { getGetChatsQueryKey } from '@/api/generated/chats/chats';
-import type { ChatResponseDto, MessageResponseDto } from '@/api/model';
+import type { MessageResponseDto, UserResponseDTO } from '@/api/model';
+import { getCheckLoginStatusQueryKey } from '@/api/generated/auth/auth';
 import { CHAT_EVENTS, CHAT_SOCKET_NAMESPACE } from '@/components/chats/constants';
-import type { ChatMessagePages, PresenceUpdate } from '@/components/chats/types';
-import { appendMessageToPages, applyPresenceUpdate } from '@/lib/chatUtils';
+import type { ChatListPages, ChatMessagePages, PresenceUpdate } from '@/components/chats/types';
+import { appendMessageToPages, applyIncomingMessage, applyPresenceUpdate } from '@/lib/chatUtils';
 import { getChatMessagesQueryKey } from './useChatMessages';
 
 /**
@@ -31,8 +32,17 @@ export const useChatSocket = () => {
       queryClient.setQueryData<ChatMessagePages>(getChatMessagesQueryKey(message.chatId), (pages) =>
         appendMessageToPages(pages, message)
       );
-      // Last message, unread count and order all change
-      void queryClient.invalidateQueries({ queryKey: getGetChatsQueryKey() });
+
+      // Update the loaded chat lists in place rather than refetching them.
+      // A list that doesn't hold this chat yet is refetched instead.
+      const me = queryClient.getQueryData<UserResponseDTO>(getCheckLoginStatusQueryKey());
+      for (const [key, pages] of queryClient.getQueriesData<ChatListPages>({
+        queryKey: getGetChatsQueryKey()
+      })) {
+        const updated = applyIncomingMessage(pages, message, me?.id);
+        if (updated) queryClient.setQueryData(key, updated);
+        else void queryClient.invalidateQueries({ queryKey: key, exact: true });
+      }
     });
 
     socket.on(CHAT_EVENTS.chatNew, () => {
@@ -40,8 +50,8 @@ export const useChatSocket = () => {
     });
 
     socket.on(CHAT_EVENTS.presenceUpdate, (update: PresenceUpdate) => {
-      queryClient.setQueryData<ChatResponseDto[]>(getGetChatsQueryKey(), (chats) =>
-        applyPresenceUpdate(chats, update)
+      queryClient.setQueriesData<ChatListPages>({ queryKey: getGetChatsQueryKey() }, (pages) =>
+        applyPresenceUpdate(pages, update)
       );
     });
 

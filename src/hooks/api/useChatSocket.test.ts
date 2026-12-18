@@ -4,11 +4,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement } from 'react';
 import type { ReactNode } from 'react';
 import { io } from 'socket.io-client';
-import { getGetChatsQueryKey } from '@/api/generated/chats/chats';
 import type { ChatResponseDto } from '@/api/model';
-import type { ChatMessagePages } from '@/components/chats/types';
+import type { ChatListPages, ChatMessagePages } from '@/components/chats/types';
 import { useChatSocket } from './useChatSocket';
 import { getChatMessagesQueryKey } from './useChatMessages';
+import { getChatListQueryKey } from './useChatList';
 
 type Handler = (payload: unknown) => void;
 const handlers = new Map<string, Handler>();
@@ -47,47 +47,67 @@ describe('useChatSocket', () => {
     expect(socket.disconnect).toHaveBeenCalled();
   });
 
-  it('adds new messages to the cached conversation and refreshes the list', () => {
+  const sara: ChatResponseDto = {
+    id: 1,
+    name: 'Sara',
+    isGroup: false,
+    members: [{ id: 2, name: 'Sara', online: false }],
+    lastMessage: null,
+    unreadCount: 0,
+    createdAt: '',
+    updatedAt: ''
+  };
+  const listOf = (...chats: ChatResponseDto[]): ChatListPages => ({
+    pages: [{ data: chats, nextCursor: null }],
+    pageParams: [undefined]
+  });
+  const incoming = {
+    id: 7,
+    chatId: 1,
+    content: 'hi',
+    createdAt: '2026-12-18T09:00:00Z',
+    author: { id: 2, name: 'Sara' }
+  };
+
+  it('adds new messages to the conversation and updates the list in place', () => {
     localStorage.setItem('accessToken', 'abc');
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     queryClient.setQueryData<ChatMessagePages>(getChatMessagesQueryKey(1), {
       pages: [{ data: [], nextCursor: null }],
       pageParams: [undefined]
     });
+    queryClient.setQueryData(getChatListQueryKey(), listOf({ ...sara, id: 5 }, sara));
     renderHook(() => useChatSocket(), { wrapper });
 
-    handlers.get('message:new')?.({
-      id: 7,
-      chatId: 1,
-      content: 'hi',
-      createdAt: '2026-12-18T09:00:00Z',
-      author: { id: 2, name: 'Sara' }
-    });
+    handlers.get('message:new')?.(incoming);
 
     const cached = queryClient.getQueryData<ChatMessagePages>(getChatMessagesQueryKey(1));
     expect(cached?.pages[0].data.map((m) => m.id)).toEqual([7]);
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: getGetChatsQueryKey() });
+    const list = queryClient.getQueryData<ChatListPages>(getChatListQueryKey());
+    expect(list?.pages[0].data.map((c) => c.id)).toEqual([1, 5]);
+    expect(list?.pages[0].data[0].unreadCount).toBe(1);
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  it('refetches a list that does not hold the chat yet', () => {
+    localStorage.setItem('accessToken', 'abc');
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    queryClient.setQueryData(getChatListQueryKey(), listOf({ ...sara, id: 5 }));
+    renderHook(() => useChatSocket(), { wrapper });
+
+    handlers.get('message:new')?.(incoming);
+
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: getChatListQueryKey(), exact: true });
   });
 
   it('applies presence updates to the chat list', () => {
     localStorage.setItem('accessToken', 'abc');
-    queryClient.setQueryData<ChatResponseDto[]>(getGetChatsQueryKey(), [
-      {
-        id: 1,
-        name: 'Sara',
-        isGroup: false,
-        members: [{ id: 2, name: 'Sara', online: false }],
-        lastMessage: null,
-        unreadCount: 0,
-        createdAt: '',
-        updatedAt: ''
-      }
-    ]);
+    queryClient.setQueryData(getChatListQueryKey(), listOf(sara));
     renderHook(() => useChatSocket(), { wrapper });
 
     handlers.get('presence:update')?.({ userId: 2, online: true });
 
-    const chats = queryClient.getQueryData<ChatResponseDto[]>(getGetChatsQueryKey());
-    expect(chats?.[0].members[0].online).toBe(true);
+    const list = queryClient.getQueryData<ChatListPages>(getChatListQueryKey());
+    expect(list?.pages[0].data[0].members[0].online).toBe(true);
   });
 });

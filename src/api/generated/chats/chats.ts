@@ -22,9 +22,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ChatPageDto,
   ChatResponseDto,
   CreateChatDto,
+  GetChatsParams,
   GetMessagesParams,
+  MarkReadDto,
   MessagePageDto,
   MessageResponseDto,
   SendMessageDto
@@ -35,29 +38,36 @@ import { customFetch } from '../../../../axios-instance';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * @summary Get the current user's chats, most recent first
+ * @summary Get the current user's chats, most recent first, a page at a time
  */
-export const getChats = (options?: SecondParameter<typeof customFetch>, signal?: AbortSignal) => {
-  return customFetch<ChatResponseDto[]>({ url: `/v1/chat`, method: 'GET', signal }, options);
+export const getChats = (
+  params?: GetChatsParams,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<ChatPageDto>({ url: `/v1/chat`, method: 'GET', params, signal }, options);
 };
 
-export const getGetChatsQueryKey = () => {
-  return [`/v1/chat`] as const;
+export const getGetChatsQueryKey = (params?: GetChatsParams) => {
+  return [`/v1/chat`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetChatsQueryOptions = <
   TData = Awaited<ReturnType<typeof getChats>>,
-  TError = unknown
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChats>>, TError, TData>>;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+  TError = void
+>(
+  params?: GetChatsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChats>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetChatsQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getGetChatsQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getChats>>> = ({ signal }) =>
-    getChats(requestOptions, signal);
+    getChats(params, requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getChats>>,
@@ -67,9 +77,10 @@ export const getGetChatsQueryOptions = <
 };
 
 export type GetChatsQueryResult = NonNullable<Awaited<ReturnType<typeof getChats>>>;
-export type GetChatsQueryError = unknown;
+export type GetChatsQueryError = void;
 
-export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError = unknown>(
+export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError = void>(
+  params: undefined | GetChatsParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChats>>, TError, TData>> &
       Pick<
@@ -84,7 +95,8 @@ export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError
   },
   queryClient?: QueryClient
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError = unknown>(
+export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError = void>(
+  params?: GetChatsParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChats>>, TError, TData>> &
       Pick<
@@ -99,7 +111,8 @@ export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError = unknown>(
+export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError = void>(
+  params?: GetChatsParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChats>>, TError, TData>>;
     request?: SecondParameter<typeof customFetch>;
@@ -107,17 +120,18 @@ export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * @summary Get the current user's chats, most recent first
+ * @summary Get the current user's chats, most recent first, a page at a time
  */
 
-export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError = unknown>(
+export function useGetChats<TData = Awaited<ReturnType<typeof getChats>>, TError = void>(
+  params?: GetChatsParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getChats>>, TError, TData>>;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetChatsQueryOptions(options);
+  const queryOptions = getGetChatsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -505,25 +519,40 @@ export const useSendMessage = <TError = void, TContext = unknown>(
   return useMutation(getSendMessageMutationOptions(options), queryClient);
 };
 /**
- * @summary Mark all messages in a chat as read
+ * @summary Mark a chat as read, up to a message or entirely
  */
 export const markRead = (
   id: number,
+  markReadDto: MarkReadDto,
   options?: SecondParameter<typeof customFetch>,
   signal?: AbortSignal
 ) => {
-  return customFetch<void>({ url: `/v1/chat/${id}/read`, method: 'POST', signal }, options);
+  return customFetch<void>(
+    {
+      url: `/v1/chat/${id}/read`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: markReadDto,
+      signal
+    },
+    options
+  );
 };
 
 export const getMarkReadMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof markRead>>,
     TError,
-    { id: number },
+    { id: number; data: MarkReadDto },
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<Awaited<ReturnType<typeof markRead>>, TError, { id: number }, TContext> => {
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markRead>>,
+  TError,
+  { id: number; data: MarkReadDto },
+  TContext
+> => {
   const mutationKey = ['markRead'];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
@@ -531,35 +560,41 @@ export const getMarkReadMutationOptions = <TError = void, TContext = unknown>(op
       : { ...options, mutation: { ...options.mutation, mutationKey } }
     : { mutation: { mutationKey }, request: undefined };
 
-  const mutationFn: MutationFunction<Awaited<ReturnType<typeof markRead>>, { id: number }> = (
-    props
-  ) => {
-    const { id } = props ?? {};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markRead>>,
+    { id: number; data: MarkReadDto }
+  > = (props) => {
+    const { id, data } = props ?? {};
 
-    return markRead(id, requestOptions);
+    return markRead(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type MarkReadMutationResult = NonNullable<Awaited<ReturnType<typeof markRead>>>;
-
+export type MarkReadMutationBody = MarkReadDto;
 export type MarkReadMutationError = void;
 
 /**
- * @summary Mark all messages in a chat as read
+ * @summary Mark a chat as read, up to a message or entirely
  */
 export const useMarkRead = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof markRead>>,
       TError,
-      { id: number },
+      { id: number; data: MarkReadDto },
       TContext
     >;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient
-): UseMutationResult<Awaited<ReturnType<typeof markRead>>, TError, { id: number }, TContext> => {
+): UseMutationResult<
+  Awaited<ReturnType<typeof markRead>>,
+  TError,
+  { id: number; data: MarkReadDto },
+  TContext
+> => {
   return useMutation(getMarkReadMutationOptions(options), queryClient);
 };

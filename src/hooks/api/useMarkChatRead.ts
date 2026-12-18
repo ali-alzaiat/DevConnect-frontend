@@ -1,13 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { getGetChatsQueryKey, useMarkRead } from '@/api/generated/chats/chats';
+import type { ChatListPages } from '@/components/chats/types';
+import { setChatUnreadCount } from '@/lib/chatUtils';
 
-/** Marks a chat as read and refreshes the unread badges. */
+/** Marks a chat as read and clears its unread badge without refetching the list. */
 export const useMarkChatRead = () => {
   const queryClient = useQueryClient();
   return useMarkRead({
     mutation: {
-      onSuccess: () => {
-        void queryClient.invalidateQueries({ queryKey: getGetChatsQueryKey() });
+      onSuccess: (_, { id }) => {
+        queryClient.setQueriesData<ChatListPages>({ queryKey: getGetChatsQueryKey() }, (pages) =>
+          setChatUnreadCount(pages, id, 0)
+        );
       }
     }
   });

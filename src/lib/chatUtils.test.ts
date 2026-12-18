@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { ChatResponseDto, MessageResponseDto } from '@/api/model';
-import type { ChatMessagePages } from '@/components/chats/types';
+import type { ChatListPages, ChatMessagePages } from '@/components/chats/types';
 import {
   appendMessageToPages,
+  applyIncomingMessage,
   applyPresenceUpdate,
+  flattenChatPages,
   flattenMessagePages,
+  setChatUnreadCount,
   formatChatListTime,
   getChatStatus
 } from './chatUtils';
@@ -32,6 +35,11 @@ const chat = (overrides: Partial<ChatResponseDto> = {}): ChatResponseDto => ({
   createdAt: '2026-12-18T09:00:00Z',
   updatedAt: '2026-12-18T09:00:00Z',
   ...overrides
+});
+
+const chatPages = (...groups: ChatResponseDto[][]): ChatListPages => ({
+  pages: groups.map((data) => ({ data, nextCursor: null })),
+  pageParams: groups.map(() => undefined)
 });
 
 describe('chatUtils', () => {
@@ -72,12 +80,59 @@ describe('chatUtils', () => {
   });
 
   it('applyPresenceUpdate flips the member in every chat they are in', () => {
-    const result = applyPresenceUpdate([chat(), chat({ id: 2, members: [] })], {
+    const result = applyPresenceUpdate(chatPages([chat()], [chat({ id: 2, members: [] })]), {
       userId: 2,
       online: true
     });
-    expect(result?.[0].members[0].online).toBe(true);
-    expect(result?.[1].members).toEqual([]);
+    expect(result?.pages[0].data[0].members[0].online).toBe(true);
+    expect(result?.pages[1].data[0].members).toEqual([]);
+  });
+
+  it('flattenChatPages drops duplicates across pages', () => {
+    expect(
+      flattenChatPages(chatPages([chat({ id: 1 })], [chat({ id: 1 }), chat({ id: 2 })])).map(
+        (c) => c.id
+      )
+    ).toEqual([1, 2]);
+  });
+
+  it('setChatUnreadCount changes only that chat', () => {
+    const result = setChatUnreadCount(
+      chatPages([chat({ id: 1, unreadCount: 4 }), chat({ id: 2, unreadCount: 1 })]),
+      1,
+      0
+    );
+    expect(result?.pages[0].data.map((c) => c.unreadCount)).toEqual([0, 1]);
+  });
+
+  describe('applyIncomingMessage', () => {
+    const list = () =>
+      chatPages([chat({ id: 3 }), chat({ id: 4 })], [chat({ id: 1, unreadCount: 2 })]);
+
+    it('moves the chat to the top with the new preview and one more unread', () => {
+      const result = applyIncomingMessage(list(), message(9), 1);
+      expect(result?.pages[0].data.map((c) => c.id)).toEqual([1, 3, 4]);
+      expect(result?.pages[1].data).toEqual([]);
+      expect(result?.pages[0].data[0]).toMatchObject({
+        lastMessage: { id: 9 },
+        unreadCount: 3,
+        updatedAt: '2026-12-18T09:00:00Z'
+      });
+    });
+
+    it('does not add an unread for my own message', () => {
+      const mine = { ...message(9), author: { id: 1, name: 'Me' } };
+      expect(applyIncomingMessage(list(), mine, 1)?.pages[0].data[0].unreadCount).toBe(2);
+    });
+
+    it('counts the same message only once', () => {
+      const once = applyIncomingMessage(list(), message(9), 1);
+      expect(applyIncomingMessage(once!, message(9), 1)).toBe(once);
+    });
+
+    it('returns null when the chat is not loaded', () => {
+      expect(applyIncomingMessage(list(), { ...message(9), chatId: 42 }, 1)).toBeNull();
+    });
   });
 
   describe('getChatStatus', () => {

@@ -7,10 +7,12 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { ChatResponseDto, MessagePageDto, MessageResponseDto } from '../../model';
+import type { ChatPageDto, ChatResponseDto, MessagePageDto, MessageResponseDto } from '../../model';
 
-export const getGetChatsResponseMock = (): ChatResponseDto[] =>
-  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+export const getGetChatsResponseMock = (
+  overrideResponse: Partial<Extract<ChatPageDto, object>> = {}
+): ChatPageDto => ({
+  data: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.number.float({ fractionDigits: 2 }),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     isGroup: faker.datatype.boolean(),
@@ -44,7 +46,13 @@ export const getGetChatsResponseMock = (): ChatResponseDto[] =>
     unreadCount: faker.number.float({ fractionDigits: 2 }),
     createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
     updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
-  }));
+  })),
+  nextCursor: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    null
+  ]),
+  ...overrideResponse
+});
 
 export const getCreateChatResponseMock = (
   overrideResponse: Partial<Extract<ChatResponseDto, object>> = {}
