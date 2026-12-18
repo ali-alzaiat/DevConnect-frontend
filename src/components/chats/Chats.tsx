@@ -12,6 +12,12 @@ import { useChatList } from '@/hooks/api/useChatList';
 import { useChatMessages } from '@/hooks/api/useChatMessages';
 import { useSendChatMessage } from '@/hooks/api/useSendChatMessage';
 import { useMarkChatRead } from '@/hooks/api/useMarkChatRead';
+import {
+  useDeleteChatMessage,
+  useEditChatMessage,
+  useLeaveGroupChat
+} from '@/hooks/api/useChatMessageActions';
+import { useNotifyTyping, useTypingUserIds } from '@/hooks/api/useChatTyping';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useDocumentVisible } from '@/hooks/useDocumentVisible';
 import { flattenChatPages, flattenMessagePages } from '@/lib/chatUtils';
@@ -62,6 +68,14 @@ const Chats = () => {
   const lastMessageId = messages.at(-1)?.id;
   const { mutate: sendMessage, isPending: isSending } = useSendChatMessage();
   const { mutate: markRead } = useMarkChatRead();
+  const { mutate: editMessage } = useEditChatMessage();
+  const { mutate: deleteMessage } = useDeleteChatMessage();
+  const { mutate: leaveChat, isPending: isLeaving } = useLeaveGroupChat();
+  const notifyTyping = useNotifyTyping(activeChatId);
+  const typingIds = useTypingUserIds(activeChatId);
+  const typingNames = (activeChat?.members ?? [])
+    .filter((member) => typingIds.includes(member.id))
+    .map((member) => member.name);
 
   // Clear the badge of the open chat, but only while the user can see it, and
   // only up to the newest message on screen so later arrivals stay unread
@@ -196,6 +210,16 @@ const Chats = () => {
             onLoadOlder={() => void messagesQuery.fetchNextPage()}
             isSending={isSending}
             onSend={(content) => sendMessage({ id: activeChat.id, data: { content } })}
+            onTyping={notifyTyping}
+            typingNames={typingNames}
+            onEdit={(messageId, content) =>
+              editMessage({ id: activeChat.id, messageId, data: { content } })
+            }
+            onDelete={(messageId) => deleteMessage({ id: activeChat.id, messageId })}
+            onLeave={() =>
+              leaveChat({ id: activeChat.id }, { onSuccess: () => setSelectedChat(null) })
+            }
+            isLeaving={isLeaving}
           />
         ) : (
           <section className="flex-1 flex items-center justify-center bg-surface border border-subtle rounded-xl">

@@ -24,12 +24,18 @@ const meta = {
     currentUserId: 1,
     onSend: fn(),
     onLoadOlder: fn(),
+    onTyping: fn(),
+    onEdit: fn(),
+    onDelete: fn(),
+    onLeave: fn(),
     messages: [
       {
         id: 1,
         chatId: 1,
         content: 'Hey! Did you push the auth changes?',
         createdAt: now,
+        editedAt: null,
+        deleted: false,
         author: { id: 2, name: 'Sara Khaled' }
       },
       {
@@ -37,6 +43,8 @@ const meta = {
         chatId: 1,
         content: 'Yes, PR is open. CI should be green soon.',
         createdAt: now,
+        editedAt: now,
+        deleted: false,
         author: { id: 1, name: 'Me' }
       }
     ]
@@ -62,3 +70,50 @@ export const Loading: Story = { args: { isLoading: true, messages: [] } };
 export const Empty: Story = { args: { messages: [] } };
 
 export const Error: Story = { args: { isError: true, messages: [] } };
+
+export const Typing: Story = { args: { typingNames: ['Sara Khaled'] } };
+
+export const WithDeletedMessage: Story = {
+  args: {
+    messages: [
+      {
+        id: 1,
+        chatId: 1,
+        content: '',
+        createdAt: now,
+        editedAt: null,
+        deleted: true,
+        author: { id: 2, name: 'Sara Khaled' }
+      }
+    ]
+  }
+};
+
+export const Group: Story = {
+  args: {
+    chat: {
+      ...chat,
+      name: 'Backend team',
+      isGroup: true,
+      members: [
+        { id: 2, name: 'Sara Khaled', online: true },
+        { id: 3, name: 'Omar Nabil', online: false }
+      ]
+    }
+  }
+};
+
+export const LongHistory: Story = {
+  args: {
+    hasOlder: true,
+    messages: Array.from({ length: 2000 }, (_, i) => ({
+      id: i + 1,
+      chatId: 1,
+      content: `Message ${i + 1}`,
+      createdAt: now,
+      editedAt: null,
+      deleted: false,
+      author: i % 2 ? { id: 1, name: 'Me' } : { id: 2, name: 'Sara Khaled' }
+    }))
+  }
+};

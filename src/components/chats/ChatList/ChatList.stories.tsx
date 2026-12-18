@@ -16,6 +16,8 @@ const chats: ChatResponseDto[] = [
       chatId: 1,
       content: 'Sounds good, I will review the PR today.',
       createdAt: now,
+      editedAt: null,
+      deleted: false,
       author: { id: 2, name: 'Sara Khaled' }
     },
     unreadCount: 2,
@@ -57,6 +59,26 @@ export const Collapsed: Story = {
   decorators: [
     (Story) => (
       <div className="w-16">
+        <Story />
+      </div>
+    )
+  ]
+};
+
+export const ManyChats: Story = {
+  args: {
+    activeChatId: null,
+    hasMore: true,
+    chats: Array.from({ length: 5000 }, (_, i) => ({
+      ...chats[0],
+      id: i + 1,
+      name: `Person ${i + 1}`,
+      unreadCount: i % 7 === 0 ? 1 : 0
+    }))
+  },
+  decorators: [
+    (Story) => (
+      <div className="flex flex-col w-72 h-[480px]">
         <Story />
       </div>
     )

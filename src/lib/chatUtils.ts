@@ -37,6 +37,25 @@ export const appendMessageToPages = (
   };
 };
 
+/** Swaps an edited or deleted message into a chat's cached messages. */
+export const replaceMessageInPages = (
+  pages: ChatMessagePages | undefined,
+  message: ChatMessageDto
+): ChatMessagePages | undefined =>
+  pages && {
+    ...pages,
+    pages: pages.pages.map((page) => ({
+      ...page,
+      data: page.data.map((m) => (m.id === message.id ? message : m))
+    }))
+  };
+
+/** Text for a message preview in the chat list. */
+export const getMessagePreview = (message: ChatMessageDto | null | undefined): string => {
+  if (!message) return 'No messages yet';
+  return message.deleted ? 'Message deleted' : message.content;
+};
+
 /** Flattens cached pages into one list, oldest message first. */
 export const flattenMessagePages = (pages: ChatMessagePages | undefined): ChatMessageDto[] =>
   pages ? [...pages.pages].reverse().flatMap((page) => page.data) : [];
@@ -112,6 +131,50 @@ export const applyIncomingMessage = (
     data: page.data.filter((c) => c.id !== message.chatId)
   }));
   return { ...pages, pages: [{ ...first, data: [updated, ...first.data] }, ...rest] };
+};
+
+/** Updates a chat's preview when its last message was edited or deleted. */
+export const applyMessageUpdate = (
+  pages: ChatListPages | undefined,
+  message: ChatMessageDto
+): ChatListPages | undefined =>
+  pages &&
+  mapChatPages(pages, (chat) =>
+    chat.lastMessage?.id === message.id ? { ...chat, lastMessage: message } : chat
+  );
+
+/** Drops a chat from every cached page, e.g. after leaving it. */
+export const removeChatFromPages = (
+  pages: ChatListPages | undefined,
+  chatId: number
+): ChatListPages | undefined =>
+  pages && {
+    ...pages,
+    pages: pages.pages.map((page) => ({
+      ...page,
+      data: page.data.filter((chat) => chat.id !== chatId)
+    }))
+  };
+
+/** Removes someone who left from a chat's member list. */
+export const removeChatMember = (
+  pages: ChatListPages | undefined,
+  chatId: number,
+  userId: number
+): ChatListPages | undefined =>
+  pages &&
+  mapChatPages(pages, (chat) =>
+    chat.id === chatId
+      ? { ...chat, members: chat.members.filter((member) => member.id !== userId) }
+      : chat
+  );
+
+/** "Sara is typing...", "Sara and Omar are typing..." or "3 people are typing...". */
+export const formatTyping = (names: string[]): string | null => {
+  if (names.length === 0) return null;
+  if (names.length === 1) return `${names[0]} is typing...`;
+  if (names.length === 2) return `${names[0]} and ${names[1]} are typing...`;
+  return `${names.length} people are typing...`;
 };
 
 /** Status line under the chat header. */

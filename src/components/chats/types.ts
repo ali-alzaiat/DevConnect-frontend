@@ -7,6 +7,18 @@ export interface PresenceUpdate {
   online: boolean;
 }
 
+/** Payload of the `chat:member-left` socket event. */
+export interface MemberLeftEvent {
+  chatId: number;
+  userId: number;
+}
+
+/** Payload of the `typing` socket event. */
+export interface TypingEvent {
+  chatId: number;
+  userId: number;
+}
+
 /** Payload of the `chat:new` socket event. */
 export interface ChatCreatedEvent {
   chatId: number;

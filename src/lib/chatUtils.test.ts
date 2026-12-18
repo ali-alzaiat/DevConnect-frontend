@@ -9,7 +9,13 @@ import {
   flattenMessagePages,
   setChatUnreadCount,
   formatChatListTime,
-  getChatStatus
+  getChatStatus,
+  applyMessageUpdate,
+  formatTyping,
+  getMessagePreview,
+  removeChatFromPages,
+  removeChatMember,
+  replaceMessageInPages
 } from './chatUtils';
 
 const message = (id: number): ChatMessageDto => ({
@@ -17,6 +23,8 @@ const message = (id: number): ChatMessageDto => ({
   chatId: 1,
   content: `m${id}`,
   createdAt: '2026-12-18T09:00:00Z',
+  editedAt: null,
+  deleted: false,
   author: { id: 2, name: 'Sara' }
 });
 
@@ -153,5 +161,53 @@ describe('chatUtils', () => {
       });
       expect(getChatStatus(group)).toBe('3 members, 1 online');
     });
+  });
+
+  describe('edits, deletes and leaving', () => {
+    it('replaceMessageInPages swaps the message wherever it is', () => {
+      const result = replaceMessageInPages(pages([3, 4], [1, 2]), {
+        ...message(1),
+        content: 'new'
+      });
+      expect(result?.pages[1].data[0].content).toBe('new');
+      expect(result?.pages[0].data.map((m) => m.content)).toEqual(['m3', 'm4']);
+    });
+
+    it('applyMessageUpdate changes the preview only if it is the last message', () => {
+      const list = chatPages([
+        chat({ lastMessage: message(4) }),
+        chat({ id: 2, lastMessage: message(9) })
+      ]);
+      const result = applyMessageUpdate(list, { ...message(4), content: '', deleted: true });
+      expect(result?.pages[0].data[0].lastMessage?.deleted).toBe(true);
+      expect(result?.pages[0].data[1].lastMessage?.content).toBe('m9');
+    });
+
+    it('getMessagePreview hides deleted messages', () => {
+      expect(getMessagePreview(null)).toBe('No messages yet');
+      expect(getMessagePreview(message(1))).toBe('m1');
+      expect(getMessagePreview({ ...message(1), deleted: true })).toBe('Message deleted');
+    });
+
+    it('removeChatFromPages and removeChatMember', () => {
+      const group = chat({
+        id: 3,
+        isGroup: true,
+        members: [
+          { id: 2, name: 'Sara', online: true },
+          { id: 4, name: 'Omar', online: false }
+        ]
+      });
+      const list = chatPages([group, chat()]);
+      expect(removeChatFromPages(list, 3)?.pages[0].data.map((c) => c.id)).toEqual([1]);
+      expect(removeChatMember(list, 3, 4)?.pages[0].data[0].members.map((m) => m.id)).toEqual([2]);
+    });
+  });
+
+  it('formatTyping names up to two people', () => {
+    expect(formatTyping([])).toBeNull();
+    expect(formatTyping(['Sara'])).toBe('Sara is typing...');
+    expect(formatTyping(['Sara', 'Omar'])).toBe('Sara and Omar are typing...');
+    expect(formatTyping(['Sara', 'Omar', 'Lina'])).toBe('3 people are typing...');
   });
 });

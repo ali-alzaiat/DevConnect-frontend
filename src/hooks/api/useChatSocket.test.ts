@@ -9,12 +9,16 @@ import type { ChatListPages, ChatMessagePages } from '@/components/chats/types';
 import { useChatSocket } from './useChatSocket';
 import { getChatMessagesQueryKey } from './useChatMessages';
 import { getChatListQueryKey } from './useChatList';
+import { getGetUnreadTotalQueryKey } from '@/api/generated/chats/chats';
+import { getCheckLoginStatusQueryKey } from '@/api/generated/auth/auth';
+import { getTypingUserIds, resetTyping } from '@/lib/chatTyping';
 
 type Handler = (payload: unknown) => void;
 const handlers = new Map<string, Handler>();
 const socket = {
   on: vi.fn((event: string, handler: Handler) => handlers.set(event, handler)),
-  disconnect: vi.fn()
+  disconnect: vi.fn(),
+  emit: vi.fn()
 };
 
 vi.mock('socket.io-client', () => ({ io: vi.fn(() => socket) }));
@@ -29,6 +33,7 @@ describe('useChatSocket', () => {
     handlers.clear();
     localStorage.clear();
     queryClient = new QueryClient();
+    resetTyping();
   });
 
   it('does not connect without a token', () => {
@@ -86,7 +91,9 @@ describe('useChatSocket', () => {
     const list = queryClient.getQueryData<ChatListPages>(getChatListQueryKey());
     expect(list?.pages[0].data.map((c) => c.id)).toEqual([1, 5]);
     expect(list?.pages[0].data[0].unreadCount).toBe(1);
-    expect(invalidate).not.toHaveBeenCalled();
+    // Only the sidebar's unread total is refetched, not the list
+    expect(invalidate).toHaveBeenCalledTimes(1);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: getGetUnreadTotalQueryKey() });
   });
 
   it('refetches a list that does not hold the chat yet', () => {
@@ -109,5 +116,65 @@ describe('useChatSocket', () => {
 
     const list = queryClient.getQueryData<ChatListPages>(getChatListQueryKey());
     expect(list?.pages[0].data[0].members[0].online).toBe(true);
+  });
+
+  it('replaces edited and deleted messages in the conversation and preview', () => {
+    localStorage.setItem('accessToken', 'abc');
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const original = { ...incoming, editedAt: null, deleted: false };
+    queryClient.setQueryData<ChatMessagePages>(getChatMessagesQueryKey(1), {
+      pages: [{ data: [original], nextCursor: null }],
+      pageParams: [undefined]
+    });
+    queryClient.setQueryData(getChatListQueryKey(), listOf({ ...sara, lastMessage: original }));
+    renderHook(() => useChatSocket(), { wrapper });
+
+    handlers.get('message:updated')?.({ ...original, content: 'edited', editedAt: 'x' });
+    let cached = queryClient.getQueryData<ChatMessagePages>(getChatMessagesQueryKey(1));
+    expect(cached?.pages[0].data[0].content).toBe('edited');
+    const list = queryClient.getQueryData<ChatListPages>(getChatListQueryKey());
+    expect(list?.pages[0].data[0].lastMessage?.content).toBe('edited');
+    expect(invalidate).not.toHaveBeenCalled();
+
+    handlers.get('message:updated')?.({ ...original, content: '', deleted: true });
+    cached = queryClient.getQueryData<ChatMessagePages>(getChatMessagesQueryKey(1));
+    expect(cached?.pages[0].data[0].deleted).toBe(true);
+    // A deleted message might have been unread, so both counts are refetched
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: getGetUnreadTotalQueryKey() });
+  });
+
+  it('removes the chat when we leave it, and the member when someone else does', () => {
+    localStorage.setItem('accessToken', 'abc');
+    queryClient.setQueryData(getCheckLoginStatusQueryKey(), { id: 1 });
+    const group = {
+      ...sara,
+      id: 3,
+      isGroup: true,
+      members: [
+        { id: 2, name: 'Sara', online: false },
+        { id: 4, name: 'Omar', online: false }
+      ]
+    };
+    queryClient.setQueryData(getChatListQueryKey(), listOf(group, sara));
+    renderHook(() => useChatSocket(), { wrapper });
+
+    handlers.get('chat:member-left')?.({ chatId: 3, userId: 4 });
+    let list = queryClient.getQueryData<ChatListPages>(getChatListQueryKey());
+    expect(list?.pages[0].data[0].members.map((m) => m.id)).toEqual([2]);
+
+    handlers.get('chat:member-left')?.({ chatId: 3, userId: 1 });
+    list = queryClient.getQueryData<ChatListPages>(getChatListQueryKey());
+    expect(list?.pages[0].data.map((c) => c.id)).toEqual([1]);
+  });
+
+  it('tracks who is typing until their message arrives', () => {
+    localStorage.setItem('accessToken', 'abc');
+    renderHook(() => useChatSocket(), { wrapper });
+
+    handlers.get('typing')?.({ chatId: 1, userId: 2 });
+    expect(getTypingUserIds(1)).toEqual([2]);
+
+    handlers.get('message:new')?.(incoming);
+    expect(getTypingUserIds(1)).toEqual([]);
   });
 });
