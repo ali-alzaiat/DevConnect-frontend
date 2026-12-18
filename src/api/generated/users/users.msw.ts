@@ -10,7 +10,7 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
-import type { FindAllUsers200, UserResponseDTO } from '../../model';
+import type { FindAllUsers200, PreferencesResponseDto, UserResponseDTO } from '../../model';
 
 export const getFindAllUsersResponseMock = (): FindAllUsers200 => ({
   ...{
@@ -29,7 +29,15 @@ export const getFindAllUsersResponseMock = (): FindAllUsers200 => ({
         email: faker.string.alpha({ length: { min: 10, max: 20 } }),
         role: faker.string.alpha({ length: { min: 10, max: 20 } }),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-        preferences: {}
+        preferences: faker.helpers.arrayElement([
+          {
+            ...{
+              theme: faker.helpers.arrayElement(['light', 'dark', 'system'] as const),
+              language: faker.string.alpha({ length: { min: 10, max: 20 } })
+            }
+          },
+          null
+        ])
       })),
       undefined
     ])
@@ -44,7 +52,23 @@ export const getFindUserByIDResponseMock = (
   email: faker.string.alpha({ length: { min: 10, max: 20 } }),
   role: faker.string.alpha({ length: { min: 10, max: 20 } }),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-  preferences: {},
+  preferences: faker.helpers.arrayElement([
+    {
+      ...{
+        theme: faker.helpers.arrayElement(['light', 'dark', 'system'] as const),
+        language: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    null
+  ]),
+  ...overrideResponse
+});
+
+export const getUpdatePreferencesResponseMock = (
+  overrideResponse: Partial<Extract<PreferencesResponseDto, object>> = {}
+): PreferencesResponseDto => ({
+  theme: faker.helpers.arrayElement(['light', 'dark', 'system'] as const),
+  language: faker.string.alpha({ length: { min: 10, max: 20 } }),
   ...overrideResponse
 });
 
@@ -171,11 +195,36 @@ export const getFindUserByEmailMockHandler = (
     options
   );
 };
+
+export const getUpdatePreferencesMockHandler = (
+  overrideResponse?:
+    | PreferencesResponseDto
+    | ((
+        info: Parameters<Parameters<typeof http.patch>[1]>[0]
+      ) => Promise<PreferencesResponseDto> | PreferencesResponseDto),
+  options?: RequestHandlerOptions
+) => {
+  return http.patch(
+    '*/v1/user/preferences',
+    async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdatePreferencesResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 export const getUsersMock = () => [
   getCreateUserMockHandler(),
   getFindAllUsersMockHandler(),
   getUpdateProfileMockHandler(),
   getDeleteProfileMockHandler(),
   getFindUserByIDMockHandler(),
-  getFindUserByEmailMockHandler()
+  getFindUserByEmailMockHandler(),
+  getUpdatePreferencesMockHandler()
 ];

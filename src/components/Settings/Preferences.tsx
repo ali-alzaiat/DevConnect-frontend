@@ -49,7 +49,10 @@ const Preferences = () => {
 
   return (
     <Page width="reading">
-      <PageHeader title="Preferences" description="Choose how DevConnect looks on this device." />
+      <PageHeader
+        title="Preferences"
+        description="Choose how DevConnect looks. Your choice is saved to your account and follows you to every device."
+      />
       <section aria-labelledby="pref-theme">
         <h2 id="pref-theme" className="mb-4 text-lg font-semibold">
           Theme

@@ -42,7 +42,15 @@ export const getCheckLoginStatusResponseMock = (
   email: faker.string.alpha({ length: { min: 10, max: 20 } }),
   role: faker.string.alpha({ length: { min: 10, max: 20 } }),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-  preferences: {},
+  preferences: faker.helpers.arrayElement([
+    {
+      ...{
+        theme: faker.helpers.arrayElement(['light', 'dark', 'system'] as const),
+        language: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    null
+  ]),
   ...overrideResponse
 });
 

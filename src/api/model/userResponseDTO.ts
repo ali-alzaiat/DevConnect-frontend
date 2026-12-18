@@ -5,7 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
-import type { UserResponseDTOPreferences } from './userResponseDTOPreferences';
+import type { PreferencesResponseDto } from './preferencesResponseDto';
 
 export interface UserResponseDTO {
   id: number;
@@ -13,5 +13,6 @@ export interface UserResponseDTO {
   email: string;
   role: string;
   createdAt: string;
-  preferences: UserResponseDTOPreferences;
+  /** @nullable */
+  preferences: PreferencesResponseDto | null;
 }
