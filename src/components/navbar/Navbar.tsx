@@ -28,6 +28,9 @@ import { useLocation, useNavigate } from 'react-router';
 import { useSidebar } from '@/contexts/SidebarContext';
 import Logo from '../general/Logo';
 import { useLogout } from '@/hooks/useLogout';
+import { useGetUnreadTotal } from '@/api/generated/chats/chats';
+
+const formatBadge = (count: number) => (count > 99 ? '99+' : String(count));
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -35,6 +38,9 @@ const Navbar = () => {
   const currentPath = location.pathname.split('/')[1];
   const { open } = useSidebar();
   const { logout } = useLogout();
+  // Kept current by the chat socket and by marking chats read
+  const { data: unread } = useGetUnreadTotal();
+  const unreadChats = unread?.total ?? 0;
 
   const mainItems = useMemo(() => {
     return [
@@ -70,11 +76,12 @@ const Navbar = () => {
     <SidebarMenu>
       {list.map((item) => {
         const isActive = currentPath === item.path.split('/')[1];
+        const badge = item.path === '/chats' ? unreadChats : 0;
         return (
           <SidebarMenuItem key={item.name}>
             <SidebarMenuButton asChild>
               <button
-                className={`w-full text-left px-3 py-2 rounded-md transition-colors duration-200 hover:cursor-pointer ${
+                className={`relative w-full text-left px-3 py-2 rounded-md transition-colors duration-200 hover:cursor-pointer ${
                   isActive
                     ? 'bg-brand-tint text-brand font-medium'
                     : 'text-muted-foreground hover:bg-surface-hover hover:text-primary font-normal'
@@ -83,6 +90,20 @@ const Navbar = () => {
               >
                 <item.icon />
                 <span>{item.name}</span>
+                {badge > 0 &&
+                  (open ? (
+                    <span
+                      aria-label={`${badge} unread messages`}
+                      className="ml-auto bg-brand text-on-brand text-[10px] font-semibold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center"
+                    >
+                      {formatBadge(badge)}
+                    </span>
+                  ) : (
+                    <span
+                      aria-label={`${badge} unread messages`}
+                      className="absolute top-1 right-1 size-2 rounded-full bg-brand ring-2 ring-surface"
+                    />
+                  ))}
               </button>
             </SidebarMenuButton>
           </SidebarMenuItem>
