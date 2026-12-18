@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { GetAllProjectsSortOrder } from './getAllProjectsSortOrder';
+import type { ListScope } from './listScope';
 
 export type GetAllProjectsParams = {
   page?: number;
@@ -27,4 +28,8 @@ export type GetAllProjectsParams = {
    * Filter projects updated before this date
    */
   updatedAtTo?: string;
+  /**
+   * all (default): yours, shared with you and everyone public. mine: yours and shared with you only
+   */
+  scope?: ListScope;
 };

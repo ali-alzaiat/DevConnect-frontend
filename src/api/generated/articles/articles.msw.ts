@@ -10,6 +10,7 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
+import { Visibility } from '../../model';
 import type { ArticleResponseDto, GetAllArticles200 } from '../../model';
 
 export const getGetAllArticlesResponseMock = (): GetAllArticles200 => ({
@@ -31,6 +32,7 @@ export const getGetAllArticlesResponseMock = (): GetAllArticles200 => ({
         author: {},
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
         updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        visibility: faker.helpers.arrayElement(Object.values(Visibility)),
         permission: faker.helpers.arrayElement([
           faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
           undefined
@@ -51,6 +53,7 @@ export const getCreateArticleResponseMock = (
   author: {},
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
@@ -68,6 +71,7 @@ export const getGetArticleByIdResponseMock = (
   author: {},
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
@@ -85,6 +89,7 @@ export const getUpdateArticleResponseMock = (
   author: {},
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined

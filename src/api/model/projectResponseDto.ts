@@ -8,6 +8,7 @@
 import type { ProjectResponseDtoOwner } from './projectResponseDtoOwner';
 import type { ProjectResponseDtoPermission } from './projectResponseDtoPermission';
 import type { Task } from './task';
+import type { Visibility } from './visibility';
 
 export interface ProjectResponseDto {
   id: number;
@@ -17,5 +18,6 @@ export interface ProjectResponseDto {
   owner?: ProjectResponseDtoOwner;
   createdAt: string;
   updatedAt: string;
+  visibility: Visibility;
   permission?: ProjectResponseDtoPermission;
 }

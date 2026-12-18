@@ -5,6 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { ListScope } from './listScope';
 
 export type GetAllSnippetsParams = {
   page?: number;
@@ -13,4 +14,8 @@ export type GetAllSnippetsParams = {
    * Search snippets by name, description, or tag
    */
   q?: string;
+  /**
+   * all (default): yours, shared with you and everyone public. mine: yours and shared with you only
+   */
+  scope?: ListScope;
 };

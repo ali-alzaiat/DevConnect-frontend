@@ -10,6 +10,7 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
+import { Visibility } from '../../model';
 import type { GetAllSnippets200, SnippetResponseDTO } from '../../model';
 
 export const getGetAllSnippetsResponseMock = (): GetAllSnippets200 => ({
@@ -36,6 +37,7 @@ export const getGetAllSnippetsResponseMock = (): GetAllSnippets200 => ({
         ]),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
         updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        visibility: faker.helpers.arrayElement(Object.values(Visibility)),
         permission: faker.helpers.arrayElement([
           faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
           undefined
@@ -61,6 +63,7 @@ export const getCreateSnippetResponseMock = (
   ]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
@@ -83,6 +86,7 @@ export const getGetSnippetByIdResponseMock = (
   ]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
@@ -105,6 +109,7 @@ export const getUpdateSnippetResponseMock = (
   ]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined

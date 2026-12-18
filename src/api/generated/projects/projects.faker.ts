@@ -7,6 +7,7 @@
  */
 import { faker } from '@faker-js/faker';
 
+import { Visibility } from '../../model';
 import type { GetAllProjects200, ProjectResponseDto } from '../../model';
 
 export const getCreateProjectResponseMock = (
@@ -28,6 +29,7 @@ export const getCreateProjectResponseMock = (
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
@@ -65,6 +67,7 @@ export const getGetAllProjectsResponseMock = (): GetAllProjects200 => ({
         owner: faker.helpers.arrayElement([{}, undefined]),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
         updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        visibility: faker.helpers.arrayElement(Object.values(Visibility)),
         permission: faker.helpers.arrayElement([
           faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
           undefined
@@ -94,6 +97,7 @@ export const getGetProjectByIdResponseMock = (
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
@@ -120,6 +124,7 @@ export const getUpdateProjectResponseMock = (
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
