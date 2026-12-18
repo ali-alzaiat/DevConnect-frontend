@@ -18,6 +18,10 @@ export const Bug: Story = {
   args: { type: TaskType.BUG }
 };
 
+export const Chore: Story = {
+  args: { type: TaskType.CHORE }
+};
+
 export const Docs: Story = {
   args: { type: TaskType.DOCS }
 };

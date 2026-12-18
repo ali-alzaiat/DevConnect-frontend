@@ -33,6 +33,26 @@ describe('NewTaskButton', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('sends the default type, priority and no assignee', async () => {
+    const onAddTask = vi.fn().mockResolvedValue(undefined);
+    render(
+      <NewTaskButton
+        statusKey="to-do"
+        onAddTask={onAddTask}
+        members={[{ id: 1, name: 'Ali Alzaiat', role: 'OWNER' }]}
+      />
+    );
+
+    openAndFill('Write docs');
+
+    await waitFor(() => expect(onAddTask).toHaveBeenCalledTimes(1));
+    expect(onAddTask.mock.calls[0][0]).toMatchObject({
+      priority: 'medium',
+      type: 'feature',
+      assigneeId: null
+    });
+  });
+
   it('does not call the API for a blank title', async () => {
     const onAddTask = vi.fn();
     render(<NewTaskButton statusKey="to-do" onAddTask={onAddTask} />);

@@ -6,10 +6,9 @@ export type Task = {
   title: string;
   status: string;
   dueDate: string;
+  /** Unassigned tasks have id 0. */
   assignee: { id: number; name: string };
-  /** Not stored by the API yet: only tasks added on this board have one. */
   type?: TaskType;
-  /** Not stored by the API yet: only tasks added on this board have one. */
   priority?: TaskPriority;
   order: number;
 };
@@ -18,6 +17,8 @@ export type TaskFormData = {
   title: string;
   priority: TaskPriority;
   type: TaskType;
+  /** A project member's user id, or null for unassigned. */
+  assigneeId: number | null;
   dueDate: Date;
 };
 
