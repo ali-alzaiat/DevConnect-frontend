@@ -2,7 +2,6 @@ import { ItemTypes } from '@/constants';
 import { useCallback } from 'react';
 import { useDrop } from 'react-dnd';
 import { Task, TaskFormData } from './types';
-import { increseCount } from './initialTasks';
 import { TaskItem } from './TaskItem';
 import { NewTaskButton } from './NewTaskButton';
 import { cn } from '@/lib/utils';
@@ -18,33 +17,17 @@ export const TaskList = ({
   statusKey,
   className,
   columnTasks,
-  setBoardTasks
+  setBoardTasks,
+  onAddTask
 }: {
   title: string;
   statusKey: string;
   className: string;
   columnTasks: Task[];
   setBoardTasks: React.Dispatch<React.SetStateAction<Task[]>>;
+  /** Saves a new task in this column. Leave out to hide "Add task". */
+  onAddTask?: (data: TaskFormData, status: string) => Promise<void>;
 }) => {
-  const handleAddTask = (newTaskData: TaskFormData, status: string) => {
-    const d = newTaskData.dueDate;
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    const lastTask = columnTasks.sort((a, b) => b.order - a.order)[0];
-    const newTask: Task = {
-      id: increseCount(),
-      title: newTaskData.title,
-      status: status,
-      dueDate: `${year}-${month}-${day}`, // Format as YYYY-MM-DD
-      type: newTaskData.type,
-      priority: newTaskData.priority,
-      assignee: { id: 1, name: 'Unassigned' }, // Defaulting for now
-      order: lastTask ? lastTask.order + 1 : 1
-    };
-    setBoardTasks((prev) => [...prev, newTask]);
-  };
-
   const [{ isOver }, drop] = useDrop(() => ({
     accept: ItemTypes.TASK,
     collect: (monitor) => ({
@@ -140,7 +123,7 @@ export const TaskList = ({
         </span>
       </h2>
       <div className="flex-1">{renderColumnTasks()}</div>
-      <NewTaskButton statusKey={statusKey} onAddTask={handleAddTask} />
+      {onAddTask && <NewTaskButton statusKey={statusKey} onAddTask={onAddTask} />}
     </section>
   );
 };

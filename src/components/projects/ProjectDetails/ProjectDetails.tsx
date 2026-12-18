@@ -12,6 +12,7 @@ import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import { countTaskStatuses } from '@/lib/projectUtils';
 import { getPersonId, getPersonName } from '@/lib/utils';
+import { canEditItem } from '@/lib/permissions';
 
 const ProjectDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -65,7 +66,11 @@ const ProjectDetails = () => {
             </span>
           }
         />
-        <ProjectDetailsContent tasks={project.tasks ?? []} />
+        <ProjectDetailsContent
+          projectId={project.id}
+          tasks={project.tasks ?? []}
+          canEdit={canEditItem(project.permission)}
+        />
       </Page>
     </DndProvider>
   );
