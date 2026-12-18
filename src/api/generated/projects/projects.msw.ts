@@ -10,7 +10,7 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
-import type { GetAllProjects200, ProjectResponseDto } from '../../model';
+import type { GetAllProjects200, ProjectResponseDto, Task } from '../../model';
 
 export const getCreateProjectResponseMock = (
   overrideResponse: Partial<Extract<ProjectResponseDto, object>> = {}
@@ -26,7 +26,8 @@ export const getCreateProjectResponseMock = (
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    status: faker.string.alpha({ length: { min: 10, max: 20 } })
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined])
   })),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -62,7 +63,11 @@ export const getGetAllProjectsResponseMock = (): GetAllProjects200 => ({
             title: faker.string.alpha({ length: { min: 10, max: 20 } }),
             description: faker.string.alpha({ length: { min: 10, max: 20 } }),
             dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-            status: faker.string.alpha({ length: { min: 10, max: 20 } })
+            status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            order: faker.helpers.arrayElement([
+              faker.number.float({ fractionDigits: 2 }),
+              undefined
+            ])
           })
         ),
         owner: faker.helpers.arrayElement([{}, undefined]),
@@ -92,7 +97,8 @@ export const getGetProjectByIdResponseMock = (
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    status: faker.string.alpha({ length: { min: 10, max: 20 } })
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined])
   })),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -118,7 +124,8 @@ export const getUpdateProjectResponseMock = (
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    status: faker.string.alpha({ length: { min: 10, max: 20 } })
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined])
   })),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -129,6 +136,16 @@ export const getUpdateProjectResponseMock = (
   ]),
   ...overrideResponse
 });
+
+export const getMoveTaskResponseMock = (): Task[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined])
+  }));
 
 export const getCreateProjectMockHandler = (
   overrideResponse?:
@@ -244,10 +261,33 @@ export const getDeleteProjectMockHandler = (
     options
   );
 };
+
+export const getMoveTaskMockHandler = (
+  overrideResponse?:
+    | Task[]
+    | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<Task[]> | Task[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.patch(
+    '*/v1/project/:projectId/tasks/:taskId/move',
+    async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getMoveTaskResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 export const getProjectsMock = () => [
   getCreateProjectMockHandler(),
   getGetAllProjectsMockHandler(),
   getGetProjectByIdMockHandler(),
   getUpdateProjectMockHandler(),
-  getDeleteProjectMockHandler()
+  getDeleteProjectMockHandler(),
+  getMoveTaskMockHandler()
 ];
