@@ -14,7 +14,7 @@ const AiActionButton = ({
   ...props
 }: AiActionButtonProps) => (
   <Button variant={variant} size={size} {...props}>
-    <Sparkles className="text-primary" /> {label}
+    <Sparkles className={variant === 'default' ? undefined : 'text-primary'} /> {label}
   </Button>
 );
 
