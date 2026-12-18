@@ -22,6 +22,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ChatMessageDto,
   ChatPageDto,
   ChatResponseDto,
   CreateChatDto,
@@ -29,7 +30,6 @@ import type {
   GetMessagesParams,
   MarkReadDto,
   MessagePageDto,
-  MessageResponseDto,
   SendMessageDto
 } from '../../model';
 
@@ -447,7 +447,7 @@ export const sendMessage = (
   options?: SecondParameter<typeof customFetch>,
   signal?: AbortSignal
 ) => {
-  return customFetch<MessageResponseDto>(
+  return customFetch<ChatMessageDto>(
     {
       url: `/v1/chat/${id}/messages`,
       method: 'POST',

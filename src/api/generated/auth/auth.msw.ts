@@ -10,13 +10,27 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
-import type { LoginResponseDto, UserResponseDTO } from '../../model';
+import type { LoginResponseDto, MessageResponseDto, UserResponseDTO } from '../../model';
 
 export const getLoginResponseMock = (
   overrideResponse: Partial<Extract<LoginResponseDto, object>> = {}
 ): LoginResponseDto => ({
   token: faker.string.alpha({ length: { min: 10, max: 20 } }),
   user: {},
+  ...overrideResponse
+});
+
+export const getForgotPasswordResponseMock = (
+  overrideResponse: Partial<Extract<MessageResponseDto, object>> = {}
+): MessageResponseDto => ({
+  message: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  ...overrideResponse
+});
+
+export const getResetPasswordResponseMock = (
+  overrideResponse: Partial<Extract<MessageResponseDto, object>> = {}
+): MessageResponseDto => ({
+  message: faker.string.alpha({ length: { min: 10, max: 20 } }),
   ...overrideResponse
 });
 
@@ -75,6 +89,54 @@ export const getSignupMockHandler = (
   );
 };
 
+export const getForgotPasswordMockHandler = (
+  overrideResponse?:
+    | MessageResponseDto
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0]
+      ) => Promise<MessageResponseDto> | MessageResponseDto),
+  options?: RequestHandlerOptions
+) => {
+  return http.post(
+    '*/v1/auth/forgot-password',
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getForgotPasswordResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
+export const getResetPasswordMockHandler = (
+  overrideResponse?:
+    | MessageResponseDto
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0]
+      ) => Promise<MessageResponseDto> | MessageResponseDto),
+  options?: RequestHandlerOptions
+) => {
+  return http.post(
+    '*/v1/auth/reset-password',
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getResetPasswordResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
 export const getCheckLoginStatusMockHandler = (
   overrideResponse?:
     | UserResponseDTO
@@ -101,5 +163,7 @@ export const getCheckLoginStatusMockHandler = (
 export const getAuthMock = () => [
   getLoginMockHandler(),
   getSignupMockHandler(),
+  getForgotPasswordMockHandler(),
+  getResetPasswordMockHandler(),
   getCheckLoginStatusMockHandler()
 ];

@@ -7,7 +7,7 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { ChatPageDto, ChatResponseDto, MessagePageDto, MessageResponseDto } from '../../model';
+import type { ChatMessageDto, ChatPageDto, ChatResponseDto, MessagePageDto } from '../../model';
 
 export const getGetChatsResponseMock = (
   overrideResponse: Partial<Extract<ChatPageDto, object>> = {}
@@ -197,8 +197,8 @@ export const getGetMessagesResponseMock = (
 });
 
 export const getSendMessageResponseMock = (
-  overrideResponse: Partial<Extract<MessageResponseDto, object>> = {}
-): MessageResponseDto => ({
+  overrideResponse: Partial<Extract<ChatMessageDto, object>> = {}
+): ChatMessageDto => ({
   id: faker.number.float({ fractionDigits: 2 }),
   chatId: faker.number.float({ fractionDigits: 2 }),
   content: faker.string.alpha({ length: { min: 10, max: 20 } }),

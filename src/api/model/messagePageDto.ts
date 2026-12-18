@@ -5,11 +5,11 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
-import type { MessageResponseDto } from './messageResponseDto';
+import type { ChatMessageDto } from './chatMessageDto';
 
 export interface MessagePageDto {
   /** Messages in chronological order (oldest first) */
-  data: MessageResponseDto[];
+  data: ChatMessageDto[];
   /**
    * Pass as cursor to load older messages; null when none remain
    * @nullable

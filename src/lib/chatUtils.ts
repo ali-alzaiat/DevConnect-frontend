@@ -1,5 +1,5 @@
 import { format, isThisWeek, isToday, isYesterday } from 'date-fns';
-import type { ChatResponseDto, MessageResponseDto } from '@/api/model';
+import type { ChatResponseDto, ChatMessageDto } from '@/api/model';
 import type { ChatListPages, ChatMessagePages, PresenceUpdate } from '@/components/chats/types';
 
 /** Short timestamp for the chat list: "09:42", "Yesterday", "Mon" or "12/03/2026". */
@@ -24,7 +24,7 @@ export const formatMessageTime = (date: string | Date): string => {
  */
 export const appendMessageToPages = (
   pages: ChatMessagePages | undefined,
-  message: MessageResponseDto
+  message: ChatMessageDto
 ): ChatMessagePages | undefined => {
   if (!pages || pages.pages.length === 0) return pages;
   const exists = pages.pages.some((page) => page.data.some((m) => m.id === message.id));
@@ -38,7 +38,7 @@ export const appendMessageToPages = (
 };
 
 /** Flattens cached pages into one list, oldest message first. */
-export const flattenMessagePages = (pages: ChatMessagePages | undefined): MessageResponseDto[] =>
+export const flattenMessagePages = (pages: ChatMessagePages | undefined): ChatMessageDto[] =>
   pages ? [...pages.pages].reverse().flatMap((page) => page.data) : [];
 
 /** Applies `update` to every chat in every cached page of the chat list. */
@@ -91,7 +91,7 @@ export const setChatUnreadCount = (
  */
 export const applyIncomingMessage = (
   pages: ChatListPages | undefined,
-  message: MessageResponseDto,
+  message: ChatMessageDto,
   currentUserId: number | undefined
 ): ChatListPages | null => {
   if (!pages || pages.pages.length === 0) return null;

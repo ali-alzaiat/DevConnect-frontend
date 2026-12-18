@@ -5,16 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
-import type { ChatUserDto } from './chatUserDto';
 
 export interface MessageResponseDto {
-  id: number;
-  chatId: number;
-  content: string;
-  createdAt: string;
-  /**
-   * Null when the author account was deleted
-   * @nullable
-   */
-  author: ChatUserDto | null;
+  message: string;
 }

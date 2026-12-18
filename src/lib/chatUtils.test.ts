@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import type { ChatResponseDto, MessageResponseDto } from '@/api/model';
+import type { ChatResponseDto, ChatMessageDto } from '@/api/model';
 import type { ChatListPages, ChatMessagePages } from '@/components/chats/types';
 import {
   appendMessageToPages,
@@ -12,7 +12,7 @@ import {
   getChatStatus
 } from './chatUtils';
 
-const message = (id: number): MessageResponseDto => ({
+const message = (id: number): ChatMessageDto => ({
   id,
   chatId: 1,
   content: `m${id}`,

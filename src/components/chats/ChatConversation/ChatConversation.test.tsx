@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { ChatResponseDto, MessageResponseDto } from '@/api/model';
+import type { ChatResponseDto, ChatMessageDto } from '@/api/model';
 import ChatConversation from './ChatConversation';
 
 const chat: ChatResponseDto = {
@@ -14,7 +14,7 @@ const chat: ChatResponseDto = {
   updatedAt: '2026-12-18T09:00:00Z'
 };
 
-const messages: MessageResponseDto[] = [
+const messages: ChatMessageDto[] = [
   {
     id: 1,
     chatId: 1,

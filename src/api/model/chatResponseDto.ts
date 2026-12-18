@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { ChatMemberDto } from './chatMemberDto';
-import type { MessageResponseDto } from './messageResponseDto';
+import type { ChatMessageDto } from './chatMessageDto';
 
 export interface ChatResponseDto {
   id: number;
@@ -17,7 +17,7 @@ export interface ChatResponseDto {
   /** Members other than the current user */
   members: ChatMemberDto[];
   /** @nullable */
-  lastMessage: MessageResponseDto | null;
+  lastMessage: ChatMessageDto | null;
   /** Messages from others since the current user last read it */
   unreadCount: number;
   createdAt: string;

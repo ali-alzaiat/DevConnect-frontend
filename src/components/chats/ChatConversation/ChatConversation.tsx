@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Send } from 'lucide-react';
-import type { ChatResponseDto, MessageResponseDto } from '@/api/model';
+import type { ChatResponseDto, ChatMessageDto } from '@/api/model';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
@@ -12,7 +12,7 @@ import { formatMessageTime, getChatStatus } from '@/lib/chatUtils';
 
 interface ChatConversationProps {
   chat: ChatResponseDto;
-  messages: MessageResponseDto[];
+  messages: ChatMessageDto[];
   currentUserId: number | undefined;
   isLoading?: boolean;
   isError?: boolean;

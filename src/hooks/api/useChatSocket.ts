@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { io } from 'socket.io-client';
 import { getGetChatsQueryKey } from '@/api/generated/chats/chats';
-import type { MessageResponseDto, UserResponseDTO } from '@/api/model';
+import type { ChatMessageDto, UserResponseDTO } from '@/api/model';
 import { getCheckLoginStatusQueryKey } from '@/api/generated/auth/auth';
 import { CHAT_EVENTS, CHAT_SOCKET_NAMESPACE } from '@/components/chats/constants';
 import type { ChatListPages, ChatMessagePages, PresenceUpdate } from '@/components/chats/types';
@@ -28,7 +28,7 @@ export const useChatSocket = () => {
       transports: ['websocket']
     });
 
-    socket.on(CHAT_EVENTS.messageNew, (message: MessageResponseDto) => {
+    socket.on(CHAT_EVENTS.messageNew, (message: ChatMessageDto) => {
       queryClient.setQueryData<ChatMessagePages>(getChatMessagesQueryKey(message.chatId), (pages) =>
         appendMessageToPages(pages, message)
       );
