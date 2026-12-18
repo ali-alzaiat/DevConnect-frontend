@@ -13,4 +13,8 @@ export type FindAllUsersParams = {
    * Search users by name or email
    */
   q?: string;
+  /**
+   * meta.nextCursor from the previous page. Leave out for the first page. With a cursor, page is ignored and no total is counted.
+   */
+  cursor?: string;
 };

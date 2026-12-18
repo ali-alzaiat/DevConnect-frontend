@@ -6,7 +6,11 @@ import {
   DialogDescription
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { useDeleteArticle, getGetAllArticlesQueryKey } from '@/api/generated/articles/articles';
+import {
+  useDeleteArticle,
+  getGetAllArticlesInfiniteQueryKey,
+  getGetAllArticlesQueryKey
+} from '@/api/generated/articles/articles';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
@@ -30,6 +34,7 @@ const DeleteArticleDialog = ({
     try {
       await deleteArticle({ id: articleId });
       queryClient.invalidateQueries({ queryKey: getGetAllArticlesQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getGetAllArticlesInfiniteQueryKey() });
       toast.success('Article deleted');
       onOpenChange(false);
       onSuccess();

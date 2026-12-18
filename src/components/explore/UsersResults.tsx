@@ -1,24 +1,31 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import { UsersRound } from 'lucide-react';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
-import { useFindAllUsers } from '@/api/generated/users/users';
-import { Pagination } from './Pagination';
+import { useFindAllUsersInfinite } from '@/api/generated/users/users';
+import LoadMore from '@/components/general/LoadMore';
+import { cursorPageOptions, flattenPages, totalFromPages } from '@/lib/cursorPages';
+import { cn } from '@/lib/utils';
 import { PAGE_SIZE } from './constants';
 import type { ResultsProps } from './types';
 
 const UsersResults = ({ query }: ResultsProps) => {
-  const [page, setPage] = useState(1);
-  const { data, isLoading, isError } = useFindAllUsers({
-    page,
-    limit: PAGE_SIZE,
-    q: query || undefined
-  });
+  const {
+    data,
+    isLoading,
+    isError,
+    isPlaceholderData,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage
+  } = useFindAllUsersInfinite(
+    { limit: PAGE_SIZE, q: query || undefined },
+    { query: cursorPageOptions }
+  );
 
   if (isLoading) return <CustomSpinner />;
-  const items = data?.data ?? [];
+  const items = flattenPages(data);
   if (isError || items.length === 0)
     return (
       <EmptyContent
@@ -35,7 +42,11 @@ const UsersResults = ({ query }: ResultsProps) => {
     );
 
   return (
-    <>
+    // Earlier results stay on screen, dimmed, while a new search loads
+    <div
+      aria-busy={isPlaceholderData}
+      className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}
+    >
       <ul className="max-w-3xl divide-y border-y">
         {items.map((user) => (
           <li key={user.id}>
@@ -57,8 +68,15 @@ const UsersResults = ({ query }: ResultsProps) => {
           </li>
         ))}
       </ul>
-      <Pagination page={page} totalPages={data?.meta.totalPages ?? 1} onPageChange={setPage} />
-    </>
+      <LoadMore
+        shown={items.length}
+        total={totalFromPages(data)}
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        onLoadMore={() => void fetchNextPage()}
+        noun="people"
+      />
+    </div>
   );
 };
 

@@ -5,16 +5,20 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -123,9 +127,162 @@ export const findAllUsers = (
   return customFetch<FindAllUsers200>({ url: `/v1/user`, method: 'GET', params, signal }, options);
 };
 
+export const getFindAllUsersInfiniteQueryKey = (params?: FindAllUsersParams) => {
+  return ['infinite', `/v1/user`, ...(params ? [params] : [])] as const;
+};
+
 export const getFindAllUsersQueryKey = (params?: FindAllUsersParams) => {
   return [`/v1/user`, ...(params ? [params] : [])] as const;
 };
+
+export const getFindAllUsersInfiniteQueryOptions = <
+  TData = InfiniteData<Awaited<ReturnType<typeof findAllUsers>>, FindAllUsersParams['cursor']>,
+  TError = unknown
+>(
+  params?: FindAllUsersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof findAllUsers>>,
+        TError,
+        TData,
+        QueryKey,
+        FindAllUsersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getFindAllUsersInfiniteQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof findAllUsers>>,
+    QueryKey,
+    FindAllUsersParams['cursor']
+  > = ({ signal, pageParam }) =>
+    findAllUsers({ ...params, cursor: pageParam ?? params?.['cursor'] }, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof findAllUsers>>,
+    TError,
+    TData,
+    QueryKey,
+    FindAllUsersParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type FindAllUsersInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof findAllUsers>>>;
+export type FindAllUsersInfiniteQueryError = unknown;
+
+export function useFindAllUsersInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof findAllUsers>>, FindAllUsersParams['cursor']>,
+  TError = unknown
+>(
+  params: undefined | FindAllUsersParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof findAllUsers>>,
+        TError,
+        TData,
+        QueryKey,
+        FindAllUsersParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof findAllUsers>>,
+          TError,
+          Awaited<ReturnType<typeof findAllUsers>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useFindAllUsersInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof findAllUsers>>, FindAllUsersParams['cursor']>,
+  TError = unknown
+>(
+  params?: FindAllUsersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof findAllUsers>>,
+        TError,
+        TData,
+        QueryKey,
+        FindAllUsersParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof findAllUsers>>,
+          TError,
+          Awaited<ReturnType<typeof findAllUsers>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useFindAllUsersInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof findAllUsers>>, FindAllUsersParams['cursor']>,
+  TError = unknown
+>(
+  params?: FindAllUsersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof findAllUsers>>,
+        TError,
+        TData,
+        QueryKey,
+        FindAllUsersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get all users with pagination (admin only)
+ */
+
+export function useFindAllUsersInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof findAllUsers>>, FindAllUsersParams['cursor']>,
+  TError = unknown
+>(
+  params?: FindAllUsersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof findAllUsers>>,
+        TError,
+        TData,
+        QueryKey,
+        FindAllUsersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFindAllUsersInfiniteQueryOptions(params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 export const getFindAllUsersQueryOptions = <
   TData = Awaited<ReturnType<typeof findAllUsers>>,

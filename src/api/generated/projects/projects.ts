@@ -5,16 +5,20 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -126,9 +130,164 @@ export const getAllProjects = (
   );
 };
 
+export const getGetAllProjectsInfiniteQueryKey = (params?: GetAllProjectsParams) => {
+  return ['infinite', `/v1/project`, ...(params ? [params] : [])] as const;
+};
+
 export const getGetAllProjectsQueryKey = (params?: GetAllProjectsParams) => {
   return [`/v1/project`, ...(params ? [params] : [])] as const;
 };
+
+export const getGetAllProjectsInfiniteQueryOptions = <
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllProjects>>, GetAllProjectsParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllProjectsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllProjects>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllProjectsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAllProjectsInfiniteQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAllProjects>>,
+    QueryKey,
+    GetAllProjectsParams['cursor']
+  > = ({ signal, pageParam }) =>
+    getAllProjects({ ...params, cursor: pageParam ?? params?.['cursor'] }, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof getAllProjects>>,
+    TError,
+    TData,
+    QueryKey,
+    GetAllProjectsParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAllProjectsInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAllProjects>>
+>;
+export type GetAllProjectsInfiniteQueryError = unknown;
+
+export function useGetAllProjectsInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllProjects>>, GetAllProjectsParams['cursor']>,
+  TError = unknown
+>(
+  params: undefined | GetAllProjectsParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllProjects>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllProjectsParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllProjects>>,
+          TError,
+          Awaited<ReturnType<typeof getAllProjects>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAllProjectsInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllProjects>>, GetAllProjectsParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllProjectsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllProjects>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllProjectsParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllProjects>>,
+          TError,
+          Awaited<ReturnType<typeof getAllProjects>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAllProjectsInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllProjects>>, GetAllProjectsParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllProjectsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllProjects>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllProjectsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get all projects with pagination
+ */
+
+export function useGetAllProjectsInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllProjects>>, GetAllProjectsParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllProjectsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllProjects>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllProjectsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetAllProjectsInfiniteQueryOptions(params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 export const getGetAllProjectsQueryOptions = <
   TData = Awaited<ReturnType<typeof getAllProjects>>,
