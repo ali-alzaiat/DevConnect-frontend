@@ -12,6 +12,7 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '../ui/sidebar';
 import { useSidebar } from '@/contexts/SidebarContext';
 import InitialsAvatar from '../general/InitialsAvatar';
+import { Skeleton } from '../ui/skeleton';
 import { useCheckLoginStatus } from '@/api/generated/auth/auth';
 import { useLogout } from '@/hooks/useLogout';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
@@ -20,10 +21,30 @@ import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 const UserMenu = () => {
   const navigate = useNavigate();
   const { isMobile } = useSidebar();
-  const { data: user } = useCheckLoginStatus();
+  const { data: user, isLoading } = useCheckLoginStatus();
   const { logout } = useLogout();
   const { resolved, toggle } = useResolvedTheme();
   const name = user?.name ?? 'You';
+
+  if (isLoading) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <div
+            role="status"
+            aria-label="Loading your account"
+            className="flex h-12 items-center gap-2 p-2 group-data-[collapsible=icon]:p-0"
+          >
+            <Skeleton className="size-8 shrink-0 rounded-md" />
+            <div className="grid flex-1 gap-1.5 group-data-[collapsible=icon]:hidden">
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-3 w-32" />
+            </div>
+          </div>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
 
   return (
     <SidebarMenu>

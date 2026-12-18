@@ -4,7 +4,7 @@ import Layout from './components/layout/Layout';
 import { useCheckLoginStatus } from './api/generated/auth/auth';
 import { ProtectedRoute } from './components/general/ProtectedRoute';
 import SignUp from './components/SignUp/SignUp';
-import { CustomSpinner } from './components/general/CustomSpinner';
+import AuthSkeleton from './components/general/AuthSkeleton';
 
 const Home = lazy(() => import('./components/home/Home'));
 const Projects = lazy(() => import('./components/projects/Projects'));
@@ -24,16 +24,17 @@ const Login = lazy(() => import('./components/login/Login'));
 const NotFound = lazy(() => import('./components/general/NotFound'));
 
 function App() {
-  const { data: user, isLoading } = useCheckLoginStatus();
+  // Sign-in is a bearer token in localStorage, so whether to show the app is known
+  // before /auth/me answers. The shell renders right away; an invalid token is
+  // caught by the 401 handler in axios-instance.ts, which sends the user to /login.
+  const { data: user } = useCheckLoginStatus();
   const hasToken = !!localStorage.getItem('accessToken');
-
-  if (isLoading) return <CustomSpinner fullPage />;
-
-  const isAuthenticated = user != null;
-  const showProtected = isAuthenticated || hasToken;
+  const showProtected = user != null || hasToken;
 
   return (
-    <Suspense fallback={null}>
+    // Signed-in pages have their own boundary inside the layout (LayoutContent),
+    // so this fallback is only seen on the sign-in pages.
+    <Suspense fallback={<AuthSkeleton />}>
       <Routes>
         <Route element={<ProtectedRoute isAllowed={showProtected} />}>
           <Route element={<Layout />}>
