@@ -10,7 +10,7 @@ export type GetAllArticlesParams = {
   page?: number;
   limit?: number;
   /**
-   * Search articles by title or description
+   * Search articles by title, description or content, best match first
    */
   q?: string;
 };
