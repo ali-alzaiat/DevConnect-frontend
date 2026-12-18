@@ -51,3 +51,14 @@ export const Default: Story = {};
 export const Empty: Story = {
   args: { chats: [], activeChatId: null }
 };
+
+export const Collapsed: Story = {
+  args: { collapsed: true },
+  decorators: [
+    (Story) => (
+      <div className="w-16">
+        <Story />
+      </div>
+    )
+  ]
+};

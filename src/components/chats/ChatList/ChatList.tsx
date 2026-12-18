@@ -7,21 +7,29 @@ interface ChatListProps {
   chats: ChatResponseDto[];
   activeChatId: number | null;
   onSelect: (chatId: number) => void;
+  /** Show only avatars and unread badges, to give the conversation more room. */
+  collapsed?: boolean;
 }
 
-const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => (
+const formatUnread = (count: number) => (count > 99 ? '99+' : String(count));
+
+const ChatList = ({ chats, activeChatId, onSelect, collapsed = false }: ChatListProps) => (
   <ul className="flex flex-col gap-1 overflow-y-auto" aria-label="Chats">
     {chats.map((chat) => {
       const online = !chat.isGroup && chat.members[0]?.online;
+      const active = chat.id === activeChatId;
       return (
         <li key={chat.id}>
           <button
             type="button"
             onClick={() => onSelect(chat.id)}
-            aria-current={chat.id === activeChatId ? 'true' : undefined}
+            aria-current={active ? 'true' : undefined}
+            aria-label={collapsed ? chat.name : undefined}
+            title={collapsed ? chat.name : undefined}
             className={clsx(
-              'w-full flex items-center gap-3 rounded-lg p-3 text-left transition-colors',
-              chat.id === activeChatId ? 'bg-brand-tint' : 'hover:bg-surface-hover'
+              'w-full flex items-center rounded-lg text-left transition-colors',
+              collapsed ? 'justify-center p-2' : 'gap-3 p-3',
+              active ? 'bg-brand-tint' : 'hover:bg-surface-hover'
             )}
           >
             <span className="relative shrink-0">
@@ -38,23 +46,35 @@ const ChatList = ({ chats, activeChatId, onSelect }: ChatListProps) => (
                   className="absolute bottom-0 right-0 size-2.5 rounded-full bg-green-500 ring-2 ring-surface"
                 />
               )}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium truncate">{chat.name}</span>
-              <span className="block text-xs text-muted truncate">
-                {chat.lastMessage?.content ?? 'No messages yet'}
-              </span>
-            </span>
-            <span className="flex flex-col items-end gap-1 shrink-0">
-              <span className="text-[10px] text-muted">
-                {formatChatListTime(chat.lastMessage?.createdAt ?? chat.updatedAt)}
-              </span>
-              {chat.unreadCount > 0 && (
-                <span className="bg-brand text-on-brand text-[10px] font-semibold rounded-full min-w-4.5 h-4.5 px-1.5 flex items-center justify-center">
-                  {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
+              {collapsed && chat.unreadCount > 0 && (
+                <span
+                  aria-label={`${chat.unreadCount} unread`}
+                  className="absolute -top-1 -right-1 bg-brand text-on-brand text-[10px] font-semibold rounded-full min-w-4.5 h-4.5 px-1 flex items-center justify-center ring-2 ring-surface"
+                >
+                  {formatUnread(chat.unreadCount)}
                 </span>
               )}
             </span>
+            {!collapsed && (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium truncate">{chat.name}</span>
+                  <span className="block text-xs text-muted truncate">
+                    {chat.lastMessage?.content ?? 'No messages yet'}
+                  </span>
+                </span>
+                <span className="flex flex-col items-end gap-1 shrink-0">
+                  <span className="text-[10px] text-muted">
+                    {formatChatListTime(chat.lastMessage?.createdAt ?? chat.updatedAt)}
+                  </span>
+                  {chat.unreadCount > 0 && (
+                    <span className="bg-brand text-on-brand text-[10px] font-semibold rounded-full min-w-4.5 h-4.5 px-1.5 flex items-center justify-center">
+                      {formatUnread(chat.unreadCount)}
+                    </span>
+                  )}
+                </span>
+              </>
+            )}
           </button>
         </li>
       );
