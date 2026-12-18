@@ -1,79 +1,50 @@
-import Card from '@/components/general/Card';
-import { CheckIcon, ClockIcon } from 'lucide-react';
-import InitialsAvatar from '@/components/general/InitialsAvatar';
+import { KanbanSquare, Plus } from 'lucide-react';
 import { useGetAllProjects } from '@/api/generated/projects/projects';
-import { useNavigate } from 'react-router';
-import StatusBadge from '../StatusBadge/StatusBadge';
-import { ProjectStatus } from '../StatusBadge/constants';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
-import { timeAgo } from '@/lib/time-ago';
-import OverflowTooltip from '@/components/general/OverflowTooltip';
+import { Button } from '@/components/ui/button';
+import ProjectCard from '../ProjectCard/ProjectCard';
 
-const ProjectsListContent = () => {
-  const { data: projects, isLoading } = useGetAllProjects({});
-  const navigate = useNavigate();
+type ProjectsListContentProps = {
+  onCreate?: () => void;
+};
 
-  if (isLoading) {
+const ProjectsListContent = ({ onCreate }: ProjectsListContentProps) => {
+  const { data: projects, isLoading, isError } = useGetAllProjects({});
+
+  if (isLoading) return <CustomSpinner />;
+
+  if (isError) {
     return (
-      <div>
-        <CustomSpinner />
-      </div>
+      <EmptyContent
+        icon={<KanbanSquare />}
+        title="Projects didn't load"
+        description="Check your connection and reload the page."
+      />
     );
   }
 
   if (!projects?.data || projects.data.length === 0) {
     return (
-      <EmptyContent title="No projects" description="Get started by creating your first project" />
+      <EmptyContent
+        icon={<KanbanSquare />}
+        title="No projects yet"
+        description="A project gives you a board with to do, in progress and done columns."
+        action={
+          onCreate && (
+            <Button onClick={onCreate}>
+              <Plus /> New project
+            </Button>
+          )
+        }
+      />
     );
   }
 
   return (
-    <div className="mt-6 grid gap-4 w-full px-3 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {projects.data.map((project) => (
-        <Card
-          key={project.id}
-          icon={
-            <InitialsAvatar
-              name={project.title}
-              index={project.id}
-              className="rounded-lg size-10"
-              textSize="text-base"
-              hideTooltip
-            />
-          }
-          title={project.title}
-          description={<OverflowTooltip text={project.description ?? ''} />}
-          onClick={() => {
-            navigate(`/projects/${project.id}`, {
-              state: {
-                projectName: project.title,
-                projectDescription: project.description
-              }
-            });
-          }}
-          headerClassName="flex items-center gap-6 flex-1 min-h-0"
-          iconClassName="!p-0"
-          footer={
-            <div className="flex items-center justify-between w-full">
-              <div className="flex items-center gap-3 text-muted text-xs">
-                <InitialsAvatar
-                  name={(project.owner as { name?: string })?.name ?? 'Unknown'}
-                  index={project.id}
-                  className="size-5"
-                  textSize="text-[10px]"
-                />
-                <span className="flex items-center gap-1">
-                  <CheckIcon className="size-3" /> {project.tasks?.length ?? 0} tasks
-                </span>
-                <span className="flex items-center gap-1">
-                  <ClockIcon className="size-3" /> {timeAgo(project.updatedAt)}
-                </span>
-              </div>
-              <StatusBadge status={ProjectStatus.Active} />
-            </div>
-          }
-        />
+        <ProjectCard key={project.id} project={project} />
       ))}
     </div>
   );

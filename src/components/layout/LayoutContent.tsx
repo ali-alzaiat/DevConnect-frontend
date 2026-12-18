@@ -1,27 +1,38 @@
-import { useSidebar } from '@/contexts/SidebarContext'
-import { Outlet } from 'react-router'
-import Navbar from '../navbar/Navbar'
-import { SidebarTrigger } from '../ui/sidebar'
+import { useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router';
+import { SidebarInset } from '../ui/sidebar';
+import AppSidebar from './AppSidebar';
+import TopBar from './TopBar';
+import CommandMenu from './CommandMenu';
 
 const LayoutContent = () => {
-  const { open } = useSidebar()
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setSearchOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
-    <div className="App flex w-full">
-      <div className="sidebar mr-2">
-        <Navbar />
-      </div>
-      <div className="App-center h-screen flex-1 overflow-y-auto flex flex-row">
-        {!open && (
-          <div className="navbar-trigger py-2 sticky top-0 z-10 bg-background">
-            <SidebarTrigger />
-          </div>
-        )}
-        <div className="main-content w-full py-6 px-3 flex-1 h-fit">
+    <>
+      <AppSidebar />
+      <SidebarInset className="h-svh overflow-hidden md:h-[calc(100svh-1rem)]">
+        <TopBar onOpenSearch={() => setSearchOpen(true)} />
+        {/* Each page scrolls inside the sheet; a new page starts at the top */}
+        <div key={pathname} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <Outlet />
         </div>
-      </div>
-    </div>
-  )
-}
+      </SidebarInset>
+      <CommandMenu open={searchOpen} onOpenChange={setSearchOpen} />
+    </>
+  );
+};
 
-export default LayoutContent
+export default LayoutContent;

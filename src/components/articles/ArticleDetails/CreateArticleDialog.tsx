@@ -52,21 +52,23 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
   const onSubmit = async (data: { title: string; description: string; content: string }) => {
     try {
       const article = await createArticle({ data });
-      toast.success('Article created successfully');
+      toast.success('Article published');
       onOpenChange(false);
       form.reset();
       navigate(`/articles/${article.id}`);
     } catch {
-      toast.error('Failed to create article');
+      toast.error("Couldn't publish the article. Try again.");
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Write a New Article</DialogTitle>
-          <DialogDescription>Share your knowledge with the community.</DialogDescription>
+          <DialogTitle>Write an article</DialogTitle>
+          <DialogDescription>
+            Markdown works in the content: headings, lists, links and code blocks.
+          </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -77,7 +79,7 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter article title" {...field} />
+                    <Input placeholder="A clear, specific title" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -118,7 +120,7 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
                 Cancel
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? 'Creating...' : 'Create Article'}
+                {isPending ? 'Publishing...' : 'Publish'}
               </Button>
             </div>
           </form>

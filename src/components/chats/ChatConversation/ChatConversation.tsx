@@ -7,6 +7,7 @@ import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import ConfirmDialog from '@/components/general/ConfirmDialog';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { formatTyping, getChatStatus } from '@/lib/chatUtils';
 import { LOAD_OLDER_THRESHOLD_PX } from '../constants';
 import MessageBubble from './MessageBubble';
@@ -111,8 +112,8 @@ const ChatConversation = ({
   const typing = formatTyping(typingNames);
 
   return (
-    <section className="relative flex-1 flex flex-col min-w-0 bg-surface border border-subtle rounded-xl">
-      <header className="flex items-center gap-3 px-4 py-3 border-b border-subtle">
+    <section className="relative flex-1 flex flex-col min-w-0 bg-card border rounded-xl shadow-xs">
+      <header className="flex items-center gap-3 px-4 py-3 border-b border-border">
         <InitialsAvatar
           name={chat.name}
           index={chat.id}
@@ -122,22 +123,23 @@ const ChatConversation = ({
         />
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-semibold truncate">{chat.name}</span>
-          <span className="block text-xs text-muted">{getChatStatus(chat)}</span>
+          <span className="block text-xs text-muted-foreground">{getChatStatus(chat)}</span>
         </span>
         {chat.isGroup && onLeave && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => setConfirmLeave(true)}
-            className="shrink-0 flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted hover:bg-surface-hover hover:text-error transition-colors"
+            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
           >
-            <LogOut className="size-3.5" />
+            <LogOut />
             Leave group
-          </button>
+          </Button>
         )}
       </header>
       {isLoadingOlder && (
         <p
-          className="absolute top-16 left-1/2 -translate-x-1/2 z-10 rounded-full bg-surface border border-subtle px-3 py-1 text-xs text-muted-foreground shadow-card"
+          className="absolute top-16 left-1/2 -translate-x-1/2 z-10 rounded-full bg-card border border-border px-3 py-1 text-xs text-muted-foreground shadow-sm"
           role="status"
         >
           Loading earlier messages...
@@ -194,10 +196,10 @@ const ChatConversation = ({
           </div>
         )}
       </div>
-      <p className="h-5 px-4 text-xs text-muted italic truncate" aria-live="polite">
+      <p className="h-5 px-4 text-xs text-muted-foreground italic truncate" aria-live="polite">
         {typing}
       </p>
-      <footer className="flex items-center gap-2 border-t border-subtle p-3">
+      <footer className="flex items-center gap-2 border-t border-border p-3">
         <Input
           placeholder="Type a message..."
           aria-label="Message"
@@ -211,15 +213,14 @@ const ChatConversation = ({
             if (e.key === 'Enter') send();
           }}
         />
-        <button
-          type="button"
+        <Button
+          size="icon"
           aria-label="Send message"
-          className="shrink-0 size-9 rounded-md bg-brand text-on-brand flex items-center justify-center hover:bg-brand-hover transition-colors disabled:opacity-50"
           disabled={!draft.trim() || isSending}
           onClick={send}
         >
-          <Send className="size-4" />
-        </button>
+          <Send />
+        </Button>
       </footer>
       <ConfirmDialog
         open={pendingDelete !== null}

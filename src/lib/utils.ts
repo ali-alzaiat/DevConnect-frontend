@@ -47,3 +47,26 @@ export function hashString(str: string): number {
   }
   return Math.abs(hash);
 }
+
+/** Reads `name` (and `id`) from the loosely typed owner and author objects the API returns. */
+export function getPersonName(person: unknown, fallback = 'Unknown'): string {
+  if (person && typeof person === 'object' && 'name' in person) {
+    const name = (person as { name?: unknown }).name;
+    if (typeof name === 'string' && name.trim()) return name;
+  }
+  return fallback;
+}
+
+export function getPersonId(person: unknown): number {
+  if (person && typeof person === 'object' && 'id' in person) {
+    const id = Number((person as { id?: unknown }).id);
+    if (Number.isFinite(id)) return id;
+  }
+  return 0;
+}
+
+/** Minutes to read a text at about 220 words a minute, never less than one. */
+export function readingMinutes(text: string | null | undefined): number {
+  const words = (text ?? '').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}

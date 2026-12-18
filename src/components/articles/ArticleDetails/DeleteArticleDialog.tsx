@@ -30,11 +30,11 @@ const DeleteArticleDialog = ({
     try {
       await deleteArticle({ id: articleId });
       queryClient.invalidateQueries({ queryKey: getGetAllArticlesQueryKey() });
-      toast.success('Article deleted successfully');
+      toast.success('Article deleted');
       onOpenChange(false);
       onSuccess();
     } catch {
-      toast.error('Failed to delete article');
+      toast.error("Couldn't delete the article. Try again.");
     }
   };
 
@@ -42,9 +42,9 @@ const DeleteArticleDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete Article</DialogTitle>
+          <DialogTitle>Delete this article?</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete this article? This action cannot be undone.
+            It will be removed for everyone. This can't be undone.
           </DialogDescription>
         </DialogHeader>
         <div className="flex justify-end gap-2">

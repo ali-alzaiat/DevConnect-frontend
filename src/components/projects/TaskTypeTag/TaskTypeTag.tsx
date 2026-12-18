@@ -1,24 +1,31 @@
-import { Badge } from '@/components/ui/badge';
+import { Bug, FileText, Puzzle } from 'lucide-react';
 import { TaskType } from './constants';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils';
 
 type TaskTypeTagProps = {
   type: TaskType;
+  className?: string;
 };
 
 const TypeConfig = {
-  [TaskType.FEATURE]: {
-    label: 'Feature',
-    className: 'bg-tag-feature-tint text-tag-feature border-transparent'
-  },
-  [TaskType.BUG]: { label: 'Bug', className: 'bg-tag-bug-tint text-tag-bug border-transparent' },
-  [TaskType.DOCS]: { label: 'Docs', className: 'bg-tag-docs-tint text-tag-docs border-transparent' }
+  [TaskType.FEATURE]: { label: 'Feature', icon: Puzzle, className: 'text-project bg-project/10' },
+  [TaskType.BUG]: { label: 'Bug', icon: Bug, className: 'text-destructive bg-destructive/10' },
+  [TaskType.DOCS]: { label: 'Docs', icon: FileText, className: 'text-article bg-article/10' }
 };
 
-const TaskTypeTag = ({ type }: TaskTypeTagProps) => {
-  const { label, className } = TypeConfig[type];
+const TaskTypeTag = ({ type, className }: TaskTypeTagProps) => {
+  const { label, icon: Icon, className: tone } = TypeConfig[type];
   return (
-    <Badge className={clsx(className, 'text-xs font-medium px-2 py-0.5 rounded')}>{label}</Badge>
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium',
+        tone,
+        className
+      )}
+    >
+      <Icon className="size-3" aria-hidden="true" />
+      {label}
+    </span>
   );
 };
 

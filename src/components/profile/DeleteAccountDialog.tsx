@@ -23,11 +23,11 @@ const DeleteAccountDialog = ({ open, onOpenChange }: DeleteAccountDialogProps) =
     try {
       await deleteProfile();
       localStorage.removeItem('accessToken');
-      toast.success('Account deleted successfully');
+      toast.success('Account deleted');
       onOpenChange(false);
       navigate('/login');
     } catch {
-      toast.error('Failed to delete account');
+      toast.error("Couldn't delete your account. Try again.");
     }
   };
 
@@ -35,7 +35,7 @@ const DeleteAccountDialog = ({ open, onOpenChange }: DeleteAccountDialogProps) =
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete Account</DialogTitle>
+          <DialogTitle>Delete your account?</DialogTitle>
           <DialogDescription>
             Are you sure you want to delete your account? This action cannot be undone and all your
             data will be permanently removed.
@@ -46,7 +46,7 @@ const DeleteAccountDialog = ({ open, onOpenChange }: DeleteAccountDialogProps) =
             Cancel
           </Button>
           <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-            {isPending ? 'Deleting...' : 'Delete Account'}
+            {isPending ? 'Deleting...' : 'Delete account'}
           </Button>
         </div>
       </DialogContent>

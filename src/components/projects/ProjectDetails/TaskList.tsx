@@ -5,6 +5,13 @@ import { Task, TaskFormData } from './types';
 import { increseCount } from './initialTasks';
 import { TaskItem } from './TaskItem';
 import { NewTaskButton } from './NewTaskButton';
+import { cn } from '@/lib/utils';
+
+const statusTone: Record<string, string> = {
+  'to-do': 'bg-todo',
+  'in-progress': 'bg-doing',
+  done: 'bg-done'
+};
 
 export const TaskList = ({
   title,
@@ -103,7 +110,7 @@ export const TaskList = ({
   );
 
   const setNodeRef = useCallback(
-    (node: HTMLDivElement | null) => {
+    (node: HTMLElement | null) => {
       drop(node);
     },
     [drop]
@@ -113,14 +120,27 @@ export const TaskList = ({
     return columnTasks.sort((a, b) => a.order - b.order).map(renderTaskItem);
   }, [columnTasks, renderTaskItem]);
 
+  const tone = statusTone[statusKey] ?? 'bg-todo';
+
   return (
-    <div
+    <section
       ref={setNodeRef}
-      className={`${className} p-6 rounded-lg shadow-md w-30/100 min-w-60 ${isOver ? 'bg-brand-tint text-brand' : 'bg-surface'}`}
+      aria-label={title}
+      className={cn(
+        className,
+        'flex min-h-48 flex-col rounded-xl border border-transparent bg-muted/70 p-2 transition-colors',
+        isOver && 'border-primary/40 bg-primary/5'
+      )}
     >
-      <h2 className="text-base lg:text-xl font-semibold mb-4">{title}</h2>
-      {renderColumnTasks()}
+      <h2 className="flex items-center gap-2 px-2 pt-1.5 pb-3 text-sm font-semibold">
+        <span aria-hidden="true" className={cn('size-2 rounded-full', tone)} />
+        {title}
+        <span className="ml-auto rounded-full bg-background px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+          {columnTasks.length}
+        </span>
+      </h2>
+      <div className="flex-1">{renderColumnTasks()}</div>
       <NewTaskButton statusKey={statusKey} onAddTask={handleAddTask} />
-    </div>
+    </section>
   );
 };

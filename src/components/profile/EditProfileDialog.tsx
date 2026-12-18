@@ -52,10 +52,10 @@ const EditProfileDialog = ({ open, onOpenChange, user }: EditProfileDialogProps)
     try {
       await updateProfile({ data });
       queryClient.invalidateQueries({ queryKey: getCheckLoginStatusQueryKey() });
-      toast.success('Profile updated successfully');
+      toast.success('Profile saved');
       onOpenChange(false);
     } catch {
-      toast.error('Failed to update profile');
+      toast.error("Couldn't save your profile. Try again.");
     }
   };
 
@@ -63,8 +63,8 @@ const EditProfileDialog = ({ open, onOpenChange, user }: EditProfileDialogProps)
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Profile</DialogTitle>
-          <DialogDescription>Update your account information.</DialogDescription>
+          <DialogTitle>Edit profile</DialogTitle>
+          <DialogDescription>This is how other people see you on DevConnect.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -75,7 +75,7 @@ const EditProfileDialog = ({ open, onOpenChange, user }: EditProfileDialogProps)
                 <FormItem>
                   <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your name" {...field} />
+                    <Input placeholder="Your full name" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -88,7 +88,7 @@ const EditProfileDialog = ({ open, onOpenChange, user }: EditProfileDialogProps)
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your email" type="email" {...field} />
+                    <Input placeholder="you@example.com" type="email" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -99,7 +99,7 @@ const EditProfileDialog = ({ open, onOpenChange, user }: EditProfileDialogProps)
                 Cancel
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? 'Saving...' : 'Save Changes'}
+                {isPending ? 'Saving...' : 'Save changes'}
               </Button>
             </div>
           </form>

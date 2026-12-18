@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { MessagesSquare, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
+import { MessagesSquare, PanelLeftClose, PanelLeftOpen, Plus, Search } from 'lucide-react';
 import clsx from 'clsx';
-import Header from '../general/header';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import PageHeader from '../general/PageHeader';
+import { Button } from '@/components/ui/button';
+import { useCreateParam } from '@/hooks/useCreateParam';
 import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import { Input } from '@/components/ui/input';
@@ -26,10 +27,10 @@ import ChatConversation from './ChatConversation/ChatConversation';
 import NewChatDialog from './NewChatDialog/NewChatDialog';
 import { CHAT_LIST_COLLAPSED_KEY } from './constants';
 
-// The layout's content area grows with its content, so the page pins its own
-// height to the viewport (minus the content area's py-6). That keeps the
-// message list scrolling inside its panel instead of growing the whole page.
-const CONTAINER_CLASS = 'chats-container flex flex-col h-[calc(100dvh-3rem)]';
+// The page fills the layout's scroll area instead of growing with its content,
+// so the message list scrolls inside its panel.
+const CONTAINER_CLASS =
+  'chats-container flex min-h-0 flex-1 flex-col px-5 pt-8 pb-5 sm:px-8 lg:px-12';
 
 const Chats = () => {
   const { data: user } = useCheckLoginStatus();
@@ -42,7 +43,7 @@ const Chats = () => {
   const allChats = flattenChatPages(useChatList().data);
 
   const [selectedChat, setSelectedChat] = useState<ChatResponseDto | null>(null);
-  const [newChatOpen, setNewChatOpen] = useState(false);
+  const [newChatOpen, setNewChatOpen] = useCreateParam();
   const [listCollapsed, setListCollapsed] = useState(
     () => localStorage.getItem(CHAT_LIST_COLLAPSED_KEY) === 'true'
   );
@@ -89,12 +90,14 @@ const Chats = () => {
 
   const header = (
     <>
-      <Breadcrumbs items={[{ label: 'Chats' }]} />
-      <Header
+      <PageHeader
         title="Chats"
-        description="Message your teammates in real time."
-        buttonText="New chat"
-        onClickHandler={() => setNewChatOpen(true)}
+        className="pb-6"
+        actions={
+          <Button onClick={() => setNewChatOpen(true)}>
+            <Plus /> New chat
+          </Button>
+        }
       />
       <NewChatDialog
         open={newChatOpen}
@@ -146,7 +149,7 @@ const Chats = () => {
   return (
     <div className={CONTAINER_CLASS}>
       {header}
-      <div className="flex flex-1 min-h-0 gap-4 px-3 pb-4">
+      <div className="flex flex-1 min-h-0 gap-4">
         <aside
           className={clsx(
             'shrink-0 flex flex-col gap-1 min-h-0 transition-[width] duration-200',
@@ -156,7 +159,7 @@ const Chats = () => {
           <div className={clsx('flex items-center gap-1', listCollapsed && 'justify-center')}>
             {!listCollapsed && (
               <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
                 <Input
                   placeholder="Search chats"
                   aria-label="Search chats"
@@ -166,25 +169,22 @@ const Chats = () => {
                 />
               </div>
             )}
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon-sm"
               onClick={toggleList}
               aria-label={listCollapsed ? 'Expand chat list' : 'Collapse chat list'}
               aria-expanded={!listCollapsed}
               title={listCollapsed ? 'Expand chat list' : 'Collapse chat list'}
-              className="shrink-0 size-8 rounded-md flex items-center justify-center text-muted hover:bg-surface-hover hover:text-primary transition-colors"
+              className="text-muted-foreground"
             >
-              {listCollapsed ? (
-                <PanelLeftOpen className="size-4" />
-              ) : (
-                <PanelLeftClose className="size-4" />
-              )}
-            </button>
+              {listCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            </Button>
           </div>
           {chatList.isLoading ? (
             <CustomSpinner />
           ) : chats.length === 0 ? (
-            <p className="text-sm text-muted p-3">No chats match "{q}".</p>
+            <p className="text-sm text-muted-foreground p-3">No chats match "{q}".</p>
           ) : (
             <ChatList
               chats={chats}
@@ -222,7 +222,7 @@ const Chats = () => {
             isLeaving={isLeaving}
           />
         ) : (
-          <section className="flex-1 flex items-center justify-center bg-surface border border-subtle rounded-xl">
+          <section className="flex-1 flex items-center justify-center bg-card border rounded-xl">
             <EmptyContent
               title="Select a chat"
               description="Pick a conversation to start messaging."

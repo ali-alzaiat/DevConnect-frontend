@@ -1,64 +1,63 @@
-import Header from '@/components/general/header';
-import { Badge } from '@/components/ui/badge';
 import { useParams } from 'react-router';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { Braces } from 'lucide-react';
 import { useGetSnippetById } from '@/api/generated/snippets/snippets';
+import Page from '@/components/general/Page';
+import PageHeader from '@/components/general/PageHeader';
+import CodeBlock from '@/components/general/CodeBlock';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import { Badge } from '@/components/ui/badge';
+import { parseSnippetCode } from '@/lib/snippetCode';
+import { timeAgo } from '@/lib/time-ago';
 
 const SnippetDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { data: snippet, isLoading, isError } = useGetSnippetById(Number(id));
 
-  if (isLoading) {
+  if (isLoading || isError || !snippet) {
     return (
-      <div className="snippet-details">
-        <Breadcrumbs
-          items={[{ label: 'Snippets', href: '/snippets' }, { label: 'Snippet Details' }]}
+      <Page>
+        <PageHeader
+          crumbs={[{ label: 'Snippets', href: '/snippets' }, { label: 'Snippet' }]}
+          title="Snippet"
         />
-        <Header title="Snippet Details" description="" />
-        <CustomSpinner />
-      </div>
+        {isLoading ? (
+          <CustomSpinner />
+        ) : (
+          <EmptyContent
+            icon={<Braces />}
+            title="This snippet didn't load"
+            description="It may have been deleted, or the connection dropped. Go back to Snippets and try again."
+          />
+        )}
+      </Page>
     );
   }
 
-  if (isError || !snippet) {
-    return (
-      <div className="snippet-details">
-        <Breadcrumbs
-          items={[{ label: 'Snippets', href: '/snippets' }, { label: 'Snippet Details' }]}
-        />
-        <Header title="Snippet Details" description="" />
-        <EmptyContent
-          title="Something went wrong"
-          description="Failed to load snippet. Please try again later."
-        />
-      </div>
-    );
-  }
-
-  const snippetName = snippet.name ?? '';
-  const snippetDescription = String(snippet.description ?? '');
-  const snippetCode = snippet.code ?? '';
-  const snippetTags: string[] = snippet.tags ?? [];
+  const { code, language } = parseSnippetCode(snippet.code);
+  const lineCount = code ? code.split('\n').length : 0;
 
   return (
-    <div className="snippet-details">
-      <Breadcrumbs items={[{ label: 'Snippets', href: '/snippets' }, { label: snippetName }]} />
-      <Header title={snippetName} description={snippetDescription} />
-      <div className="flex gap-2 mt-4">
-        {snippetTags.map((tag: string) => (
-          <Badge key={tag}>{tag}</Badge>
-        ))}
-      </div>
-      <div className="mt-6 flex flex-col justify-start gap-4 w-full px-3 items-center">
-        <div className="bg-gray-200 dark:bg-gray-500 p-4 rounded-md overflow-x-auto w-8/10">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{snippetCode}</ReactMarkdown>
-        </div>
-      </div>
-    </div>
+    <Page>
+      <PageHeader
+        crumbs={[{ label: 'Snippets', href: '/snippets' }, { label: snippet.name }]}
+        title={snippet.name}
+        description={snippet.description}
+        meta={
+          <span className="flex flex-wrap items-center gap-1.5">
+            {snippet.tags?.map((tag) => (
+              <Badge key={tag} variant="secondary" className="font-normal">
+                {tag}
+              </Badge>
+            ))}
+            <span className="ml-1.5">
+              {lineCount} {lineCount === 1 ? 'line' : 'lines'}, updated {timeAgo(snippet.updatedAt)}
+            </span>
+          </span>
+        }
+      />
+      <CodeBlock code={code} language={language} title={snippet.name} />
+    </Page>
   );
 };
 

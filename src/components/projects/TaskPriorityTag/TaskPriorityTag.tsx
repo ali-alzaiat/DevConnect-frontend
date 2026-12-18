@@ -1,30 +1,26 @@
-import { Badge } from '@/components/ui/badge';
+import { SignalHigh, SignalLow, SignalMedium } from 'lucide-react';
 import { TaskPriority } from './constants';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils';
 
 type TaskPriorityTagProps = {
   priority: TaskPriority;
+  className?: string;
 };
 
 const PriorityConfig = {
-  [TaskPriority.HIGH]: {
-    label: 'High',
-    className: 'bg-priority-high-tint text-priority-high border-transparent'
-  },
-  [TaskPriority.MEDIUM]: {
-    label: 'Medium',
-    className: 'bg-priority-mid-tint text-priority-mid border-transparent'
-  },
-  [TaskPriority.LOW]: {
-    label: 'Low',
-    className: 'bg-priority-low-tint text-priority-low border-transparent'
-  }
+  [TaskPriority.HIGH]: { label: 'High', icon: SignalHigh, className: 'text-priority-high' },
+  [TaskPriority.MEDIUM]: { label: 'Medium', icon: SignalMedium, className: 'text-priority-medium' },
+  [TaskPriority.LOW]: { label: 'Low', icon: SignalLow, className: 'text-priority-low' }
 };
 
-const TaskPriorityTag = ({ priority }: TaskPriorityTagProps) => {
-  const { label, className } = PriorityConfig[priority];
+/** Priority as signal bars plus a word, so it reads without relying on color. */
+const TaskPriorityTag = ({ priority, className }: TaskPriorityTagProps) => {
+  const { label, icon: Icon, className: tone } = PriorityConfig[priority];
   return (
-    <Badge className={clsx(className, 'text-xs font-medium px-1 py-0.5 rounded')}>{label}</Badge>
+    <span className={cn('inline-flex items-center gap-1 text-xs font-medium', tone, className)}>
+      <Icon className="size-3.5" aria-hidden="true" />
+      {label}
+    </span>
   );
 };
 

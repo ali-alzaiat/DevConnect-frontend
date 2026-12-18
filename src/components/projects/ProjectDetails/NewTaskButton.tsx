@@ -9,8 +9,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger
+  DialogTrigger,
+  DialogDescription
 } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { FieldGroup, Field, FieldLabel, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
@@ -54,17 +56,22 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
   };
 
   return (
-    <div className="task-item mb-4 rounded-md shadow-sm hover:bg-surface-hover">
+    <div className="mt-1">
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
-          <div className="flex items-center cursor-pointer w-full p-2 text-sm text-secondary">
-            <Plus className="w-3 h-3 mr-2" />
-            <span>Add New Task</span>
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start text-muted-foreground hover:bg-background"
+          >
+            <Plus />
+            Add task
+          </Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add New Task</DialogTitle>
+            <DialogTitle>New task</DialogTitle>
+            <DialogDescription>It goes at the bottom of this column.</DialogDescription>
           </DialogHeader>
 
           <form id={`form-add-task-${statusKey}`} onSubmit={form.handleSubmit(onSubmit)}>
@@ -76,12 +83,8 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
                 rules={{ required: 'Task title is required' }}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel>Description</FieldLabel>
-                    <Input
-                      {...field}
-                      placeholder="Enter task title"
-                      className="w-full h-10 border rounded-md p-2"
-                    />
+                    <FieldLabel>Title</FieldLabel>
+                    <Input {...field} placeholder="What needs doing?" />
                     {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                   </Field>
                 )}
@@ -104,7 +107,7 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
                             key={priority}
                             value={TaskPriority[priority as keyof typeof TaskPriority]}
                           >
-                            {priority}
+                            {priority.charAt(0) + priority.slice(1).toLowerCase()}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -128,7 +131,7 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
                       <SelectContent position="popper">
                         {Object.keys(TaskType).map((type) => (
                           <SelectItem key={type} value={TaskType[type as keyof typeof TaskType]}>
-                            {type}
+                            {type.charAt(0) + type.slice(1).toLowerCase()}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -180,14 +183,12 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
           </form>
 
           <DialogFooter>
-            {/* Native submit button linked to the form ID */}
-            <button
-              type="submit"
-              form={`form-add-task-${statusKey}`}
-              className="button my-0 mx-auto bg-brand text-white px-4 py-2 rounded cursor-pointer hover:bg-brand-hover transition-colors"
-            >
-              Add Task
-            </button>
+            <Button variant="outline" onClick={() => setIsOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" form={`form-add-task-${statusKey}`}>
+              Add task
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

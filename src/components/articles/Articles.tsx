@@ -1,24 +1,28 @@
-import { useState } from 'react';
-import Header from '../general/header';
+import { PenLine } from 'lucide-react';
+import PageHeader from '../general/PageHeader';
+import Page from '../general/Page';
+import { Button } from '../ui/button';
 import ArticlesListContent from './ArticlesList/ArticlesListContent';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import CreateArticleDialog from './ArticleDetails/CreateArticleDialog';
+import { useCreateParam } from '@/hooks/useCreateParam';
 
 const Articles = () => {
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useCreateParam();
 
   return (
-    <div className="articles-container">
-      <Breadcrumbs items={[{ label: 'Articles', href: '/articles' }]} />
-      <Header
+    <Page>
+      <PageHeader
         title="Articles"
-        onClickHandler={() => setCreateDialogOpen(true)}
-        buttonText="Write Article"
-        description="Share your knowledge with the community."
+        description="Write-ups, guides and notes from the people you build with."
+        actions={
+          <Button onClick={() => setCreateOpen(true)}>
+            <PenLine /> Write an article
+          </Button>
+        }
       />
-      <ArticlesListContent />
-      <CreateArticleDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
-    </div>
+      <ArticlesListContent onCreate={() => setCreateOpen(true)} />
+      <CreateArticleDialog open={createOpen} onOpenChange={setCreateOpen} />
+    </Page>
   );
 };
 

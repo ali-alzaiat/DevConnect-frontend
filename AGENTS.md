@@ -40,8 +40,11 @@ React 19, Vite 8, TanStack Query v5, Zustand, Tailwind v4, shadcn/ui, react-rout
 ### Styling
 
 - Use Tailwind v4 utilities from the project's design tokens (defined in `src/index.css` via `@theme inline`).
-- Use the existing color palette (`--color-brand`, `--color-surface`, etc.). Extend it in `index.css` if needed.
-- shadcn/ui components use `cn()` from `@/lib/utils` and `cva()` from `class-variance-authority`.
+- Tokens follow shadcn/ui names (`background`, `foreground`, `card`, `primary`, `muted-foreground`, `border`, `ring`, `sidebar-*`), so registry components work unchanged.
+- DevConnect's own tokens: `canvas` (app shell), `marker` (highlighter yellow for the current page, unread counts and selection, use sparingly), `project` / `article` / `snippet` (one hue per content kind), `todo` / `doing` / `done`, `priority-high|medium|low`, `online`, `code-bg`. Extend them in `index.css` if needed, never hard-code hex or palette colors such as `bg-gray-200`.
+- Type: Instrument Sans (UI, with the narrow `title-display` class for page titles) and JetBrains Mono (code only, not for labels). Long-form markdown uses the `prose-dc` class.
+- shadcn/ui components come from the `new-york-v4` registry, use `cn()` from `@/lib/utils`, and keep their `cva()` variants in `src/constants.ts` so component files only export components.
+- Pages sit in `general/Page` and start with `general/PageHeader`.
 
 ### Testing
 

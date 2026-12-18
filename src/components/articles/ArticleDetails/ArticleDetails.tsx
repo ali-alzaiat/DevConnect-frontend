@@ -1,17 +1,22 @@
-import { useParams, useNavigate } from 'react-router';
-import Header from '@/components/general/header';
-import { useGetArticleById } from '@/api/generated/articles/articles';
-import { canEditItem } from '@/lib/permissions';
-import { CustomSpinner } from '@/components/general/CustomSpinner';
-import EmptyContent from '@/components/general/EmptyContent';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
+import { useGetArticleById } from '@/api/generated/articles/articles';
+import { canEditItem } from '@/lib/permissions';
+import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
+import Page from '@/components/general/Page';
+import PageHeader from '@/components/general/PageHeader';
+import { CustomSpinner } from '@/components/general/CustomSpinner';
+import EmptyContent from '@/components/general/EmptyContent';
+import InitialsAvatar from '@/components/general/InitialsAvatar';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
 import EditArticleDialog from './EditArticleDialog';
 import DeleteArticleDialog from './DeleteArticleDialog';
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 
 const ArticleDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -20,53 +25,71 @@ const ArticleDetails = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  if (isLoading) {
+  if (isLoading || isError || !article) {
     return (
-      <div className="article-details">
-        <Breadcrumbs
-          items={[{ label: 'Articles', href: '/articles' }, { label: 'Article Details' }]}
+      <Page width="reading">
+        <PageHeader
+          crumbs={[{ label: 'Articles', href: '/articles' }, { label: 'Article' }]}
+          title="Article"
         />
-        <Header title="Article Details" description="" />
-        <CustomSpinner />
-      </div>
+        {isLoading ? (
+          <CustomSpinner />
+        ) : (
+          <EmptyContent
+            icon={<NotebookPen />}
+            title="This article didn't load"
+            description="It may have been deleted, or the connection dropped. Go back to Articles and try again."
+          />
+        )}
+      </Page>
     );
   }
 
-  if (isError || !article) {
-    return (
-      <div className="article-details">
-        <Breadcrumbs
-          items={[{ label: 'Articles', href: '/articles' }, { label: 'Article Details' }]}
-        />
-        <Header title="Article Details" description="" />
-        <EmptyContent
-          title="Something went wrong"
-          description="Failed to load article. Please try again later."
-        />
-      </div>
-    );
-  }
-
-  const authorName = (article.author as { name?: string })?.name ?? 'Unknown';
+  const author = getPersonName(article.author);
 
   return (
-    <div className="article-details">
-      <Breadcrumbs items={[{ label: 'Articles', href: '/articles' }, { label: article.title }]} />
-      <Header title={article.title} description={`by ${authorName}`} />
-      {canEditItem(String(article.permission)) && (
-        <div className="flex gap-2 mt-2 px-3">
-          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-            <Pencil className="size-4" /> Edit
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setDeleteOpen(true)}>
-            <Trash2 className="size-4" /> Delete
-          </Button>
-        </div>
-      )}
-      <div className="mt-6 flex flex-col justify-start gap-4 w-full px-3 items-center">
-        <div className="bg-gray-200 dark:bg-gray-500 p-4 rounded-md overflow-x-auto w-8/10">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown>
-        </div>
+    <Page width="reading">
+      <PageHeader
+        crumbs={[{ label: 'Articles', href: '/articles' }, { label: article.title }]}
+        title={article.title}
+        description={article.description}
+        meta={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="flex items-center gap-2">
+              <InitialsAvatar
+                name={author}
+                index={getPersonId(article.author)}
+                className="size-6"
+                textSize="text-[10px]"
+                hideTooltip
+              />
+              <span className="font-medium text-foreground">{author}</span>
+            </span>
+            <span>{formatDate(article.updatedAt)}</span>
+            <span>{readingMinutes(article.content)} min read</span>
+          </span>
+        }
+        actions={
+          canEditItem(String(article.permission)) && (
+            <>
+              <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+                <Pencil /> Edit
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => setDeleteOpen(true)}
+              >
+                <Trash2 /> Delete
+              </Button>
+            </>
+          )
+        }
+        className="border-b mb-10"
+      />
+      <div className="prose-dc">
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown>
       </div>
       <EditArticleDialog open={editOpen} onOpenChange={setEditOpen} article={article} />
       <DeleteArticleDialog
@@ -75,7 +98,7 @@ const ArticleDetails = () => {
         articleId={article.id}
         onSuccess={() => navigate('/articles')}
       />
-    </div>
+    </Page>
   );
 };
 

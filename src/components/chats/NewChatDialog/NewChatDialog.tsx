@@ -68,7 +68,7 @@ const NewChatDialog = ({ open, onOpenChange, onCreated }: NewChatDialogProps) =>
       reset();
       onOpenChange(false);
     } catch {
-      toast.error('Failed to start the chat');
+      toast.error("Couldn't start the chat. Try again.");
     }
   };
 
@@ -97,7 +97,7 @@ const NewChatDialog = ({ open, onOpenChange, onCreated }: NewChatDialogProps) =>
           {isLoading ? (
             <CustomSpinner />
           ) : users.length === 0 ? (
-            <li className="text-sm text-muted p-2">No people found.</li>
+            <li className="text-sm text-muted-foreground p-2">No people found.</li>
           ) : (
             users.map((user) => {
               const isSelected = selected.has(user.id);
@@ -109,7 +109,7 @@ const NewChatDialog = ({ open, onOpenChange, onCreated }: NewChatDialogProps) =>
                     onClick={() => toggle(user.id, user.name)}
                     className={clsx(
                       'w-full flex items-center gap-3 rounded-lg p-2 text-left transition-colors',
-                      isSelected ? 'bg-brand-tint' : 'hover:bg-surface-hover'
+                      isSelected ? 'bg-primary/10' : 'hover:bg-accent'
                     )}
                   >
                     <InitialsAvatar
@@ -119,7 +119,7 @@ const NewChatDialog = ({ open, onOpenChange, onCreated }: NewChatDialogProps) =>
                       hideTooltip
                     />
                     <span className="min-w-0 flex-1 text-sm font-medium truncate">{user.name}</span>
-                    {isSelected && <Check className="size-4 text-brand" />}
+                    {isSelected && <Check className="size-4 text-primary" />}
                   </button>
                 </li>
               );

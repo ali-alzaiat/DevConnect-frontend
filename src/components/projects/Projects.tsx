@@ -1,24 +1,28 @@
-import { useState } from 'react';
-import Header from '../general/header';
+import { Plus } from 'lucide-react';
+import PageHeader from '../general/PageHeader';
+import Page from '../general/Page';
+import { Button } from '../ui/button';
 import ProjectsListContent from './ProjectsListContent/ProjectsListContent';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import CreateProjectDialog from './CreateProjectDialog';
+import { useCreateParam } from '@/hooks/useCreateParam';
 
 const Projects = () => {
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useCreateParam();
 
   return (
-    <div className="projects-container">
-      <Breadcrumbs items={[{ label: 'Projects', href: '/projects' }]} />
-      <Header
+    <Page>
+      <PageHeader
         title="Projects"
-        onClickHandler={() => setCreateDialogOpen(true)}
-        buttonText="Create New Project"
-        description="Manage and collaborate on your development projects."
+        description="Boards for the things you and your team are building."
+        actions={
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus /> New project
+          </Button>
+        }
       />
-      <ProjectsListContent />
-      <CreateProjectDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
-    </div>
+      <ProjectsListContent onCreate={() => setCreateOpen(true)} />
+      <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+    </Page>
   );
 };
 

@@ -47,12 +47,12 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
   const onSubmit = async (data: { title: string; description?: string }) => {
     try {
       const project = await createProject({ data });
-      toast.success('Project created successfully');
+      toast.success('Project created');
       form.reset();
       onOpenChange(false);
       navigate(`/projects/${project.id}`);
     } catch {
-      toast.error('Failed to create project');
+      toast.error("Couldn't create the project. Try again.");
     }
   };
 
@@ -60,8 +60,10 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Create New Project</DialogTitle>
-          <DialogDescription>Start a team project with Kanban boards.</DialogDescription>
+          <DialogTitle>New project</DialogTitle>
+          <DialogDescription>
+            You get a board with to do, in progress and done columns.
+          </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -72,7 +74,7 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter project title" {...field} />
+                    <Input placeholder="What are you building?" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -87,7 +89,7 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
                   <FormControl>
                     <Textarea
                       className="w-full h-24"
-                      placeholder="Enter project description"
+                      placeholder="One or two sentences about the goal"
                       {...field}
                     />
                   </FormControl>
@@ -100,7 +102,7 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
                 Cancel
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? 'Creating...' : 'Create Project'}
+                {isPending ? 'Creating...' : 'Create project'}
               </Button>
             </div>
           </form>
