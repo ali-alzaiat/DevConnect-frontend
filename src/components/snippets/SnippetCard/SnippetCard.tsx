@@ -3,6 +3,7 @@ import type { SnippetResponseDTO } from '@/api/model';
 import CodeBlock from '@/components/general/CodeBlock';
 import { Badge } from '@/components/ui/badge';
 import { parseSnippetCode } from '@/lib/snippetCode';
+import { snippetLanguageLabel } from '@/lib/snippetLanguages';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +16,9 @@ type SnippetCardProps = {
 
 /** A snippet shown by its code first, then its name, tags and age. */
 const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps) => {
-  const { code, language } = parseSnippetCode(snippet.code);
+  const parsed = parseSnippetCode(snippet.code);
+  const code = parsed.code;
+  const language = snippet.language ?? parsed.language;
 
   return (
     <article
@@ -26,6 +29,8 @@ const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps)
     >
       <CodeBlock
         code={code || '// empty'}
+        language={language}
+        showLanguage={false}
         maxLines={previewLines}
         showCopy={false}
         showLineNumbers={false}
@@ -47,7 +52,7 @@ const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps)
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1 text-xs text-muted-foreground">
           {language && (
             <Badge variant="outline" className="font-mono text-[11px] text-snippet">
-              {language}
+              {snippetLanguageLabel(language)}
             </Badge>
           )}
           {snippet.tags?.slice(0, 3).map((tag) => (

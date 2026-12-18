@@ -5,6 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { SnippetLanguage } from './snippetLanguage';
 import type { SnippetResponseDTOPermission } from './snippetResponseDTOPermission';
 
 export interface SnippetResponseDTO {
@@ -12,6 +13,7 @@ export interface SnippetResponseDTO {
   name: string;
   tags: string[];
   code: string;
+  language?: SnippetLanguage | null;
   description?: string;
   createdAt: string;
   updatedAt: string;

@@ -1,29 +1,43 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useHighlightedCode } from '@/hooks/useHighlightedCode';
+import { snippetLanguageLabel, toSnippetLanguage } from '@/lib/snippetLanguages';
 import { cn } from '@/lib/utils';
 
 type CodeBlockProps = {
   code: string;
+  /** A listed language or a fence name such as "ts". Colors the code when known. */
   language?: string | null;
   /** Show only the first lines, for previews in lists. */
   maxLines?: number;
   /** A title shown in the bar above the code, such as the snippet's name. */
   title?: string;
   showCopy?: boolean;
+  /** Name the language in the bar above the code. */
+  showLanguage?: boolean;
   showLineNumbers?: boolean;
   /** Keep room for this many lines, so previews in a grid line up. */
   reserveLines?: number;
   className?: string;
 };
 
-/** Code with line numbers in the mono face, with an optional copy button. */
+/** Font style bit flags on Shiki tokens. */
+const ITALIC = 1;
+const BOLD = 2;
+const UNDERLINE = 4;
+
+/**
+ * Code with line numbers in the mono face, colored for its language, with an
+ * optional copy button. Colors load lazily; the plain code shows until then.
+ */
 const CodeBlock = ({
   code,
   language,
   maxLines,
   title,
   showCopy = true,
+  showLanguage = true,
   showLineNumbers = true,
   reserveLines,
   className
@@ -32,6 +46,8 @@ const CodeBlock = ({
   const allLines = code.split('\n');
   const lines = maxLines ? allLines.slice(0, maxLines) : allLines;
   const hidden = allLines.length - lines.length;
+  const tokens = useHighlightedCode(lines.join('\n'), toSnippetLanguage(language));
+  const languageLabel = showLanguage ? snippetLanguageLabel(language) : null;
 
   const copy = async () => {
     try {
@@ -43,7 +59,7 @@ const CodeBlock = ({
     }
   };
 
-  const hasBar = Boolean(title || language || showCopy);
+  const hasBar = Boolean(title || languageLabel || showCopy);
 
   return (
     <div
@@ -52,9 +68,9 @@ const CodeBlock = ({
       {hasBar && (
         <div className="flex h-10 items-center gap-3 border-b px-3 text-xs text-muted-foreground">
           {title && <span className="truncate font-medium text-foreground">{title}</span>}
-          {language && (
+          {languageLabel && (
             <span className="rounded border bg-background px-1.5 py-0.5 font-mono text-[11px]">
-              {language}
+              {languageLabel}
             </span>
           )}
           {showCopy && (
@@ -86,7 +102,25 @@ const CodeBlock = ({
                   {i + 1}
                 </span>
               )}
-              <span className={cn('pr-6', !showLineNumbers && 'pl-4')}>{line || ' '}</span>
+              <span className={cn('pr-6', !showLineNumbers && 'pl-4')}>
+                {tokens?.[i]?.length
+                  ? tokens[i].map((token, j) => (
+                      <span
+                        key={j}
+                        style={{
+                          color: token.color,
+                          fontStyle:
+                            token.fontStyle && token.fontStyle & ITALIC ? 'italic' : undefined,
+                          fontWeight: token.fontStyle && token.fontStyle & BOLD ? 600 : undefined,
+                          textDecoration:
+                            token.fontStyle && token.fontStyle & UNDERLINE ? 'underline' : undefined
+                        }}
+                      >
+                        {token.content}
+                      </span>
+                    ))
+                  : line || ' '}
+              </span>
             </span>
           ))}
         </code>

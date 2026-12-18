@@ -67,6 +67,19 @@
   --code-bg: #f3f4f1;
   --code-foreground: #22272b;
 
+  /* Syntax colors for code blocks (read by the Shiki theme in lib/highlighter.ts) */
+  --syntax-foreground: var(--code-foreground);
+  --syntax-background: var(--code-bg);
+  --syntax-token-keyword: #0b6e62;
+  --syntax-token-string: #8a5300;
+  --syntax-token-string-expression: #8a5300;
+  --syntax-token-constant: #a33a5c;
+  --syntax-token-function: #2c5ea8;
+  --syntax-token-parameter: #6a4a9c;
+  --syntax-token-comment: #626c68;
+  --syntax-token-punctuation: #56605c;
+  --syntax-token-link: #0b6e62;
+
   --chart-1: #0b6e62;
   --chart-2: #2e62c9;
   --chart-3: #9a6410;
@@ -126,6 +139,18 @@
 
   --code-bg: #101517;
   --code-foreground: #d9dfdc;
+
+  --syntax-foreground: var(--code-foreground);
+  --syntax-background: var(--code-bg);
+  --syntax-token-keyword: #45c2ae;
+  --syntax-token-string: #e3c46b;
+  --syntax-token-string-expression: #e3c46b;
+  --syntax-token-constant: #f29db4;
+  --syntax-token-function: #8fb6f5;
+  --syntax-token-parameter: #c6a8f0;
+  --syntax-token-comment: #7f8b87;
+  --syntax-token-punctuation: #9ba6a2;
+  --syntax-token-link: #45c2ae;
 
   --chart-1: #45c2ae;
   --chart-2: #84aaf5;
