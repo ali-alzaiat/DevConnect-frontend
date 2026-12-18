@@ -5,10 +5,10 @@ import type { ChatResponseDto, ChatMessageDto } from '@/api/model';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
+import ConfirmDialog from '@/components/general/ConfirmDialog';
 import { Input } from '@/components/ui/input';
 import { formatTyping, getChatStatus } from '@/lib/chatUtils';
 import { LOAD_OLDER_THRESHOLD_PX } from '../constants';
-import ConfirmDialog from '../ConfirmDialog';
 import MessageBubble from './MessageBubble';
 
 interface ChatConversationProps {
