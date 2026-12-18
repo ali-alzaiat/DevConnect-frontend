@@ -25,6 +25,14 @@ export const getFindAllUsersResponseMock = (): FindAllUsers200 => ({
         name: faker.string.alpha({ length: { min: 10, max: 20 } }),
         email: faker.string.alpha({ length: { min: 10, max: 20 } }),
         role: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        avatarUrl: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          null
+        ]),
+        githubUsername: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          null
+        ]),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
         preferences: {}
       })),
@@ -40,6 +48,14 @@ export const getFindUserByIDResponseMock = (
   name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   email: faker.string.alpha({ length: { min: 10, max: 20 } }),
   role: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  avatarUrl: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    null
+  ]),
+  githubUsername: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    null
+  ]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   preferences: {},
   ...overrideResponse

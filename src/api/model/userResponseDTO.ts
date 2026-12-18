@@ -12,6 +12,16 @@ export interface UserResponseDTO {
   name: string;
   email: string;
   role: string;
+  /**
+   * Profile picture URL, imported from GitHub
+   * @nullable
+   */
+  avatarUrl: string | null;
+  /**
+   * Linked GitHub username, for the profile link
+   * @nullable
+   */
+  githubUsername: string | null;
   createdAt: string;
   preferences: UserResponseDTOPreferences;
 }
