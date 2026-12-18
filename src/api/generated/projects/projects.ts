@@ -26,6 +26,7 @@ import type {
   CreateTaskDto,
   GetAllProjects200,
   GetAllProjectsParams,
+  ProjectMemberDto,
   ProjectResponseDto,
   Task,
   UpdateProjectDto
@@ -582,3 +583,125 @@ export const useCreateTask = <TError = void, TContext = unknown>(
 > => {
   return useMutation(getCreateTaskMutationOptions(options), queryClient);
 };
+/**
+ * @summary List a project's members (owner and everyone it is shared with)
+ */
+export const getProjectMembers = (
+  projectId: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<ProjectMemberDto[]>(
+    { url: `/v1/project/${projectId}/members`, method: 'GET', signal },
+    options
+  );
+};
+
+export const getGetProjectMembersQueryKey = (projectId: number) => {
+  return [`/v1/project/${projectId}/members`] as const;
+};
+
+export const getGetProjectMembersQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProjectMembers>>,
+  TError = void
+>(
+  projectId: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectMembers>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetProjectMembersQueryKey(projectId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProjectMembers>>> = ({ signal }) =>
+    getProjectMembers(projectId, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: projectId !== null && projectId !== undefined,
+    ...queryOptions
+  } as UseQueryOptions<Awaited<ReturnType<typeof getProjectMembers>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetProjectMembersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProjectMembers>>
+>;
+export type GetProjectMembersQueryError = void;
+
+export function useGetProjectMembers<
+  TData = Awaited<ReturnType<typeof getProjectMembers>>,
+  TError = void
+>(
+  projectId: number,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectMembers>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectMembers>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectMembers>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetProjectMembers<
+  TData = Awaited<ReturnType<typeof getProjectMembers>>,
+  TError = void
+>(
+  projectId: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectMembers>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectMembers>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectMembers>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetProjectMembers<
+  TData = Awaited<ReturnType<typeof getProjectMembers>>,
+  TError = void
+>(
+  projectId: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectMembers>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List a project's members (owner and everyone it is shared with)
+ */
+
+export function useGetProjectMembers<
+  TData = Awaited<ReturnType<typeof getProjectMembers>>,
+  TError = void
+>(
+  projectId: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectMembers>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetProjectMembersQueryOptions(projectId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

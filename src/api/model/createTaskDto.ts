@@ -7,6 +7,7 @@
  */
 import type { Priority } from './priority';
 import type { TaskStatus } from './taskStatus';
+import type { TaskType } from './taskType';
 
 export interface CreateTaskDto {
   title: string;
@@ -14,4 +15,10 @@ export interface CreateTaskDto {
   dueDate: string;
   status: TaskStatus;
   priority?: Priority;
+  type?: TaskType;
+  /**
+   * A project member's user ID; leave empty for unassigned
+   * @nullable
+   */
+  assigneeId?: number | null;
 }
