@@ -21,6 +21,7 @@ export * from './createSnippetDTO';
 export * from './createUserDto';
 export * from './findAllUsers200';
 export * from './findAllUsersParams';
+export * from './findPeopleParams';
 export * from './forgotPasswordDto';
 export * from './getAllArticles200';
 export * from './getAllArticlesParams';

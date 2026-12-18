@@ -85,7 +85,6 @@ const Chats = () => {
       <NewChatDialog
         open={newChatOpen}
         onOpenChange={setNewChatOpen}
-        currentUserId={user?.id}
         onCreated={(chat) => {
           setSearch('');
           setSelectedChat(chat);

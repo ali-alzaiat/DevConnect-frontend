@@ -10,7 +10,13 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
-import type { ChatMessageDto, ChatPageDto, ChatResponseDto, MessagePageDto } from '../../model';
+import type {
+  ChatMessageDto,
+  ChatPageDto,
+  ChatResponseDto,
+  ChatUserDto,
+  MessagePageDto
+} from '../../model';
 
 export const getGetChatsResponseMock = (
   overrideResponse: Partial<Extract<ChatPageDto, object>> = {}
@@ -134,6 +140,12 @@ export const getCreateChatResponseMock = (
       ...overrideResponse
     }
   ]);
+
+export const getFindPeopleResponseMock = (): ChatUserDto[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } })
+  }));
 
 export const getGetChatResponseMock = (
   overrideResponse: Partial<Extract<ChatResponseDto, object>> = {}
@@ -264,6 +276,30 @@ export const getCreateChatMockHandler = (
   );
 };
 
+export const getFindPeopleMockHandler = (
+  overrideResponse?:
+    | ChatUserDto[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0]
+      ) => Promise<ChatUserDto[]> | ChatUserDto[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/v1/chat/people',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getFindPeopleResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
 export const getGetChatMockHandler = (
   overrideResponse?:
     | ChatResponseDto
@@ -357,6 +393,7 @@ export const getMarkReadMockHandler = (
 export const getChatsMock = () => [
   getGetChatsMockHandler(),
   getCreateChatMockHandler(),
+  getFindPeopleMockHandler(),
   getGetChatMockHandler(),
   getGetMessagesMockHandler(),
   getSendMessageMockHandler(),

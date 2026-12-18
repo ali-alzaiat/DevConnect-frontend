@@ -25,7 +25,9 @@ import type {
   ChatMessageDto,
   ChatPageDto,
   ChatResponseDto,
+  ChatUserDto,
   CreateChatDto,
+  FindPeopleParams,
   GetChatsParams,
   GetMessagesParams,
   MarkReadDto,
@@ -220,6 +222,112 @@ export const useCreateChat = <TError = void, TContext = unknown>(
 > => {
   return useMutation(getCreateChatMutationOptions(options), queryClient);
 };
+/**
+ * @summary Find people to start a chat with. Open to every signed-in user and returns only id and name.
+ */
+export const findPeople = (
+  params?: FindPeopleParams,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<ChatUserDto[]>(
+    { url: `/v1/chat/people`, method: 'GET', params, signal },
+    options
+  );
+};
+
+export const getFindPeopleQueryKey = (params?: FindPeopleParams) => {
+  return [`/v1/chat/people`, ...(params ? [params] : [])] as const;
+};
+
+export const getFindPeopleQueryOptions = <
+  TData = Awaited<ReturnType<typeof findPeople>>,
+  TError = unknown
+>(
+  params?: FindPeopleParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof findPeople>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getFindPeopleQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof findPeople>>> = ({ signal }) =>
+    findPeople(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof findPeople>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type FindPeopleQueryResult = NonNullable<Awaited<ReturnType<typeof findPeople>>>;
+export type FindPeopleQueryError = unknown;
+
+export function useFindPeople<TData = Awaited<ReturnType<typeof findPeople>>, TError = unknown>(
+  params: undefined | FindPeopleParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof findPeople>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof findPeople>>,
+          TError,
+          Awaited<ReturnType<typeof findPeople>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useFindPeople<TData = Awaited<ReturnType<typeof findPeople>>, TError = unknown>(
+  params?: FindPeopleParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof findPeople>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof findPeople>>,
+          TError,
+          Awaited<ReturnType<typeof findPeople>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useFindPeople<TData = Awaited<ReturnType<typeof findPeople>>, TError = unknown>(
+  params?: FindPeopleParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof findPeople>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Find people to start a chat with. Open to every signed-in user and returns only id and name.
+ */
+
+export function useFindPeople<TData = Awaited<ReturnType<typeof findPeople>>, TError = unknown>(
+  params?: FindPeopleParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof findPeople>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFindPeopleQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
 /**
  * @summary Get a chat by ID
  */

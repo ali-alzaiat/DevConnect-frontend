@@ -2,7 +2,7 @@ import { useState } from 'react';
 import clsx from 'clsx';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
-import { useFindAllUsers } from '@/api/generated/users/users';
+import { useFindPeople } from '@/api/generated/chats/chats';
 import type { ChatResponseDto } from '@/api/model';
 import {
   Dialog,
@@ -22,22 +22,22 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 interface NewChatDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  currentUserId: number | undefined;
   onCreated: (chat: ChatResponseDto) => void;
 }
 
-const NewChatDialog = ({ open, onOpenChange, currentUserId, onCreated }: NewChatDialogProps) => {
+const NewChatDialog = ({ open, onOpenChange, onCreated }: NewChatDialogProps) => {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Map<number, string>>(new Map());
   const [groupName, setGroupName] = useState('');
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { data, isLoading } = useFindAllUsers(
+  const { data, isLoading } = useFindPeople(
     { q: debouncedSearch || undefined, limit: 20 },
     { query: { enabled: open } }
   );
   const { mutateAsync: createChat, isPending } = useCreateChat();
 
-  const users = (data?.data ?? []).filter((user) => user.id !== currentUserId);
+  // The server leaves out the current user
+  const users = data ?? [];
   const isGroup = selected.size > 1;
   const canCreate = selected.size > 0 && (!isGroup || groupName.trim().length > 0);
 
@@ -88,7 +88,7 @@ const NewChatDialog = ({ open, onOpenChange, currentUserId, onCreated }: NewChat
           </DialogDescription>
         </DialogHeader>
         <Input
-          placeholder="Search people by name or email"
+          placeholder="Search people by name"
           aria-label="Search people"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -118,10 +118,7 @@ const NewChatDialog = ({ open, onOpenChange, currentUserId, onCreated }: NewChat
                       className="size-8"
                       hideTooltip
                     />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium truncate">{user.name}</span>
-                      <span className="block text-xs text-muted truncate">{user.email}</span>
-                    </span>
+                    <span className="min-w-0 flex-1 text-sm font-medium truncate">{user.name}</span>
                     {isSelected && <Check className="size-4 text-brand" />}
                   </button>
                 </li>
