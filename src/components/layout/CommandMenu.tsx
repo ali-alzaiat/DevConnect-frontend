@@ -54,9 +54,12 @@ const CommandMenu = ({ open, onOpenChange }: CommandMenuProps) => {
   );
   // Previous results stay on screen while the next ones load, but never once
   // the box is cleared or shortened below the minimum.
+  // Profiles (GET /v1/user/id/:id) and Explore's People tab are admin-only,
+  // so other people's names would lead nowhere.
+  const isAdmin = user?.role === 'ADMIN';
   const groups =
     trimmed.length >= MIN_SEARCH_LENGTH && searchEnabled
-      ? toCommandResultGroups(data, debounced)
+      ? toCommandResultGroups(data, debounced).filter((g) => g.kind !== 'person' || isAdmin)
       : [];
   const searching = trimmed.length >= MIN_SEARCH_LENGTH && (isFetching || trimmed !== debounced);
 
@@ -121,17 +124,16 @@ const CommandMenu = ({ open, onOpenChange }: CommandMenuProps) => {
                 onSelect={() => run(() => navigate(item.path))}
               />
             ))}
-            {group.total > group.items.length &&
-              (group.kind !== 'person' || user?.role === 'ADMIN') && (
-                <CommandItem
-                  value={`${SERVER_RESULT_PREFIX}${group.kind}:all`}
-                  onSelect={() => run(() => navigate(group.seeAllPath))}
-                  className="text-muted-foreground"
-                >
-                  <ArrowRight />
-                  See all {group.total} {group.heading.toLowerCase()}
-                </CommandItem>
-              )}
+            {group.total > group.items.length && (
+              <CommandItem
+                value={`${SERVER_RESULT_PREFIX}${group.kind}:all`}
+                onSelect={() => run(() => navigate(group.seeAllPath))}
+                className="text-muted-foreground"
+              >
+                <ArrowRight />
+                See all {group.total} {group.heading.toLowerCase()}
+              </CommandItem>
+            )}
           </CommandGroup>
         ))}
         <CommandGroup heading="Go to">
