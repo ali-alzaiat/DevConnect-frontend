@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 
-export type ProjectListingFilterSortOrder =
-  (typeof ProjectListingFilterSortOrder)[keyof typeof ProjectListingFilterSortOrder];
+export type GetAllProjectsSortOrder =
+  (typeof GetAllProjectsSortOrder)[keyof typeof GetAllProjectsSortOrder];
 
-export const ProjectListingFilterSortOrder = {
+export const GetAllProjectsSortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const;
