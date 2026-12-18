@@ -24,7 +24,7 @@ import type {
 import type {
   CreateProjectDto,
   GetAllProjects200,
-  ProjectListingFilter,
+  GetAllProjectsParams,
   ProjectResponseDto,
   UpdateProjectDto
 } from '../../model';
@@ -116,31 +116,25 @@ export const useCreateProject = <TError = unknown, TContext = unknown>(
  * @summary Get all projects with pagination
  */
 export const getAllProjects = (
-  projectListingFilter: ProjectListingFilter,
+  params?: GetAllProjectsParams,
   options?: SecondParameter<typeof customFetch>,
   signal?: AbortSignal
 ) => {
   return customFetch<GetAllProjects200>(
-    {
-      url: `/v1/project/list`,
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: projectListingFilter,
-      signal
-    },
+    { url: `/v1/project`, method: 'GET', params, signal },
     options
   );
 };
 
-export const getGetAllProjectsQueryKey = (projectListingFilter?: ProjectListingFilter) => {
-  return ['POST', `/v1/project/list`, projectListingFilter] as const;
+export const getGetAllProjectsQueryKey = (params?: GetAllProjectsParams) => {
+  return [`/v1/project`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetAllProjectsQueryOptions = <
   TData = Awaited<ReturnType<typeof getAllProjects>>,
   TError = unknown
 >(
-  projectListingFilter: ProjectListingFilter,
+  params?: GetAllProjectsParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProjects>>, TError, TData>>;
     request?: SecondParameter<typeof customFetch>;
@@ -148,10 +142,10 @@ export const getGetAllProjectsQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetAllProjectsQueryKey(projectListingFilter);
+  const queryKey = queryOptions?.queryKey ?? getGetAllProjectsQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getAllProjects>>> = ({ signal }) =>
-    getAllProjects(projectListingFilter, requestOptions, signal);
+    getAllProjects(params, requestOptions, signal);
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getAllProjects>>,
@@ -167,7 +161,7 @@ export function useGetAllProjects<
   TData = Awaited<ReturnType<typeof getAllProjects>>,
   TError = unknown
 >(
-  projectListingFilter: ProjectListingFilter,
+  params: undefined | GetAllProjectsParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProjects>>, TError, TData>> &
       Pick<
@@ -186,7 +180,7 @@ export function useGetAllProjects<
   TData = Awaited<ReturnType<typeof getAllProjects>>,
   TError = unknown
 >(
-  projectListingFilter: ProjectListingFilter,
+  params?: GetAllProjectsParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProjects>>, TError, TData>> &
       Pick<
@@ -205,7 +199,7 @@ export function useGetAllProjects<
   TData = Awaited<ReturnType<typeof getAllProjects>>,
   TError = unknown
 >(
-  projectListingFilter: ProjectListingFilter,
+  params?: GetAllProjectsParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProjects>>, TError, TData>>;
     request?: SecondParameter<typeof customFetch>;
@@ -220,14 +214,14 @@ export function useGetAllProjects<
   TData = Awaited<ReturnType<typeof getAllProjects>>,
   TError = unknown
 >(
-  projectListingFilter: ProjectListingFilter,
+  params?: GetAllProjectsParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllProjects>>, TError, TData>>;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetAllProjectsQueryOptions(projectListingFilter, options);
+  const queryOptions = getGetAllProjectsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

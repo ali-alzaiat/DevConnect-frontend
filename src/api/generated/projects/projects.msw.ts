@@ -158,13 +158,13 @@ export const getGetAllProjectsMockHandler = (
   overrideResponse?:
     | GetAllProjects200
     | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0]
+        info: Parameters<Parameters<typeof http.get>[1]>[0]
       ) => Promise<GetAllProjects200> | GetAllProjects200),
   options?: RequestHandlerOptions
 ) => {
-  return http.post(
-    '*/v1/project/list',
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+  return http.get(
+    '*/v1/project',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === 'function'
