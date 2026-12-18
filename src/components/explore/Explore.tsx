@@ -17,7 +17,10 @@ import type { ExploreTab } from './types';
 const Explore = () => {
   const [params] = useSearchParams();
   const [query, setQuery] = useState(() => params.get('q') ?? '');
-  const [activeTab, setActiveTab] = useState<ExploreTab>('projects');
+  const [activeTab, setActiveTab] = useState<ExploreTab>(() => {
+    const requested = params.get('tab');
+    return tabs.some((tab) => tab.value === requested) ? (requested as ExploreTab) : 'projects';
+  });
   const debouncedQuery = useDebouncedValue(query.trim(), 300);
   const { data: user } = useCheckLoginStatus();
   const visibleTabs = tabs.filter((tab) => tab.value !== 'users' || user?.role === 'ADMIN');
