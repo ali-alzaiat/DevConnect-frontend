@@ -10,7 +10,7 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
-import type { GetAllProjects200, ProjectResponseDto } from '../../model';
+import type { GetAllProjects200, ProjectResponseDto, Task } from '../../model';
 
 export const getCreateProjectResponseMock = (
   overrideResponse: Partial<Extract<ProjectResponseDto, object>> = {}
@@ -130,6 +130,17 @@ export const getUpdateProjectResponseMock = (
   ...overrideResponse
 });
 
+export const getCreateTaskResponseMock = (
+  overrideResponse: Partial<Extract<Task, object>> = {}
+): Task => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  ...overrideResponse
+});
+
 export const getCreateProjectMockHandler = (
   overrideResponse?:
     | ProjectResponseDto
@@ -244,10 +255,33 @@ export const getDeleteProjectMockHandler = (
     options
   );
 };
+
+export const getCreateTaskMockHandler = (
+  overrideResponse?:
+    | Task
+    | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Task> | Task),
+  options?: RequestHandlerOptions
+) => {
+  return http.post(
+    '*/v1/project/:projectId/tasks',
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCreateTaskResponseMock(),
+        { status: 201 }
+      );
+    },
+    options
+  );
+};
 export const getProjectsMock = () => [
   getCreateProjectMockHandler(),
   getGetAllProjectsMockHandler(),
   getGetProjectByIdMockHandler(),
   getUpdateProjectMockHandler(),
-  getDeleteProjectMockHandler()
+  getDeleteProjectMockHandler(),
+  getCreateTaskMockHandler()
 ];
