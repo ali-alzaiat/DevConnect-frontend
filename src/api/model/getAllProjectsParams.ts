@@ -5,6 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { GetAllProjectsSortBy } from './getAllProjectsSortBy';
 import type { GetAllProjectsSortOrder } from './getAllProjectsSortOrder';
 
 export type GetAllProjectsParams = {
@@ -13,12 +14,16 @@ export type GetAllProjectsParams = {
   /**
    * Field to sort by
    */
-  sortBy?: string;
+  sortBy?: GetAllProjectsSortBy;
   sortOrder?: GetAllProjectsSortOrder;
   /**
    * Search projects by title or description
    */
   searchTerm?: string;
+  /**
+   * meta.nextCursor from the previous page. Leave out for the first page. With a cursor, page is ignored and no total is counted.
+   */
+  cursor?: string;
   /**
    * Filter projects updated after this date
    */

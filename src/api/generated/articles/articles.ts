@@ -5,16 +5,20 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -47,9 +51,164 @@ export const getAllArticles = (
   );
 };
 
+export const getGetAllArticlesInfiniteQueryKey = (params?: GetAllArticlesParams) => {
+  return ['infinite', `/v1/article`, ...(params ? [params] : [])] as const;
+};
+
 export const getGetAllArticlesQueryKey = (params?: GetAllArticlesParams) => {
   return [`/v1/article`, ...(params ? [params] : [])] as const;
 };
+
+export const getGetAllArticlesInfiniteQueryOptions = <
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllArticles>>, GetAllArticlesParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllArticlesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllArticles>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllArticlesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAllArticlesInfiniteQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAllArticles>>,
+    QueryKey,
+    GetAllArticlesParams['cursor']
+  > = ({ signal, pageParam }) =>
+    getAllArticles({ ...params, cursor: pageParam ?? params?.['cursor'] }, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof getAllArticles>>,
+    TError,
+    TData,
+    QueryKey,
+    GetAllArticlesParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAllArticlesInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAllArticles>>
+>;
+export type GetAllArticlesInfiniteQueryError = unknown;
+
+export function useGetAllArticlesInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllArticles>>, GetAllArticlesParams['cursor']>,
+  TError = unknown
+>(
+  params: undefined | GetAllArticlesParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllArticles>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllArticlesParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllArticles>>,
+          TError,
+          Awaited<ReturnType<typeof getAllArticles>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAllArticlesInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllArticles>>, GetAllArticlesParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllArticlesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllArticles>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllArticlesParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllArticles>>,
+          TError,
+          Awaited<ReturnType<typeof getAllArticles>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAllArticlesInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllArticles>>, GetAllArticlesParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllArticlesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllArticles>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllArticlesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get all articles with pagination
+ */
+
+export function useGetAllArticlesInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllArticles>>, GetAllArticlesParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllArticlesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllArticles>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllArticlesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetAllArticlesInfiniteQueryOptions(params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 export const getGetAllArticlesQueryOptions = <
   TData = Awaited<ReturnType<typeof getAllArticles>>,

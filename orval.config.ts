@@ -1,6 +1,12 @@
 import { defineConfig } from 'orval';
 import 'dotenv/config';
 
+const cursorListQuery = {
+  useQuery: true,
+  useInfinite: true,
+  useInfiniteQueryParam: 'cursor'
+};
+
 export default defineConfig({
   devConnect: {
     output: {
@@ -18,11 +24,12 @@ export default defineConfig({
           name: 'customFetch'
         },
         operations: {
-          getAllProjects: {
-            query: {
-              useQuery: true // Force this POST endpoint to generate a useQuery hook
-            }
-          }
+          // List endpoints page with ?cursor=; the extra *Infinite hooks feed
+          // each page's meta.nextCursor back in as the next pageParam
+          getAllProjects: { query: cursorListQuery },
+          getAllArticles: { query: cursorListQuery },
+          getAllSnippets: { query: cursorListQuery },
+          findAllUsers: { query: cursorListQuery }
         }
       }
     },

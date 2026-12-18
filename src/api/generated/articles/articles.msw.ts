@@ -15,10 +15,17 @@ import type { ArticleResponseDto, GetAllArticles200 } from '../../model';
 export const getGetAllArticlesResponseMock = (): GetAllArticles200 => ({
   ...{
     meta: {
-      page: faker.number.float({ fractionDigits: 2 }),
+      page: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
       limit: faker.number.float({ fractionDigits: 2 }),
-      total: faker.number.float({ fractionDigits: 2 }),
-      totalPages: faker.number.float({ fractionDigits: 2 })
+      total: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+      totalPages: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        undefined
+      ]),
+      nextCursor: faker.helpers.arrayElement([
+        faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+        null
+      ])
     }
   },
   ...{

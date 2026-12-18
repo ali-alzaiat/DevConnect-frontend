@@ -7,8 +7,16 @@
  */
 
 export interface PaginationMetaDto {
-  page: number;
+  /** Page number, only on page-number requests (no cursor). Absent on cursor pages. */
+  page?: number;
   limit: number;
-  total: number;
-  totalPages: number;
+  /** Total matching items. Counted only for requests without a cursor, so later cursor pages skip the count. */
+  total?: number;
+  /** Total pages. Present only when total is. */
+  totalPages?: number;
+  /**
+   * Pass as ?cursor= to get the next page. null on the last page.
+   * @nullable
+   */
+  nextCursor: string | null;
 }

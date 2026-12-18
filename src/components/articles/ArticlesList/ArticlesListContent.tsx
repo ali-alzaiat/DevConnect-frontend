@@ -1,5 +1,8 @@
 import { NotebookPen, PenLine } from 'lucide-react';
-import { useGetAllArticles } from '@/api/generated/articles/articles';
+import { useGetAllArticlesInfinite } from '@/api/generated/articles/articles';
+import LoadMore from '@/components/general/LoadMore';
+import { LIST_PAGE_SIZE, cursorPageOptions, flattenPages, totalFromPages } from '@/lib/cursorPages';
+
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import { Button } from '@/components/ui/button';
@@ -10,8 +13,9 @@ type ArticlesListContentProps = {
 };
 
 const ArticlesListContent = ({ onCreate }: ArticlesListContentProps) => {
-  const { data: articles, isLoading, isError } = useGetAllArticles();
-  const articleList = articles?.data ?? [];
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useGetAllArticlesInfinite({ limit: LIST_PAGE_SIZE }, { query: cursorPageOptions });
+  const items = flattenPages(data);
 
   if (isLoading) return <CustomSpinner />;
 
@@ -25,7 +29,7 @@ const ArticlesListContent = ({ onCreate }: ArticlesListContentProps) => {
     );
   }
 
-  if (articleList.length === 0) {
+  if (items.length === 0) {
     return (
       <EmptyContent
         icon={<NotebookPen />}
@@ -43,11 +47,21 @@ const ArticlesListContent = ({ onCreate }: ArticlesListContentProps) => {
   }
 
   return (
-    <div className="max-w-3xl divide-y border-t">
-      {articleList.map((article) => (
-        <ArticleRow key={article.id} article={article} />
-      ))}
-    </div>
+    <>
+      <div className="max-w-3xl divide-y border-t">
+        {items.map((article) => (
+          <ArticleRow key={article.id} article={article} />
+        ))}
+      </div>
+      <LoadMore
+        shown={items.length}
+        total={totalFromPages(data)}
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        onLoadMore={() => void fetchNextPage()}
+        noun="articles"
+      />
+    </>
   );
 };
 

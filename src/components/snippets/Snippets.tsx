@@ -2,7 +2,10 @@ import { Braces, Plus } from 'lucide-react';
 import PageHeader from '../general/PageHeader';
 import Page from '../general/Page';
 import { Button } from '../ui/button';
-import { useGetAllSnippets } from '@/api/generated/snippets/snippets';
+import { useGetAllSnippetsInfinite } from '@/api/generated/snippets/snippets';
+import LoadMore from '@/components/general/LoadMore';
+import { LIST_PAGE_SIZE, cursorPageOptions, flattenPages, totalFromPages } from '@/lib/cursorPages';
+
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import SnippetCreateDialog from './SnippetCreate/SnippetCreateDialog';
@@ -11,8 +14,9 @@ import { useCreateParam } from '@/hooks/useCreateParam';
 
 const Snippets = () => {
   const [createOpen, setCreateOpen] = useCreateParam();
-  const { data, isLoading, isError } = useGetAllSnippets();
-  const snippets = data?.data ?? [];
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useGetAllSnippetsInfinite({ limit: LIST_PAGE_SIZE }, { query: cursorPageOptions });
+  const items = flattenPages(data);
 
   const newButton = (
     <Button onClick={() => setCreateOpen(true)}>
@@ -35,7 +39,7 @@ const Snippets = () => {
           title="Snippets didn't load"
           description="Check your connection and reload the page."
         />
-      ) : snippets.length === 0 ? (
+      ) : items.length === 0 ? (
         <EmptyContent
           icon={<Braces />}
           title="No snippets yet"
@@ -43,11 +47,21 @@ const Snippets = () => {
           action={newButton}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {snippets.map((snippet) => (
-            <SnippetCard key={snippet.id} snippet={snippet} />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {items.map((snippet) => (
+              <SnippetCard key={snippet.id} snippet={snippet} />
+            ))}
+          </div>
+          <LoadMore
+            shown={items.length}
+            total={totalFromPages(data)}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            onLoadMore={() => void fetchNextPage()}
+            noun="snippets"
+          />
+        </>
       )}
       <SnippetCreateDialog open={createOpen} onOpenChange={setCreateOpen} />
     </Page>

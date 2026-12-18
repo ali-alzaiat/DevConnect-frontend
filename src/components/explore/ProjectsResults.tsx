@@ -1,23 +1,31 @@
-import { useState } from 'react';
 import { KanbanSquare } from 'lucide-react';
 import ProjectCard from '@/components/projects/ProjectCard/ProjectCard';
 import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
-import { useGetAllProjects } from '@/api/generated/projects/projects';
-import { Pagination, ResultsGrid } from './Pagination';
+import { useGetAllProjectsInfinite } from '@/api/generated/projects/projects';
+import LoadMore from '@/components/general/LoadMore';
+import { cursorPageOptions, flattenPages, totalFromPages } from '@/lib/cursorPages';
+import { cn } from '@/lib/utils';
+import { ResultsGrid } from './ResultsGrid';
 import { PAGE_SIZE } from './constants';
 import type { ResultsProps } from './types';
 
 const ProjectsResults = ({ query }: ResultsProps) => {
-  const [page, setPage] = useState(1);
-  const { data, isLoading, isError } = useGetAllProjects({
-    page,
-    limit: PAGE_SIZE,
-    searchTerm: query || undefined
-  });
+  const {
+    data,
+    isLoading,
+    isError,
+    isPlaceholderData,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage
+  } = useGetAllProjectsInfinite(
+    { limit: PAGE_SIZE, searchTerm: query || undefined },
+    { query: cursorPageOptions }
+  );
 
   if (isLoading) return <CustomSpinner />;
-  const items = data?.data ?? [];
+  const items = flattenPages(data);
   if (isError || items.length === 0)
     return (
       <EmptyContent
@@ -34,14 +42,25 @@ const ProjectsResults = ({ query }: ResultsProps) => {
     );
 
   return (
-    <>
+    // Earlier results stay on screen, dimmed, while a new search loads
+    <div
+      aria-busy={isPlaceholderData}
+      className={cn('transition-opacity', isPlaceholderData && 'opacity-60')}
+    >
       <ResultsGrid>
         {items.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
       </ResultsGrid>
-      <Pagination page={page} totalPages={data?.meta.totalPages ?? 1} onPageChange={setPage} />
-    </>
+      <LoadMore
+        shown={items.length}
+        total={totalFromPages(data)}
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        onLoadMore={() => void fetchNextPage()}
+        noun="projects"
+      />
+    </div>
   );
 };
 

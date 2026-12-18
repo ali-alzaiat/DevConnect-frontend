@@ -54,16 +54,16 @@ const Explore = () => {
           ))}
         </TabsList>
         <TabsContent value="users">
-          <UsersResults key={debouncedQuery} query={debouncedQuery} />
+          <UsersResults query={debouncedQuery} />
         </TabsContent>
         <TabsContent value="projects">
-          <ProjectsResults key={debouncedQuery} query={debouncedQuery} />
+          <ProjectsResults query={debouncedQuery} />
         </TabsContent>
         <TabsContent value="articles">
-          <ArticlesResults key={debouncedQuery} query={debouncedQuery} />
+          <ArticlesResults query={debouncedQuery} />
         </TabsContent>
         <TabsContent value="snippets">
-          <SnippetsResults key={debouncedQuery} query={debouncedQuery} />
+          <SnippetsResults query={debouncedQuery} />
         </TabsContent>
       </Tabs>
     </Page>

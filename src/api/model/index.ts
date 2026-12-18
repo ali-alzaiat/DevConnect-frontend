@@ -30,6 +30,7 @@ export * from './getAllArticles200';
 export * from './getAllArticlesParams';
 export * from './getAllProjects200';
 export * from './getAllProjectsParams';
+export * from './getAllProjectsSortBy';
 export * from './getAllProjectsSortOrder';
 export * from './getAllSnippets200';
 export * from './getAllSnippetsParams';

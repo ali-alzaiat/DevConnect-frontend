@@ -5,16 +5,20 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
+  DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
+  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseInfiniteQueryOptions,
+  UseInfiniteQueryResult,
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
@@ -47,9 +51,164 @@ export const getAllSnippets = (
   );
 };
 
+export const getGetAllSnippetsInfiniteQueryKey = (params?: GetAllSnippetsParams) => {
+  return ['infinite', `/v1/snippet`, ...(params ? [params] : [])] as const;
+};
+
 export const getGetAllSnippetsQueryKey = (params?: GetAllSnippetsParams) => {
   return [`/v1/snippet`, ...(params ? [params] : [])] as const;
 };
+
+export const getGetAllSnippetsInfiniteQueryOptions = <
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllSnippets>>, GetAllSnippetsParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllSnippetsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllSnippets>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllSnippetsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAllSnippetsInfiniteQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAllSnippets>>,
+    QueryKey,
+    GetAllSnippetsParams['cursor']
+  > = ({ signal, pageParam }) =>
+    getAllSnippets({ ...params, cursor: pageParam ?? params?.['cursor'] }, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof getAllSnippets>>,
+    TError,
+    TData,
+    QueryKey,
+    GetAllSnippetsParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAllSnippetsInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAllSnippets>>
+>;
+export type GetAllSnippetsInfiniteQueryError = unknown;
+
+export function useGetAllSnippetsInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllSnippets>>, GetAllSnippetsParams['cursor']>,
+  TError = unknown
+>(
+  params: undefined | GetAllSnippetsParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllSnippets>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllSnippetsParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllSnippets>>,
+          TError,
+          Awaited<ReturnType<typeof getAllSnippets>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAllSnippetsInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllSnippets>>, GetAllSnippetsParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllSnippetsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllSnippets>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllSnippetsParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllSnippets>>,
+          TError,
+          Awaited<ReturnType<typeof getAllSnippets>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAllSnippetsInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllSnippets>>, GetAllSnippetsParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllSnippetsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllSnippets>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllSnippetsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get all snippets with pagination
+ */
+
+export function useGetAllSnippetsInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof getAllSnippets>>, GetAllSnippetsParams['cursor']>,
+  TError = unknown
+>(
+  params?: GetAllSnippetsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getAllSnippets>>,
+        TError,
+        TData,
+        QueryKey,
+        GetAllSnippetsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetAllSnippetsInfiniteQueryOptions(params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 export const getGetAllSnippetsQueryOptions = <
   TData = Awaited<ReturnType<typeof getAllSnippets>>,
