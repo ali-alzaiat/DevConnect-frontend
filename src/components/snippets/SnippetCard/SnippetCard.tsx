@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { usePrefetchSnippet } from '@/hooks/api/usePrefetchOnIntent';
 import type { SnippetResponseDTO } from '@/api/model';
 import CodeBlock from '@/components/general/CodeBlock';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,7 @@ type SnippetCardProps = {
 /** A snippet shown by its code first, then its name, tags and age. */
 const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps) => {
   const { code, language } = parseSnippetCode(snippet.code);
+  const prefetchHandlers = usePrefetchSnippet(snippet.id);
 
   return (
     <article
@@ -36,6 +38,7 @@ const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps)
         <h3 className="truncate font-semibold tracking-[-0.01em]">
           <Link
             to={`/snippets/${snippet.id}`}
+            {...prefetchHandlers}
             className="outline-none after:absolute after:inset-0 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4"
           >
             {snippet.name}

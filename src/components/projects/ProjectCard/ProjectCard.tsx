@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { usePrefetchProject } from '@/hooks/api/usePrefetchOnIntent';
 import type { ProjectResponseDto } from '@/api/model';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import TaskProgress from '@/components/general/TaskProgress';
@@ -16,10 +17,12 @@ type ProjectCardProps = {
 const ProjectCard = ({ project, className }: ProjectCardProps) => {
   const owner = getPersonName(project.owner);
   const counts = countTaskStatuses(project.tasks);
+  const prefetchHandlers = usePrefetchProject(project.id);
 
   return (
     <Link
       to={`/projects/${project.id}`}
+      {...prefetchHandlers}
       state={{ projectName: project.title, projectDescription: project.description }}
       className={cn(
         'group flex flex-col gap-5 rounded-xl border bg-card p-5 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-[3px] focus-visible:ring-ring/50',
