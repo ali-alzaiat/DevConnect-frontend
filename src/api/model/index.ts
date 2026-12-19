@@ -49,6 +49,7 @@ export * from './projectResponseDtoPermission';
 export * from './resetPasswordDto';
 export * from './sendMessageDto';
 export * from './signupDto';
+export * from './snippetForkSourceDTO';
 export * from './snippetResponseDTO';
 export * from './snippetResponseDTOPermission';
 export * from './task';

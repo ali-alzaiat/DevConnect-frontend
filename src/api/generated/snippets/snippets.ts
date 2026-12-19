@@ -500,3 +500,71 @@ export const useDeleteSnippet = <TError = unknown, TContext = unknown>(
 > => {
   return useMutation(getDeleteSnippetMutationOptions(options), queryClient);
 };
+/**
+ * Copies a snippet you can open into a new private snippet you own, linked back to the original
+ * @summary Fork a snippet
+ */
+export const forkSnippet = (
+  id: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<SnippetResponseDTO>(
+    { url: `/v1/snippet/${id}/fork`, method: 'POST', signal },
+    options
+  );
+};
+
+export const getForkSnippetMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof forkSnippet>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof forkSnippet>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ['forkSnippet'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof forkSnippet>>, { id: number }> = (
+    props
+  ) => {
+    const { id } = props ?? {};
+
+    return forkSnippet(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ForkSnippetMutationResult = NonNullable<Awaited<ReturnType<typeof forkSnippet>>>;
+
+export type ForkSnippetMutationError = void;
+
+/**
+ * @summary Fork a snippet
+ */
+export const useForkSnippet = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof forkSnippet>>,
+      TError,
+      { id: number },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof forkSnippet>>, TError, { id: number }, TContext> => {
+  return useMutation(getForkSnippetMutationOptions(options), queryClient);
+};
