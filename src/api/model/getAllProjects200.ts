@@ -6,8 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 import type { PaginatedResponseDto } from './paginatedResponseDto';
-import type { ProjectResponseDto } from './projectResponseDto';
+import type { ProjectListItemDto } from './projectListItemDto';
 
 export type GetAllProjects200 = PaginatedResponseDto & {
-  data?: ProjectResponseDto[];
+  data?: ProjectListItemDto[];
 };

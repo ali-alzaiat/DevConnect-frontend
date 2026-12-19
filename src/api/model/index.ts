@@ -6,6 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from './articleListItemDto';
+export * from './articleListItemDtoAuthor';
 export * from './articleResponseDto';
 export * from './articleResponseDtoAuthor';
 export * from './articleResponseDtoPermission';
@@ -42,15 +44,19 @@ export * from './messagePageDto';
 export * from './messageResponseDto';
 export * from './paginatedResponseDto';
 export * from './paginationMetaDto';
+export * from './projectListItemDto';
+export * from './projectListItemDtoOwner';
 export * from './projectResponseDto';
 export * from './projectResponseDtoOwner';
 export * from './projectResponseDtoPermission';
 export * from './resetPasswordDto';
 export * from './sendMessageDto';
 export * from './signupDto';
+export * from './snippetListItemDto';
 export * from './snippetResponseDTO';
 export * from './snippetResponseDTOPermission';
 export * from './task';
+export * from './taskCountsDto';
 export * from './unreadTotalDto';
 export * from './updateArticleDto';
 export * from './updateProjectDto';

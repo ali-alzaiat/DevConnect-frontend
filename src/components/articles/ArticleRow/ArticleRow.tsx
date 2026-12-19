@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
-import type { ArticleResponseDto } from '@/api/model';
+import type { ArticleListItemDto } from '@/api/model';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
-import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
+import { getPersonId, getPersonName } from '@/lib/utils';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 
 type ArticleRowProps = {
-  article: ArticleResponseDto;
+  article: ArticleListItemDto;
   /** compact drops the description, for short lists such as the home page. */
   compact?: boolean;
   className?: string;
@@ -15,7 +15,9 @@ type ArticleRowProps = {
 /** One article in a reading list: title, summary, author and reading time. */
 const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) => {
   const author = getPersonName(article.author);
-  const minutes = readingMinutes(article.content);
+  const minutes = article.readingMinutes;
+  // Articles without a description show the start of their content instead
+  const summary = article.description || article.excerpt;
 
   return (
     <article className={cn('group relative py-5', className)}>
@@ -32,9 +34,9 @@ const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) =>
           {article.title}
         </Link>
       </h3>
-      {!compact && article.description && (
+      {!compact && summary && (
         <p className="mt-1.5 line-clamp-2 max-w-[70ch] text-[0.95rem] text-muted-foreground">
-          {article.description}
+          {summary}
         </p>
       )}
       <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">

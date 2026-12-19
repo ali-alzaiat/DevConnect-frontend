@@ -5,9 +5,9 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
-import type { ArticleResponseDto } from './articleResponseDto';
+import type { ArticleListItemDto } from './articleListItemDto';
 import type { PaginatedResponseDto } from './paginatedResponseDto';
 
 export type GetAllArticles200 = PaginatedResponseDto & {
-  data?: ArticleResponseDto[];
+  data?: ArticleListItemDto[];
 };
