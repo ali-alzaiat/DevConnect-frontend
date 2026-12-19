@@ -53,7 +53,7 @@ export const getGetAllArticlesQueryKey = (params?: GetAllArticlesParams) => {
 
 export const getGetAllArticlesQueryOptions = <
   TData = Awaited<ReturnType<typeof getAllArticles>>,
-  TError = unknown
+  TError = void
 >(
   params?: GetAllArticlesParams,
   options?: {
@@ -76,11 +76,11 @@ export const getGetAllArticlesQueryOptions = <
 };
 
 export type GetAllArticlesQueryResult = NonNullable<Awaited<ReturnType<typeof getAllArticles>>>;
-export type GetAllArticlesQueryError = unknown;
+export type GetAllArticlesQueryError = void;
 
 export function useGetAllArticles<
   TData = Awaited<ReturnType<typeof getAllArticles>>,
-  TError = unknown
+  TError = void
 >(
   params: undefined | GetAllArticlesParams,
   options: {
@@ -99,7 +99,7 @@ export function useGetAllArticles<
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useGetAllArticles<
   TData = Awaited<ReturnType<typeof getAllArticles>>,
-  TError = unknown
+  TError = void
 >(
   params?: GetAllArticlesParams,
   options?: {
@@ -118,7 +118,7 @@ export function useGetAllArticles<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useGetAllArticles<
   TData = Awaited<ReturnType<typeof getAllArticles>>,
-  TError = unknown
+  TError = void
 >(
   params?: GetAllArticlesParams,
   options?: {
@@ -133,7 +133,7 @@ export function useGetAllArticles<
 
 export function useGetAllArticles<
   TData = Awaited<ReturnType<typeof getAllArticles>>,
-  TError = unknown
+  TError = void
 >(
   params?: GetAllArticlesParams,
   options?: {
@@ -171,7 +171,7 @@ export const createArticle = (
   );
 };
 
-export const getCreateArticleMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getCreateArticleMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof createArticle>>,
     TError,
@@ -206,12 +206,12 @@ export const getCreateArticleMutationOptions = <TError = unknown, TContext = unk
 
 export type CreateArticleMutationResult = NonNullable<Awaited<ReturnType<typeof createArticle>>>;
 export type CreateArticleMutationBody = CreateArticleDto;
-export type CreateArticleMutationError = unknown;
+export type CreateArticleMutationError = void;
 
 /**
  * @summary Create a new article
  */
-export const useCreateArticle = <TError = unknown, TContext = unknown>(
+export const useCreateArticle = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createArticle>>,
@@ -372,7 +372,7 @@ export const updateArticle = (
   );
 };
 
-export const getUpdateArticleMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getUpdateArticleMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof updateArticle>>,
     TError,
@@ -407,12 +407,12 @@ export const getUpdateArticleMutationOptions = <TError = unknown, TContext = unk
 
 export type UpdateArticleMutationResult = NonNullable<Awaited<ReturnType<typeof updateArticle>>>;
 export type UpdateArticleMutationBody = UpdateArticleDto;
-export type UpdateArticleMutationError = unknown;
+export type UpdateArticleMutationError = void;
 
 /**
  * @summary Update an article
  */
-export const useUpdateArticle = <TError = unknown, TContext = unknown>(
+export const useUpdateArticle = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateArticle>>,
@@ -442,7 +442,7 @@ export const deleteArticle = (
   return customFetch<void>({ url: `/v1/article/${id}`, method: 'DELETE', signal }, options);
 };
 
-export const getDeleteArticleMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+export const getDeleteArticleMutationOptions = <TError = void, TContext = unknown>(options?: {
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof deleteArticle>>,
     TError,
@@ -476,12 +476,12 @@ export const getDeleteArticleMutationOptions = <TError = unknown, TContext = unk
 
 export type DeleteArticleMutationResult = NonNullable<Awaited<ReturnType<typeof deleteArticle>>>;
 
-export type DeleteArticleMutationError = unknown;
+export type DeleteArticleMutationError = void;
 
 /**
  * @summary Delete an article
  */
-export const useDeleteArticle = <TError = unknown, TContext = unknown>(
+export const useDeleteArticle = <TError = void, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteArticle>>,
