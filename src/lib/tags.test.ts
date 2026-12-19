@@ -15,6 +15,10 @@ describe('tags', () => {
     expect(parseTagInput(input)).toHaveLength(10);
   });
 
+  it('takes a smaller limit for articles', () => {
+    expect(parseTagInput('a, b, c, d, e', 4)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
   it('builds an encoded tag path', () => {
     expect(tagPath('C#')).toBe('/tags/c%23');
   });

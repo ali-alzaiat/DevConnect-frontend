@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,7 +27,9 @@ import { toast } from 'sonner';
 import VisibilityField from '@/components/general/Visibility/VisibilityField';
 import { DEFAULT_VISIBILITY } from '@/components/general/Visibility/constants';
 import { Visibility } from '@/api/model';
-import { parseTagInput } from '@/lib/tags';
+import { MAX_ARTICLE_TAGS, parseTagInput } from '@/lib/tags';
+import CoverImageField from '@/components/articles/CoverImage/CoverImageField';
+import { useArticleCover, type CoverChange } from '@/hooks/api/useArticleCover';
 
 type CreateArticleDialogProps = {
   open: boolean;
@@ -40,7 +43,12 @@ const formSchema = z.object({
     .min(1, 'Description is required')
     .max(200, 'Description must be less than 200 characters'),
   content: z.string().min(1, 'Content is required'),
-  tags: z.string(),
+  tags: z
+    .string()
+    .refine(
+      (value) => parseTagInput(value, Infinity).length <= MAX_ARTICLE_TAGS,
+      `Use at most ${MAX_ARTICLE_TAGS} tags`
+    ),
   visibility: z.enum([Visibility.PUBLIC, Visibility.UNLISTED, Visibility.PRIVATE])
 });
 
@@ -49,6 +57,8 @@ type FormValues = z.infer<typeof formSchema>;
 const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) => {
   const navigate = useNavigate();
   const { mutateAsync: createArticle, isPending } = useCreateArticle();
+  const { saveCover, isPending: isSavingCover } = useArticleCover();
+  const [cover, setCover] = useState<CoverChange>();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -65,11 +75,19 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
   const onSubmit = async (data: FormValues) => {
     try {
       const article = await createArticle({
-        data: { ...data, tags: parseTagInput(data.tags) }
+        data: { ...data, tags: parseTagInput(data.tags, MAX_ARTICLE_TAGS) }
       });
-      toast.success(data.visibility === Visibility.PRIVATE ? 'Article saved' : 'Article published');
+      try {
+        await saveCover(article.id, cover);
+        toast.success(
+          data.visibility === Visibility.PRIVATE ? 'Article saved' : 'Article published'
+        );
+      } catch {
+        toast.warning("The article is saved, but the cover image didn't upload. Add it from Edit.");
+      }
       onOpenChange(false);
       form.reset();
+      setCover(undefined);
       navigate(`/articles/${article.id}`);
     } catch {
       toast.error("Couldn't publish the article. Try again.");
@@ -77,8 +95,15 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // A picked cover that wasn't saved is dropped with the dialog
+        if (!next) setCover(undefined);
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Write an article</DialogTitle>
           <DialogDescription>
@@ -87,6 +112,14 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="space-y-2">
+              <span className="text-sm font-medium">Cover image</span>
+              <CoverImageField
+                value={cover}
+                onChange={setCover}
+                disabled={isPending || isSavingCover}
+              />
+            </div>
             <FormField
               control={form.control}
               name="title"
@@ -140,7 +173,7 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
                     <Input placeholder="e.g. react, testing, career" {...field} />
                   </FormControl>
                   <FormDescription>
-                    Up to 10, separated by commas. People who follow a tag see your article.
+                    Up to 4, separated by commas. People who follow a tag see your article.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -163,8 +196,12 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? 'Saving...' : visibility === Visibility.PRIVATE ? 'Save' : 'Publish'}
+              <Button type="submit" disabled={isPending || isSavingCover}>
+                {isPending || isSavingCover
+                  ? 'Saving...'
+                  : visibility === Visibility.PRIVATE
+                    ? 'Save'
+                    : 'Publish'}
               </Button>
             </div>
           </form>
