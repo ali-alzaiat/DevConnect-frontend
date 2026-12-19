@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import TagLink from '@/components/general/Follow/TagLink';
 import type { SnippetResponseDTO } from '@/api/model';
 import CodeBlock from '@/components/general/CodeBlock';
 import { Badge } from '@/components/ui/badge';
@@ -52,9 +53,7 @@ const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps)
             </Badge>
           )}
           {snippet.tags?.slice(0, 3).map((tag) => (
-            <Badge key={tag} variant="secondary" className="font-normal">
-              {tag}
-            </Badge>
+            <TagLink key={tag} tag={tag} />
           ))}
           <VisibilityBadge visibility={snippet.visibility} />
           <span className="ml-auto">{timeAgo(snippet.updatedAt)}</span>

@@ -5,6 +5,7 @@ import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import TagLink from '@/components/general/Follow/TagLink';
 
 type ArticleRowProps = {
   article: ArticleResponseDto;
@@ -37,6 +38,13 @@ const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) =>
         <p className="mt-1.5 line-clamp-2 max-w-[70ch] text-[0.95rem] text-muted-foreground">
           {article.description}
         </p>
+      )}
+      {!compact && article.tags.length > 0 && (
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {article.tags.slice(0, 4).map((tag) => (
+            <TagLink key={tag} tag={tag} />
+          ))}
+        </div>
       )}
       <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
         <InitialsAvatar
