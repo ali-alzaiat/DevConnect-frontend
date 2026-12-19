@@ -13,6 +13,7 @@ import { canChangeVisibility } from '@/lib/permissions';
 import { useChangeSnippetVisibility } from '@/hooks/api/useChangeVisibility';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
+import CommentsSection from '@/components/comments/CommentsSection/CommentsSection';
 
 const SnippetDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -73,6 +74,11 @@ const SnippetDetails = () => {
         }
       />
       <CodeBlock code={code} language={language} title={snippet.name} />
+      <CommentsSection
+        subject={{ type: 'SNIPPET', id: snippet.id }}
+        count={snippet.commentCount}
+        className="mt-10 max-w-3xl"
+      />
     </Page>
   );
 };

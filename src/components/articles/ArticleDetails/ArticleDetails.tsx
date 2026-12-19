@@ -17,6 +17,8 @@ import InitialsAvatar from '@/components/general/InitialsAvatar';
 import { Button } from '@/components/ui/button';
 import EditArticleDialog from './EditArticleDialog';
 import DeleteArticleDialog from './DeleteArticleDialog';
+import CommentsSection from '@/components/comments/CommentsSection/CommentsSection';
+import CommentCount from '@/components/comments/CommentCount/CommentCount';
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -72,6 +74,9 @@ const ArticleDetails = () => {
             </span>
             <span>{formatDate(article.updatedAt)}</span>
             <span>{readingMinutes(article.content)} min read</span>
+            <a href="#comments-heading" className="hover:text-foreground">
+              <CommentCount count={article.commentCount} />
+            </a>
             {!isOwner && <VisibilityBadge visibility={article.visibility} showPublic />}
           </span>
         }
@@ -104,6 +109,11 @@ const ArticleDetails = () => {
       <div className="prose-dc">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown>
       </div>
+      <CommentsSection
+        subject={{ type: 'ARTICLE', id: article.id }}
+        count={article.commentCount}
+        className="mt-14 max-w-[68ch] border-t pt-8"
+      />
       <EditArticleDialog
         open={editOpen}
         onOpenChange={setEditOpen}

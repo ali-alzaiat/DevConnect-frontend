@@ -280,6 +280,18 @@
   .prose-dc > * + * {
     margin-top: 1.1em;
   }
+  /* Comments: the same Markdown at UI size, headings kept small */
+  .prose-dc.prose-comment {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .prose-dc.prose-comment > * + * {
+    margin-top: 0.6em;
+  }
+  .prose-dc.prose-comment :is(h1, h2, h3, h4) {
+    font-size: 1rem;
+    margin-top: 1em;
+  }
   .prose-dc h1,
   .prose-dc h2,
   .prose-dc h3,
