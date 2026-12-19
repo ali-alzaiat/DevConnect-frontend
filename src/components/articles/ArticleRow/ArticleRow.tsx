@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { usePrefetchArticle } from '@/hooks/api/usePrefetchOnIntent';
 import type { ArticleResponseDto } from '@/api/model';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
@@ -16,6 +17,7 @@ type ArticleRowProps = {
 const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) => {
   const author = getPersonName(article.author);
   const minutes = readingMinutes(article.content);
+  const prefetchHandlers = usePrefetchArticle(article.id);
 
   return (
     <article className={cn('group relative py-5', className)}>
@@ -27,6 +29,7 @@ const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) =>
       >
         <Link
           to={`/articles/${article.id}`}
+          {...prefetchHandlers}
           className="outline-none after:absolute after:inset-0 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 focus-visible:underline"
         >
           {article.title}
