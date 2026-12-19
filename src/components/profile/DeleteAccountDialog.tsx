@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useDeleteProfile } from '@/api/generated/users/users';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { clearAccessToken } from '@/lib/authSession';
 
 type DeleteAccountDialogProps = {
   open: boolean;
@@ -22,7 +23,7 @@ const DeleteAccountDialog = ({ open, onOpenChange }: DeleteAccountDialogProps) =
   const handleDelete = async () => {
     try {
       await deleteProfile();
-      localStorage.removeItem('accessToken');
+      clearAccessToken();
       toast.success('Account deleted');
       onOpenChange(false);
       navigate('/login');

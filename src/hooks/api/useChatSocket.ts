@@ -22,6 +22,7 @@ import {
   replaceMessageInPages
 } from '@/lib/chatUtils';
 import { setChatSocket } from '@/lib/chatSocket';
+import { getAccessToken, refreshAccessToken } from '@/lib/authSession';
 import { clearTyping, markTyping, resetTyping } from '@/lib/chatTyping';
 import { getChatMessagesQueryKey } from './useChatMessages';
 
@@ -36,14 +37,29 @@ export const useChatSocket = () => {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-    if (!token) return;
+    if (!getAccessToken()) return;
 
     const socket = io(`${import.meta.env.VITE_BACKEND_URL ?? ''}${CHAT_SOCKET_NAMESPACE}`, {
-      auth: { token },
+      // Read on every (re)connect, so a reconnect uses the latest access token
+      auth: (send) => send({ token: getAccessToken() }),
       transports: ['websocket']
     });
     setChatSocket(socket);
+
+    // The server drops a socket whose token has expired ("io server
+    // disconnect", which socket.io doesn't retry). Refresh the token and
+    // reconnect once; the flag resets after a successful connect.
+    let retriedAfterRefresh = false;
+    socket.on('connect', () => {
+      retriedAfterRefresh = false;
+    });
+    socket.on('disconnect', (reason: string) => {
+      if (reason !== 'io server disconnect' || retriedAfterRefresh) return;
+      retriedAfterRefresh = true;
+      void refreshAccessToken().then((token) => {
+        if (token) socket.connect();
+      });
+    });
     const me = () => queryClient.getQueryData<UserResponseDTO>(getCheckLoginStatusQueryKey())?.id;
     const refreshUnreadTotal = () =>
       void queryClient.invalidateQueries({ queryKey: getGetUnreadTotalQueryKey() });

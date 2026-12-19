@@ -7,9 +7,11 @@ import useLogin from './useLogin';
 import { useLogin as useLoginGenerated } from '@/api/generated/auth/auth';
 import { useNavigate, useLocation } from 'react-router';
 import { toast } from 'sonner';
+import { clearAccessToken, getAccessToken } from '@/lib/authSession';
 
 vi.mock('@/api/generated/auth/auth', () => ({
-  useLogin: vi.fn()
+  useLogin: vi.fn(),
+  getCheckLoginStatusQueryKey: () => ['/v1/auth/me']
 }));
 
 vi.mock('react-router', () => ({
@@ -39,6 +41,7 @@ describe('useLogin', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     queryClient.clear();
+    clearAccessToken();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (useNavigate as any).mockReturnValue(mockNavigate);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,25 +55,26 @@ describe('useLogin', () => {
     expect(useLoginGenerated).toHaveBeenCalled();
   });
 
-  it('should navigate and store token on success', () => {
+  it('should keep the token in memory and navigate on success', async () => {
     renderHook(() => useLogin(), { wrapper: Wrapper });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const options = (useLoginGenerated as any).mock.calls[0][0];
 
-    options.mutation.onSuccess({ token: 'mock-token', user: {} });
+    await options.mutation.onSuccess({ token: 'mock-token', user: {} });
 
-    expect(localStorage.getItem('accessToken')).toBe('mock-token');
+    expect(getAccessToken()).toBe('mock-token');
+    expect(localStorage.getItem('accessToken')).toBeNull();
     expect(mockNavigate).toHaveBeenCalledWith('/home', { replace: true });
   });
 
-  it('should use redirectTo from search params', () => {
+  it('should use redirectTo from search params', async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (useLocation as any).mockReturnValue({ search: '?redirectTo=/dashboard' });
     renderHook(() => useLogin(), { wrapper: Wrapper });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const options = (useLoginGenerated as any).mock.calls[0][0];
 
-    options.mutation.onSuccess({ token: 'mock-token', user: {} });
+    await options.mutation.onSuccess({ token: 'mock-token', user: {} });
 
     expect(mockNavigate).toHaveBeenCalledWith('/dashboard', { replace: true });
   });

@@ -12,16 +12,22 @@ import { getChatListQueryKey } from './useChatList';
 import { getGetUnreadTotalQueryKey } from '@/api/generated/chats/chats';
 import { getCheckLoginStatusQueryKey } from '@/api/generated/auth/auth';
 import { getTypingUserIds, resetTyping } from '@/lib/chatTyping';
+import { clearAccessToken, refreshAccessToken, setAccessToken } from '@/lib/authSession';
 
 type Handler = (payload: unknown) => void;
 const handlers = new Map<string, Handler>();
 const socket = {
   on: vi.fn((event: string, handler: Handler) => handlers.set(event, handler)),
   disconnect: vi.fn(),
+  connect: vi.fn(),
   emit: vi.fn()
 };
 
 vi.mock('socket.io-client', () => ({ io: vi.fn(() => socket) }));
+vi.mock('@/lib/authSession', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/authSession')>()),
+  refreshAccessToken: vi.fn()
+}));
 
 describe('useChatSocket', () => {
   let queryClient: QueryClient;
@@ -31,7 +37,7 @@ describe('useChatSocket', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     handlers.clear();
-    localStorage.clear();
+    clearAccessToken();
     queryClient = new QueryClient();
     resetTyping();
   });
@@ -42,14 +48,52 @@ describe('useChatSocket', () => {
   });
 
   it('connects with the token and disconnects on unmount', () => {
-    localStorage.setItem('accessToken', 'abc');
+    setAccessToken('abc');
     const { unmount } = renderHook(() => useChatSocket(), { wrapper });
-    expect(io).toHaveBeenCalledWith(
-      expect.stringMatching(/\/chat$/),
-      expect.objectContaining({ auth: { token: 'abc' } })
-    );
+    const [, options] = vi.mocked(io).mock.calls[0] as unknown as [
+      string,
+      { auth: (send: (data: object) => void) => void }
+    ];
+    expect(io).toHaveBeenCalledWith(expect.stringMatching(/\/chat$/), expect.any(Object));
+
+    // The token is read on each connect, so a refreshed token is picked up
+    const send = vi.fn();
+    options.auth(send);
+    expect(send).toHaveBeenCalledWith({ token: 'abc' });
+    setAccessToken('fresh');
+    options.auth(send);
+    expect(send).toHaveBeenLastCalledWith({ token: 'fresh' });
+
     unmount();
     expect(socket.disconnect).toHaveBeenCalled();
+  });
+
+  it('refreshes the token and reconnects once when the server drops the socket', async () => {
+    setAccessToken('expired');
+    vi.mocked(refreshAccessToken).mockResolvedValue('fresh');
+    renderHook(() => useChatSocket(), { wrapper });
+
+    handlers.get('disconnect')!('io server disconnect');
+    await vi.waitFor(() => expect(socket.connect).toHaveBeenCalledTimes(1));
+
+    // A second drop without a successful connect in between is not retried
+    handlers.get('disconnect')!('io server disconnect');
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+
+    // Other disconnects are left to socket.io's own reconnection
+    handlers.get('connect')!(undefined);
+    handlers.get('disconnect')!('transport close');
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reconnect when the session has ended', async () => {
+    setAccessToken('expired');
+    vi.mocked(refreshAccessToken).mockResolvedValue(null);
+    renderHook(() => useChatSocket(), { wrapper });
+
+    handlers.get('disconnect')!('io server disconnect');
+    await vi.waitFor(() => expect(refreshAccessToken).toHaveBeenCalled());
+    expect(socket.connect).not.toHaveBeenCalled();
   });
 
   const sara: ChatResponseDto = {
@@ -75,7 +119,7 @@ describe('useChatSocket', () => {
   };
 
   it('adds new messages to the conversation and updates the list in place', () => {
-    localStorage.setItem('accessToken', 'abc');
+    setAccessToken('abc');
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     queryClient.setQueryData<ChatMessagePages>(getChatMessagesQueryKey(1), {
       pages: [{ data: [], nextCursor: null }],
@@ -97,7 +141,7 @@ describe('useChatSocket', () => {
   });
 
   it('refetches a list that does not hold the chat yet', () => {
-    localStorage.setItem('accessToken', 'abc');
+    setAccessToken('abc');
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     queryClient.setQueryData(getChatListQueryKey(), listOf({ ...sara, id: 5 }));
     renderHook(() => useChatSocket(), { wrapper });
@@ -108,7 +152,7 @@ describe('useChatSocket', () => {
   });
 
   it('applies presence updates to the chat list', () => {
-    localStorage.setItem('accessToken', 'abc');
+    setAccessToken('abc');
     queryClient.setQueryData(getChatListQueryKey(), listOf(sara));
     renderHook(() => useChatSocket(), { wrapper });
 
@@ -119,7 +163,7 @@ describe('useChatSocket', () => {
   });
 
   it('replaces edited and deleted messages in the conversation and preview', () => {
-    localStorage.setItem('accessToken', 'abc');
+    setAccessToken('abc');
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     const original = { ...incoming, editedAt: null, deleted: false };
     queryClient.setQueryData<ChatMessagePages>(getChatMessagesQueryKey(1), {
@@ -144,7 +188,7 @@ describe('useChatSocket', () => {
   });
 
   it('removes the chat when we leave it, and the member when someone else does', () => {
-    localStorage.setItem('accessToken', 'abc');
+    setAccessToken('abc');
     queryClient.setQueryData(getCheckLoginStatusQueryKey(), { id: 1 });
     const group = {
       ...sara,
@@ -168,7 +212,7 @@ describe('useChatSocket', () => {
   });
 
   it('tracks who is typing until their message arrives', () => {
-    localStorage.setItem('accessToken', 'abc');
+    setAccessToken('abc');
     renderHook(() => useChatSocket(), { wrapper });
 
     handlers.get('typing')?.({ chatId: 1, userId: 2 });

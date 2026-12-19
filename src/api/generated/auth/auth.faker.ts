@@ -17,6 +17,14 @@ export const getLoginResponseMock = (
   ...overrideResponse
 });
 
+export const getRefreshTokenResponseMock = (
+  overrideResponse: Partial<Extract<LoginResponseDto, object>> = {}
+): LoginResponseDto => ({
+  token: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  user: {},
+  ...overrideResponse
+});
+
 export const getForgotPasswordResponseMock = (
   overrideResponse: Partial<Extract<MessageResponseDto, object>> = {}
 ): MessageResponseDto => ({
