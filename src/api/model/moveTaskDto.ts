@@ -8,8 +8,10 @@
 import type { TaskStatusEnum } from './taskStatusEnum';
 
 export interface MoveTaskDto {
-  /** Column the task is dropped in */
-  status: TaskStatusEnum;
+  /** Column the task is dropped in. Wins over status. */
+  columnId?: number;
+  /** Without columnId: the task goes to the first column of this status */
+  status?: TaskStatusEnum;
   /**
    * Position in that column after the move, starting at 0. Values past the end put the task last.
    * @minimum 0

@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  countTaskStatuses,
-  getTaskColumnPosition,
-  groupTasks,
-  toApiTaskStatus
-} from './projectUtils';
+import { countTaskStatuses, getTaskColumnPosition, groupTasksByColumn } from './projectUtils';
 import { Task } from '@/components/projects/ProjectDetails/types';
 
 const mockTasks: Task[] = [
@@ -40,20 +35,19 @@ const mockTasks: Task[] = [
   }
 ];
 
-describe('groupTasks', () => {
-  it('correctly groups tasks by status', () => {
-    const grouped = groupTasks(mockTasks);
-    expect(grouped['to-do']).toHaveLength(1);
-    expect(grouped['in-progress']).toHaveLength(1);
-    expect(grouped['done']).toHaveLength(1);
-    expect(grouped['to-do'][0].id).toBe(1);
+describe('groupTasksByColumn', () => {
+  it('groups tasks by column key', () => {
+    const grouped = groupTasksByColumn(
+      mockTasks.map((t, i) => ({ ...t, status: i < 2 ? '7' : '9' })),
+      ['7', '8', '9']
+    );
+    expect(grouped['7'].map((t) => t.id)).toEqual([1, 2]);
+    expect(grouped['8']).toEqual([]);
+    expect(grouped['9'].map((t) => t.id)).toEqual([3]);
   });
 
-  it('returns empty arrays for categories with no tasks', () => {
-    const grouped = groupTasks([]);
-    expect(grouped['to-do']).toEqual([]);
-    expect(grouped['in-progress']).toEqual([]);
-    expect(grouped['done']).toEqual([]);
+  it('leaves out tasks of unknown columns', () => {
+    expect(groupTasksByColumn(mockTasks, ['1'])).toEqual({ '1': [] });
   });
 });
 
@@ -69,14 +63,6 @@ describe('countTaskStatuses', () => {
       ])
     ).toEqual({ todo: 2, doing: 1, done: 2, total: 5 });
     expect(countTaskStatuses()).toEqual({ todo: 0, doing: 0, done: 0, total: 0 });
-  });
-});
-
-describe('toApiTaskStatus', () => {
-  it('maps board columns to API statuses', () => {
-    expect(toApiTaskStatus('to-do')).toBe('TO_DO');
-    expect(toApiTaskStatus('in-progress')).toBe('IN_PROGRESS');
-    expect(toApiTaskStatus('done')).toBe('DONE');
   });
 });
 

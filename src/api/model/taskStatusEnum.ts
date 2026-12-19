@@ -7,7 +7,7 @@
  */
 
 /**
- * Column the task is dropped in
+ * The status tasks in this column count as, for progress and due dates
  */
 export type TaskStatusEnum = (typeof TaskStatusEnum)[keyof typeof TaskStatusEnum];
 

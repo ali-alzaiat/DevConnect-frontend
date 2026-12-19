@@ -5,6 +5,8 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { Priority } from './priority';
+import type { TaskAssignee } from './taskAssignee';
 
 export interface Task {
   id: number;
@@ -12,6 +14,13 @@ export interface Task {
   description: string;
   dueDate: string;
   status: string;
-  /** Position within its status column, starting at 0 */
+  /** Position within its board column, starting at 0 */
   order?: number;
+  /** Board column the task is in */
+  columnId?: number;
+  /** Ids of the project labels on this task */
+  labelIds?: number[];
+  priority?: Priority;
+  /** @nullable */
+  assignee?: TaskAssignee | null;
 }

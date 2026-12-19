@@ -19,6 +19,8 @@
    todo / doing / done
                      task status on boards and progress bars
    priority-high / priority-medium / priority-low
+   label-gray ... label-pink
+                     task label colors, one per label
    online            presence dot in chats
    ========================================= */
 :root,
@@ -63,6 +65,17 @@
   --priority-low: #5b636a;
 
   --online: #2f9e5b;
+
+  /* Task label colors, chosen per label by name */
+  --label-gray: #5b636a;
+  --label-red: #c4352b;
+  --label-orange: #c25a12;
+  --label-yellow: #8f6a00;
+  --label-green: #2f8a4c;
+  --label-teal: #0b6e62;
+  --label-blue: #2e62c9;
+  --label-purple: #7048c4;
+  --label-pink: #a63a78;
 
   --code-bg: #f3f4f1;
   --code-foreground: #22272b;
@@ -123,6 +136,16 @@
   --priority-low: #97a2a6;
 
   --online: #5cc27c;
+
+  --label-gray: #a3adb1;
+  --label-red: #f0705f;
+  --label-orange: #f08c4a;
+  --label-yellow: #e2c044;
+  --label-green: #5cc27c;
+  --label-teal: #45c2ae;
+  --label-blue: #84aaf5;
+  --label-purple: #b49cf2;
+  --label-pink: #e486b9;
 
   --code-bg: #101517;
   --code-foreground: #d9dfdc;
@@ -185,6 +208,15 @@
   --color-priority-medium: var(--priority-medium);
   --color-priority-low: var(--priority-low);
   --color-online: var(--online);
+  --color-label-gray: var(--label-gray);
+  --color-label-red: var(--label-red);
+  --color-label-orange: var(--label-orange);
+  --color-label-yellow: var(--label-yellow);
+  --color-label-green: var(--label-green);
+  --color-label-teal: var(--label-teal);
+  --color-label-blue: var(--label-blue);
+  --color-label-purple: var(--label-purple);
+  --color-label-pink: var(--label-pink);
   --color-code-bg: var(--code-bg);
   --color-code-foreground: var(--code-foreground);
 
