@@ -1,15 +1,10 @@
-import { KanbanSquare, Plus } from 'lucide-react';
+import { KanbanSquare } from 'lucide-react';
 import { useGetAllProjects } from '@/api/generated/projects/projects';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
-import { Button } from '@/components/ui/button';
 import ProjectCard from '../ProjectCard/ProjectCard';
 
-type ProjectsListContentProps = {
-  onCreate?: () => void;
-};
-
-const ProjectsListContent = ({ onCreate }: ProjectsListContentProps) => {
+const ProjectsListContent = () => {
   const { data: projects, isLoading, isError } = useGetAllProjects({});
 
   if (isLoading) return <CustomSpinner />;
@@ -30,13 +25,6 @@ const ProjectsListContent = ({ onCreate }: ProjectsListContentProps) => {
         icon={<KanbanSquare />}
         title="No projects yet"
         description="A project gives you a board with to do, in progress and done columns."
-        action={
-          onCreate && (
-            <Button onClick={onCreate}>
-              <Plus /> New project
-            </Button>
-          )
-        }
       />
     );
   }

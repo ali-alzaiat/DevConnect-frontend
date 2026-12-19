@@ -20,7 +20,7 @@ const Projects = () => {
           </Button>
         }
       />
-      <ProjectsListContent onCreate={() => setCreateOpen(true)} />
+      <ProjectsListContent />
       <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
     </Page>
   );

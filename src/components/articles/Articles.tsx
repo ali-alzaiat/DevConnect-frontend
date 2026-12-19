@@ -20,7 +20,7 @@ const Articles = () => {
           </Button>
         }
       />
-      <ArticlesListContent onCreate={() => setCreateOpen(true)} />
+      <ArticlesListContent />
       <CreateArticleDialog open={createOpen} onOpenChange={setCreateOpen} />
     </Page>
   );
