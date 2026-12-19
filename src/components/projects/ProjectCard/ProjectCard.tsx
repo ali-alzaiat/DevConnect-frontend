@@ -6,6 +6,7 @@ import { countTaskStatuses } from '@/lib/projectUtils';
 import { getPersonId, getPersonName } from '@/lib/utils';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
+import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 
 type ProjectCardProps = {
   project: ProjectResponseDto;
@@ -44,6 +45,7 @@ const ProjectCard = ({ project, className }: ProjectCardProps) => {
           hideTooltip
         />
         <span className="truncate">{owner}</span>
+        <VisibilityBadge visibility={project.visibility} />
         <span className="ml-auto shrink-0">Updated {timeAgo(project.updatedAt)}</span>
       </div>
     </Link>

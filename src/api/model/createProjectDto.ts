@@ -6,9 +6,12 @@
  * OpenAPI spec version: 1.0
  */
 import type { Task } from './task';
+import type { Visibility } from './visibility';
 
 export interface CreateProjectDto {
   title: string;
   description?: string;
   tasks?: Task[];
+  /** PUBLIC is listed for everyone signed in, UNLISTED opens by link only, PRIVATE is for the owner and people it is shared with */
+  visibility?: Visibility;
 }

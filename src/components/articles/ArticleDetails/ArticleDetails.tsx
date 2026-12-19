@@ -4,7 +4,10 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
 import { useGetArticleById } from '@/api/generated/articles/articles';
-import { canEditItem } from '@/lib/permissions';
+import { canChangeVisibility, canEditItem } from '@/lib/permissions';
+import { useChangeArticleVisibility } from '@/hooks/api/useChangeVisibility';
+import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
 import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
 import Page from '@/components/general/Page';
 import PageHeader from '@/components/general/PageHeader';
@@ -24,6 +27,7 @@ const ArticleDetails = () => {
   const { data: article, isLoading, isError } = useGetArticleById(Number(id));
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const visibility = useChangeArticleVisibility(Number(id));
 
   if (isLoading || isError || !article) {
     return (
@@ -46,6 +50,7 @@ const ArticleDetails = () => {
   }
 
   const author = getPersonName(article.author);
+  const isOwner = canChangeVisibility(String(article.permission));
 
   return (
     <Page width="reading">
@@ -67,11 +72,19 @@ const ArticleDetails = () => {
             </span>
             <span>{formatDate(article.updatedAt)}</span>
             <span>{readingMinutes(article.content)} min read</span>
+            {!isOwner && <VisibilityBadge visibility={article.visibility} showPublic />}
           </span>
         }
         actions={
           canEditItem(String(article.permission)) && (
             <>
+              {isOwner && (
+                <VisibilityMenu
+                  value={article.visibility}
+                  onChange={visibility.changeVisibility}
+                  pending={visibility.isPending}
+                />
+              )}
               <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                 <Pencil /> Edit
               </Button>
@@ -91,7 +104,12 @@ const ArticleDetails = () => {
       <div className="prose-dc">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown>
       </div>
-      <EditArticleDialog open={editOpen} onOpenChange={setEditOpen} article={article} />
+      <EditArticleDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        article={article}
+        canChangeVisibility={isOwner}
+      />
       <DeleteArticleDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

@@ -5,6 +5,7 @@ import { useCheckLoginStatus } from '@/api/generated/auth/auth';
 import { useGetAllProjects } from '@/api/generated/projects/projects';
 import { useGetAllArticles } from '@/api/generated/articles/articles';
 import { useGetAllSnippets } from '@/api/generated/snippets/snippets';
+import { ListScope } from '@/api/model';
 import Page from '@/components/general/Page';
 import PageHeader from '@/components/general/PageHeader';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
@@ -22,9 +23,10 @@ const Profile = () => {
   const { data: user, isLoading, isError } = useCheckLoginStatus();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const projects = useGetAllProjects({ limit: 1 });
-  const articles = useGetAllArticles({ limit: 1 });
-  const snippets = useGetAllSnippets({ limit: 1 });
+  // Counts of your own and shared work, not everyone's public items
+  const projects = useGetAllProjects({ limit: 1, scope: ListScope.mine });
+  const articles = useGetAllArticles({ limit: 1, scope: ListScope.mine });
+  const snippets = useGetAllSnippets({ limit: 1, scope: ListScope.mine });
 
   if (isLoading || isError || !user) {
     return (

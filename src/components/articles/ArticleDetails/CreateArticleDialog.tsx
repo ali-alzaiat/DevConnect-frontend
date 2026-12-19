@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -22,6 +22,9 @@ import { Button } from '@/components/ui/button';
 import { useCreateArticle } from '@/api/generated/articles/articles';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import VisibilityField from '@/components/general/Visibility/VisibilityField';
+import { DEFAULT_VISIBILITY } from '@/components/general/Visibility/constants';
+import { Visibility } from '@/api/model';
 
 type CreateArticleDialogProps = {
   open: boolean;
@@ -34,25 +37,31 @@ const formSchema = z.object({
     .string()
     .min(1, 'Description is required')
     .max(200, 'Description must be less than 200 characters'),
-  content: z.string().min(1, 'Content is required')
+  content: z.string().min(1, 'Content is required'),
+  visibility: z.enum([Visibility.PUBLIC, Visibility.UNLISTED, Visibility.PRIVATE])
 });
+
+type FormValues = z.infer<typeof formSchema>;
 
 const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) => {
   const navigate = useNavigate();
   const { mutateAsync: createArticle, isPending } = useCreateArticle();
-  const form = useForm({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: '',
       description: '',
-      content: ''
+      content: '',
+      visibility: DEFAULT_VISIBILITY
     }
   });
 
-  const onSubmit = async (data: { title: string; description: string; content: string }) => {
+  const visibility = useWatch({ control: form.control, name: 'visibility' });
+
+  const onSubmit = async (data: FormValues) => {
     try {
       const article = await createArticle({ data });
-      toast.success('Article published');
+      toast.success(data.visibility === Visibility.PRIVATE ? 'Article saved' : 'Article published');
       onOpenChange(false);
       form.reset();
       navigate(`/articles/${article.id}`);
@@ -115,12 +124,25 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="visibility"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Who can see it</FormLabel>
+                  <FormControl>
+                    <VisibilityField value={field.value} onChange={field.onChange} noun="article" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? 'Publishing...' : 'Publish'}
+                {isPending ? 'Saving...' : visibility === Visibility.PRIVATE ? 'Save' : 'Publish'}
               </Button>
             </div>
           </form>

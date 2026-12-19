@@ -3,9 +3,19 @@ import { useGetAllProjects } from '@/api/generated/projects/projects';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import ProjectCard from '../ProjectCard/ProjectCard';
+import { ListScope } from '@/api/model';
 
-const ProjectsListContent = () => {
-  const { data: projects, isLoading, isError } = useGetAllProjects({});
+type ProjectsListContentProps = {
+  /** all (default) includes everyone's public projects; mine keeps yours and shared ones. */
+  scope?: ListScope;
+};
+
+const ProjectsListContent = ({ scope = ListScope.all }: ProjectsListContentProps) => {
+  const {
+    data: projects,
+    isLoading,
+    isError
+  } = useGetAllProjects(scope === ListScope.mine ? { scope } : {});
 
   if (isLoading) return <CustomSpinner />;
 

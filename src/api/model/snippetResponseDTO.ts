@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 import type { SnippetResponseDTOPermission } from './snippetResponseDTOPermission';
+import type { Visibility } from './visibility';
 
 export interface SnippetResponseDTO {
   id: number;
@@ -15,5 +16,6 @@ export interface SnippetResponseDTO {
   description?: string;
   createdAt: string;
   updatedAt: string;
+  visibility: Visibility;
   permission?: SnippetResponseDTOPermission;
 }

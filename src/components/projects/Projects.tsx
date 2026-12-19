@@ -5,9 +5,12 @@ import { Button } from '../ui/button';
 import ProjectsListContent from './ProjectsListContent/ProjectsListContent';
 import CreateProjectDialog from './CreateProjectDialog';
 import { useCreateParam } from '@/hooks/useCreateParam';
+import ListScopeTabs from '@/components/general/Visibility/ListScopeTabs';
+import { useListScope } from '@/hooks/useListScope';
 
 const Projects = () => {
   const [createOpen, setCreateOpen] = useCreateParam();
+  const [scope, setScope] = useListScope();
 
   return (
     <Page>
@@ -20,7 +23,8 @@ const Projects = () => {
           </Button>
         }
       />
-      <ProjectsListContent />
+      <ListScopeTabs value={scope} onChange={setScope} className="mb-6" />
+      <ProjectsListContent scope={scope} />
       <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
     </Page>
   );

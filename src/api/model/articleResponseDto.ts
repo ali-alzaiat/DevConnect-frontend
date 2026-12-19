@@ -7,6 +7,7 @@
  */
 import type { ArticleResponseDtoAuthor } from './articleResponseDtoAuthor';
 import type { ArticleResponseDtoPermission } from './articleResponseDtoPermission';
+import type { Visibility } from './visibility';
 
 export interface ArticleResponseDto {
   id: number;
@@ -16,5 +17,6 @@ export interface ArticleResponseDto {
   author: ArticleResponseDtoAuthor;
   createdAt: string;
   updatedAt: string;
+  visibility: Visibility;
   permission?: ArticleResponseDtoPermission;
 }

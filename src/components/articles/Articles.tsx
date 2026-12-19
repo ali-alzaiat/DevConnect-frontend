@@ -5,9 +5,12 @@ import { Button } from '../ui/button';
 import ArticlesListContent from './ArticlesList/ArticlesListContent';
 import CreateArticleDialog from './ArticleDetails/CreateArticleDialog';
 import { useCreateParam } from '@/hooks/useCreateParam';
+import ListScopeTabs from '@/components/general/Visibility/ListScopeTabs';
+import { useListScope } from '@/hooks/useListScope';
 
 const Articles = () => {
   const [createOpen, setCreateOpen] = useCreateParam();
+  const [scope, setScope] = useListScope();
 
   return (
     <Page>
@@ -20,7 +23,8 @@ const Articles = () => {
           </Button>
         }
       />
-      <ArticlesListContent />
+      <ListScopeTabs value={scope} onChange={setScope} className="mb-6" />
+      <ArticlesListContent scope={scope} />
       <CreateArticleDialog open={createOpen} onOpenChange={setCreateOpen} />
     </Page>
   );
