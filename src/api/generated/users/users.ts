@@ -25,6 +25,8 @@ import type {
   CreateUserDto,
   FindAllUsers200,
   FindAllUsersParams,
+  PreferencesResponseDto,
+  UpdatePreferencesDto,
   UpdateUserDto,
   UserResponseDTO
 } from '../../model';
@@ -566,3 +568,85 @@ export function useFindUserByEmail<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Update your own preferences (theme, language)
+ */
+export const updatePreferences = (
+  updatePreferencesDto: UpdatePreferencesDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<PreferencesResponseDto>(
+    {
+      url: `/v1/user/preferences`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: updatePreferencesDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getUpdatePreferencesMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePreferences>>,
+    TError,
+    { data: UpdatePreferencesDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updatePreferences>>,
+  TError,
+  { data: UpdatePreferencesDto },
+  TContext
+> => {
+  const mutationKey = ['updatePreferences'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updatePreferences>>,
+    { data: UpdatePreferencesDto }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updatePreferences(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePreferencesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updatePreferences>>
+>;
+export type UpdatePreferencesMutationBody = UpdatePreferencesDto;
+export type UpdatePreferencesMutationError = void;
+
+/**
+ * @summary Update your own preferences (theme, language)
+ */
+export const useUpdatePreferences = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updatePreferences>>,
+      TError,
+      { data: UpdatePreferencesDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updatePreferences>>,
+  TError,
+  { data: UpdatePreferencesDto },
+  TContext
+> => {
+  return useMutation(getUpdatePreferencesMutationOptions(options), queryClient);
+};

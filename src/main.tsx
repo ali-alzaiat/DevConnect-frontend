@@ -19,15 +19,15 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
-      <BrowserRouter>
-        <QueryClientProvider client={queryClient}>
+    <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
           <TooltipProvider delayDuration={0}>
             <App />
             <Toaster position="top-center" />
           </TooltipProvider>
-        </QueryClientProvider>
-      </BrowserRouter>
-    </ThemeProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </BrowserRouter>
   </StrictMode>
 );

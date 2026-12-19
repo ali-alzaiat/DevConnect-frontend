@@ -7,7 +7,7 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { FindAllUsers200, UserResponseDTO } from '../../model';
+import type { FindAllUsers200, PreferencesResponseDto, UserResponseDTO } from '../../model';
 
 export const getFindAllUsersResponseMock = (): FindAllUsers200 => ({
   ...{
@@ -26,7 +26,15 @@ export const getFindAllUsersResponseMock = (): FindAllUsers200 => ({
         email: faker.string.alpha({ length: { min: 10, max: 20 } }),
         role: faker.string.alpha({ length: { min: 10, max: 20 } }),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-        preferences: {}
+        preferences: faker.helpers.arrayElement([
+          {
+            ...{
+              theme: faker.helpers.arrayElement(['light', 'dark', 'system'] as const),
+              language: faker.string.alpha({ length: { min: 10, max: 20 } })
+            }
+          },
+          null
+        ])
       })),
       undefined
     ])
@@ -41,6 +49,22 @@ export const getFindUserByIDResponseMock = (
   email: faker.string.alpha({ length: { min: 10, max: 20 } }),
   role: faker.string.alpha({ length: { min: 10, max: 20 } }),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-  preferences: {},
+  preferences: faker.helpers.arrayElement([
+    {
+      ...{
+        theme: faker.helpers.arrayElement(['light', 'dark', 'system'] as const),
+        language: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    null
+  ]),
+  ...overrideResponse
+});
+
+export const getUpdatePreferencesResponseMock = (
+  overrideResponse: Partial<Extract<PreferencesResponseDto, object>> = {}
+): PreferencesResponseDto => ({
+  theme: faker.helpers.arrayElement(['light', 'dark', 'system'] as const),
+  language: faker.string.alpha({ length: { min: 10, max: 20 } }),
   ...overrideResponse
 });
