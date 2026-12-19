@@ -21,9 +21,15 @@ const formatDue = (date: string) =>
 
 export const TaskItem = ({
   task,
-  moveCard
+  moveCard,
+  onDragStart,
+  onDragEnd
 }: {
   task: Task;
+  /** Called when this card starts being dragged. */
+  onDragStart?: () => void;
+  /** Called with this card's id when its drag ends, dropped or not. */
+  onDragEnd?: (taskId: number) => void;
   moveCard: (
     dragId: number,
     dragIndex: number,
@@ -88,14 +94,22 @@ export const TaskItem = ({
     }
   });
 
-  const [{ isDragging }, drag] = useDrag(() => ({
-    type: ItemTypes.TASK,
-    item: { id: task.id, order: task.order, status: task.status },
-    isDragging: (monitor) => monitor.getItem().id === task.id,
-    collect: (monitor) => ({
-      isDragging: monitor.isDragging()
-    })
-  }));
+  const [{ isDragging }, drag] = useDrag(
+    () => ({
+      type: ItemTypes.TASK,
+      // Read when the drag begins, so it carries the card's current place
+      item: (): TaskDragItem => {
+        onDragStart?.();
+        return { id: task.id, order: task.order, status: task.status };
+      },
+      end: (item) => onDragEnd?.(item.id),
+      isDragging: (monitor) => monitor.getItem().id === task.id,
+      collect: (monitor) => ({
+        isDragging: monitor.isDragging()
+      })
+    }),
+    [task.id, task.order, task.status, onDragStart, onDragEnd]
+  );
 
   const setNodeRef = useCallback(
     (node: HTMLDivElement | null) => {

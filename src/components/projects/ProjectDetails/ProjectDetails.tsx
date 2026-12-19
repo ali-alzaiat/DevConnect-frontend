@@ -65,7 +65,7 @@ const ProjectDetails = () => {
             </span>
           }
         />
-        <ProjectDetailsContent tasks={project.tasks ?? []} />
+        <ProjectDetailsContent projectId={project.id} tasks={project.tasks ?? []} />
       </Page>
     </DndProvider>
   );

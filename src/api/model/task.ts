@@ -12,4 +12,6 @@ export interface Task {
   description: string;
   dueDate: string;
   status: string;
+  /** Position within its status column, starting at 0 */
+  order?: number;
 }

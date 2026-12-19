@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { countTaskStatuses, groupTasks } from './projectUtils';
+import {
+  countTaskStatuses,
+  getTaskColumnPosition,
+  groupTasks,
+  toApiTaskStatus
+} from './projectUtils';
 import { Task } from '@/components/projects/ProjectDetails/types';
 
 const mockTasks: Task[] = [
@@ -64,5 +69,41 @@ describe('countTaskStatuses', () => {
       ])
     ).toEqual({ todo: 2, doing: 1, done: 2, total: 5 });
     expect(countTaskStatuses()).toEqual({ todo: 0, doing: 0, done: 0, total: 0 });
+  });
+});
+
+describe('toApiTaskStatus', () => {
+  it('maps board columns to API statuses', () => {
+    expect(toApiTaskStatus('to-do')).toBe('TO_DO');
+    expect(toApiTaskStatus('in-progress')).toBe('IN_PROGRESS');
+    expect(toApiTaskStatus('done')).toBe('DONE');
+  });
+});
+
+describe('getTaskColumnPosition', () => {
+  const task = (id: number, status: string, order: number): Task => ({
+    id,
+    title: `T${id}`,
+    status,
+    dueDate: '',
+    assignee: { id: 0, name: 'Unassigned' },
+    order
+  });
+  const board = [task(1, 'to-do', 5), task(2, 'to-do', 1), task(3, 'done', 0), task(4, 'to-do', 3)];
+
+  it('returns the column and the place in it, by order', () => {
+    expect(getTaskColumnPosition(board, 1)).toEqual({ status: 'to-do', index: 2 });
+    expect(getTaskColumnPosition(board, 3)).toEqual({ status: 'done', index: 0 });
+  });
+
+  it('skips tasks the filter rejects', () => {
+    expect(getTaskColumnPosition(board, 1, (t) => t.id !== 4)).toEqual({
+      status: 'to-do',
+      index: 1
+    });
+  });
+
+  it('returns null for a task that is not on the board', () => {
+    expect(getTaskColumnPosition(board, 99)).toBeNull();
   });
 });

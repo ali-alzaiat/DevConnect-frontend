@@ -1,7 +1,7 @@
 import { ItemTypes } from '@/constants';
 import { useCallback } from 'react';
 import { useDrop } from 'react-dnd';
-import { Task, TaskFormData } from './types';
+import { Task, TaskDragItem, TaskFormData } from './types';
 import { increseCount } from './initialTasks';
 import { TaskItem } from './TaskItem';
 import { NewTaskButton } from './NewTaskButton';
@@ -18,13 +18,19 @@ export const TaskList = ({
   statusKey,
   className,
   columnTasks,
-  setBoardTasks
+  setBoardTasks,
+  onDragStart,
+  onDragEnd
 }: {
   title: string;
   statusKey: string;
   className: string;
   columnTasks: Task[];
   setBoardTasks: React.Dispatch<React.SetStateAction<Task[]>>;
+  /** Called when a card starts being dragged. */
+  onDragStart: () => void;
+  /** Called with the card's id when a drag ends, dropped or not. */
+  onDragEnd: (taskId: number) => void;
 }) => {
   const handleAddTask = (newTaskData: TaskFormData, status: string) => {
     const d = newTaskData.dueDate;
@@ -44,13 +50,6 @@ export const TaskList = ({
     };
     setBoardTasks((prev) => [...prev, newTask]);
   };
-
-  const [{ isOver }, drop] = useDrop(() => ({
-    accept: ItemTypes.TASK,
-    collect: (monitor) => ({
-      isOver: monitor.isOver()
-    })
-  }));
 
   const moveCard = useCallback(
     (
@@ -102,11 +101,44 @@ export const TaskList = ({
     [setBoardTasks]
   );
 
+  // A card dragged over the column itself, not over one of its cards (for
+  // example an empty column), goes to the end of the column. Done on drop
+  // too, in case the drop lands before the last hover.
+  const [{ isOver }, drop] = useDrop<TaskDragItem, void, { isOver: boolean }>(() => {
+    const moveToEnd = (item: TaskDragItem) => {
+      if (item.status === statusKey) return;
+      const lastOrder = Math.max(-1, ...columnTasks.map((t) => t.order));
+      moveCard(item.id, item.order, lastOrder + 1, item.status, statusKey);
+      item.order = lastOrder + 1;
+      item.status = statusKey;
+    };
+    return {
+      accept: ItemTypes.TASK,
+      hover: (item, monitor) => {
+        if (monitor.isOver({ shallow: true })) moveToEnd(item);
+      },
+      drop: (item, monitor) => {
+        if (!monitor.didDrop()) moveToEnd(item);
+      },
+      collect: (monitor) => ({
+        isOver: monitor.isOver()
+      })
+    };
+  }, [columnTasks, moveCard, statusKey]);
+
   const renderTaskItem = useCallback(
     (task: Task) => {
-      return <TaskItem key={task.id} task={task} moveCard={moveCard} />;
+      return (
+        <TaskItem
+          key={task.id}
+          task={task}
+          moveCard={moveCard}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+        />
+      );
     },
-    [moveCard]
+    [moveCard, onDragStart, onDragEnd]
   );
 
   const setNodeRef = useCallback(

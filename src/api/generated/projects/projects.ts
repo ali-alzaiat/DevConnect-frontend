@@ -25,7 +25,9 @@ import type {
   CreateProjectDto,
   GetAllProjects200,
   GetAllProjectsParams,
+  MoveTaskDto,
   ProjectResponseDto,
+  Task,
   UpdateProjectDto
 } from '../../model';
 
@@ -499,4 +501,86 @@ export const useDeleteProject = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getDeleteProjectMutationOptions(options), queryClient);
+};
+/**
+ * Saves a kanban drag and drop. Returns all of the project's tasks in board order.
+ * @summary Move a task to a column and position on the board
+ */
+export const moveTask = (
+  projectId: number,
+  taskId: number,
+  moveTaskDto: MoveTaskDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<Task[]>(
+    {
+      url: `/v1/project/${projectId}/tasks/${taskId}/move`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: moveTaskDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getMoveTaskMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof moveTask>>,
+    TError,
+    { projectId: number; taskId: number; data: MoveTaskDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof moveTask>>,
+  TError,
+  { projectId: number; taskId: number; data: MoveTaskDto },
+  TContext
+> => {
+  const mutationKey = ['moveTask'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof moveTask>>,
+    { projectId: number; taskId: number; data: MoveTaskDto }
+  > = (props) => {
+    const { projectId, taskId, data } = props ?? {};
+
+    return moveTask(projectId, taskId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MoveTaskMutationResult = NonNullable<Awaited<ReturnType<typeof moveTask>>>;
+export type MoveTaskMutationBody = MoveTaskDto;
+export type MoveTaskMutationError = void;
+
+/**
+ * @summary Move a task to a column and position on the board
+ */
+export const useMoveTask = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof moveTask>>,
+      TError,
+      { projectId: number; taskId: number; data: MoveTaskDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof moveTask>>,
+  TError,
+  { projectId: number; taskId: number; data: MoveTaskDto },
+  TContext
+> => {
+  return useMutation(getMoveTaskMutationOptions(options), queryClient);
 };
