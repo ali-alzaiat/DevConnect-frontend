@@ -52,3 +52,20 @@ export default tseslint.config({
   },
 })
 ```
+
+## Public pages for search engines (server)
+
+Public articles, snippets, projects and profiles are server-rendered so search
+engines and link previews can read them. `server/server.mjs` serves the built
+app, renders those pages from the backend's `/v1/public/*` endpoints, and
+serves `sitemap.xml` and `robots.txt`.
+
+```bash
+npm run build && npm run build:server
+SITE_URL=https://devconnect.app API_URL=http://localhost:3000 npm start
+```
+
+`SITE_URL` is the public address of the web app (used in canonical links, share
+tags and the sitemap); `API_URL` is how the server reaches the backend. Static
+hosting without this server still works, but public pages then fall back to the
+sign-in screen for signed-out visitors and crawlers.

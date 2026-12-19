@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:server": "vite build --ssr src/seo/entry-server.tsx --outDir dist-server",
     "lint": "eslint .",
     "test": "vitest run --coverage",
     "preview": "vite preview",
+    "start": "node server/server.mjs",
     "prepare": "husky",
     "generate-api": "orval --config orval.config.ts",
     "storybook": "storybook dev -p 6006",
