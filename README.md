@@ -52,3 +52,7 @@ export default tseslint.config({
   },
 })
 ```
+
+## Share previews
+
+`index.html` carries Open Graph and Twitter tags so links to DevConnect show the logo and a preview card. Link scrapers need absolute URLs, so set `VITE_SITE_URL` (for example `VITE_SITE_URL=https://devconnect.app`) when building for production. Without it the image and page URLs stay root-relative.
