@@ -7,6 +7,7 @@
  */
 import type { ArticleResponseDtoAuthor } from './articleResponseDtoAuthor';
 import type { ArticleResponseDtoPermission } from './articleResponseDtoPermission';
+import type { ArticleSeriesNavDto } from './articleSeriesNavDto';
 
 export interface ArticleResponseDto {
   id: number;
@@ -17,4 +18,11 @@ export interface ArticleResponseDto {
   createdAt: string;
   updatedAt: string;
   permission?: ArticleResponseDtoPermission;
+  /**
+   * Series the article belongs to, if any
+   * @nullable
+   */
+  seriesId?: number | null;
+  /** Series navigation. Only returned by GET /article/:id when the article is part of a series. */
+  series?: ArticleSeriesNavDto;
 }

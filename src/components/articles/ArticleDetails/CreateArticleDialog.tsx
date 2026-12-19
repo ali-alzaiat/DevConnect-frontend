@@ -20,8 +20,14 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useCreateArticle } from '@/api/generated/articles/articles';
+import { getGetMySeriesQueryKey } from '@/api/generated/series/series';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useSaveSeriesChoice } from '@/hooks/api/useSaveSeriesChoice';
+import SeriesField from './SeriesField';
+import type { SeriesChoice } from '../types';
 
 type CreateArticleDialogProps = {
   open: boolean;
@@ -39,7 +45,10 @@ const formSchema = z.object({
 
 const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { mutateAsync: createArticle, isPending } = useCreateArticle();
+  const { resolveSeriesId, isPending: creatingSeries } = useSaveSeriesChoice();
+  const [seriesChoice, setSeriesChoice] = useState<SeriesChoice>({ kind: 'none' });
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -49,12 +58,19 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
     }
   });
 
+  const newSeriesMissingName = seriesChoice.kind === 'new' && !seriesChoice.title.trim();
+
   const onSubmit = async (data: { title: string; description: string; content: string }) => {
     try {
-      const article = await createArticle({ data });
+      const seriesId = await resolveSeriesId(seriesChoice);
+      const article = await createArticle({ data: { ...data, seriesId } });
+      if (seriesId) {
+        await queryClient.invalidateQueries({ queryKey: getGetMySeriesQueryKey() });
+      }
       toast.success('Article published');
       onOpenChange(false);
       form.reset();
+      setSeriesChoice({ kind: 'none' });
       navigate(`/articles/${article.id}`);
     } catch {
       toast.error("Couldn't publish the article. Try again.");
@@ -98,6 +114,7 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
                 </FormItem>
               )}
             />
+            <SeriesField value={seriesChoice} onChange={setSeriesChoice} />
             <FormField
               control={form.control}
               name="content"
@@ -119,8 +136,8 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? 'Publishing...' : 'Publish'}
+              <Button type="submit" disabled={isPending || creatingSeries || newSeriesMissingName}>
+                {isPending || creatingSeries ? 'Publishing...' : 'Publish'}
               </Button>
             </div>
           </form>

@@ -19,8 +19,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { useUpdateArticle } from '@/api/generated/articles/articles';
+import { getGetArticleByIdQueryKey, useUpdateArticle } from '@/api/generated/articles/articles';
+import { getGetMySeriesQueryKey } from '@/api/generated/series/series';
 import { toast } from 'sonner';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useSaveSeriesChoice } from '@/hooks/api/useSaveSeriesChoice';
+import SeriesField from './SeriesField';
+import type { SeriesChoice } from '../types';
 
 type EditArticleDialogProps = {
   open: boolean;
@@ -30,6 +36,7 @@ type EditArticleDialogProps = {
     title: string;
     description: string;
     content: string;
+    seriesId?: number | null;
   };
 };
 
@@ -43,7 +50,12 @@ const formSchema = z.object({
 });
 
 const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogProps) => {
+  const queryClient = useQueryClient();
   const { mutateAsync: updateArticle, isPending } = useUpdateArticle();
+  const { resolveSeriesId, isPending: creatingSeries } = useSaveSeriesChoice();
+  const [seriesChoice, setSeriesChoice] = useState<SeriesChoice>(
+    article.seriesId ? { kind: 'existing', id: article.seriesId } : { kind: 'none' }
+  );
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -53,9 +65,16 @@ const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogPro
     }
   });
 
+  const newSeriesMissingName = seriesChoice.kind === 'new' && !seriesChoice.title.trim();
+
   const onSubmit = async (data: { title: string; description: string; content: string }) => {
     try {
-      await updateArticle({ id: article.id, data });
+      const seriesId = await resolveSeriesId(seriesChoice);
+      await updateArticle({ id: article.id, data: { ...data, seriesId } });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: getGetArticleByIdQueryKey(article.id) }),
+        queryClient.invalidateQueries({ queryKey: getGetMySeriesQueryKey() })
+      ]);
       toast.success('Article saved');
       onOpenChange(false);
     } catch {
@@ -98,6 +117,7 @@ const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogPro
                 </FormItem>
               )}
             />
+            <SeriesField value={seriesChoice} onChange={setSeriesChoice} />
             <FormField
               control={form.control}
               name="content"
@@ -119,8 +139,8 @@ const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogPro
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? 'Saving...' : 'Save changes'}
+              <Button type="submit" disabled={isPending || creatingSeries || newSeriesMissingName}>
+                {isPending || creatingSeries ? 'Saving...' : 'Save changes'}
               </Button>
             </div>
           </form>
