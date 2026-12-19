@@ -5,6 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { SnippetForkSourceDTO } from './snippetForkSourceDTO';
 import type { SnippetResponseDTOPermission } from './snippetResponseDTOPermission';
 import type { Visibility } from './visibility';
 
@@ -17,5 +18,12 @@ export interface SnippetResponseDTO {
   createdAt: string;
   updatedAt: string;
   visibility: Visibility;
+  /** How many snippets were forked from this one */
+  forkCount: number;
+  /**
+   * The snippet this one was forked from. Only sent on the detail endpoint, and only when the caller can still open the original
+   * @nullable
+   */
+  forkedFrom?: SnippetForkSourceDTO | null;
   permission?: SnippetResponseDTOPermission;
 }
