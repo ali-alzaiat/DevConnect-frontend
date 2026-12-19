@@ -7,7 +7,7 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { GetAllProjects200, ProjectResponseDto } from '../../model';
+import type { GetAllProjects200, ProjectResponseDto, Task } from '../../model';
 
 export const getCreateProjectResponseMock = (
   overrideResponse: Partial<Extract<ProjectResponseDto, object>> = {}
@@ -124,5 +124,16 @@ export const getUpdateProjectResponseMock = (
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
   ]),
+  ...overrideResponse
+});
+
+export const getCreateTaskResponseMock = (
+  overrideResponse: Partial<Extract<Task, object>> = {}
+): Task => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  status: faker.string.alpha({ length: { min: 10, max: 20 } }),
   ...overrideResponse
 });

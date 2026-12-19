@@ -23,9 +23,11 @@ import type {
 
 import type {
   CreateProjectDto,
+  CreateTaskDto,
   GetAllProjects200,
   GetAllProjectsParams,
   ProjectResponseDto,
+  Task,
   UpdateProjectDto
 } from '../../model';
 
@@ -499,4 +501,84 @@ export const useDeleteProject = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getDeleteProjectMutationOptions(options), queryClient);
+};
+/**
+ * @summary Add a task to a project
+ */
+export const createTask = (
+  projectId: number,
+  createTaskDto: CreateTaskDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<Task>(
+    {
+      url: `/v1/project/${projectId}/tasks`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createTaskDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getCreateTaskMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTask>>,
+    TError,
+    { projectId: number; data: CreateTaskDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTask>>,
+  TError,
+  { projectId: number; data: CreateTaskDto },
+  TContext
+> => {
+  const mutationKey = ['createTask'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTask>>,
+    { projectId: number; data: CreateTaskDto }
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return createTask(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateTaskMutationResult = NonNullable<Awaited<ReturnType<typeof createTask>>>;
+export type CreateTaskMutationBody = CreateTaskDto;
+export type CreateTaskMutationError = void;
+
+/**
+ * @summary Add a task to a project
+ */
+export const useCreateTask = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createTask>>,
+      TError,
+      { projectId: number; data: CreateTaskDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createTask>>,
+  TError,
+  { projectId: number; data: CreateTaskDto },
+  TContext
+> => {
+  return useMutation(getCreateTaskMutationOptions(options), queryClient);
 };

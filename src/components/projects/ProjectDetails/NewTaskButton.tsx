@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TaskFormData } from './types';
+import { getTaskFormErrors } from '@/lib/taskUtils';
 import { Controller, useForm } from 'react-hook-form';
 import { TaskPriority } from '../TaskPriorityTag/constants';
 import { TaskType } from '../TaskTypeTag/constants';
@@ -29,12 +30,14 @@ import {
   SelectItem,
   Select
 } from '@/components/ui/select';
-import { Plus, CalendarIcon } from 'lucide-react';
+import { Plus, CalendarIcon, CircleAlert } from 'lucide-react';
+import { Spinner } from '@/components/ui/spinner';
 import { Calendar } from '@/components/ui/calendar';
 
 type NewTaskButtonProps = {
   statusKey: string;
-  onAddTask: (data: TaskFormData, status: string) => void;
+  /** Saves the task. Rejects with the API error when saving fails. */
+  onAddTask: (data: TaskFormData, status: string) => Promise<void>;
 };
 
 export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
@@ -49,15 +52,31 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
     }
   });
 
-  const onSubmit = (data: TaskFormData) => {
-    onAddTask(data, statusKey);
-    form.reset();
-    setIsOpen(false); // Close dialog on success
+  const onSubmit = async (data: TaskFormData) => {
+    try {
+      await onAddTask({ ...data, title: data.title.trim() }, statusKey);
+      form.reset();
+      setIsOpen(false); // Close dialog on success
+    } catch (error) {
+      // Keep the dialog open and show what the API said under each field
+      for (const { field, message } of getTaskFormErrors(error)) {
+        form.setError(field, { type: 'server', message });
+      }
+    }
   };
+
+  const handleOpenChange = (open: boolean) => {
+    if (form.formState.isSubmitting) return;
+    if (!open) form.reset();
+    setIsOpen(open);
+  };
+
+  const rootError = form.formState.errors.root;
+  const isSaving = form.formState.isSubmitting;
 
   return (
     <div className="mt-1">
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
           <Button
             variant="ghost"
@@ -80,7 +99,10 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
               <Controller
                 name="title"
                 control={form.control}
-                rules={{ required: 'Task title is required' }}
+                rules={{
+                  validate: (value) => value.trim().length > 0 || 'Task title is required',
+                  maxLength: { value: 191, message: 'Task title must be 191 characters or fewer' }
+                }}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel>Title</FieldLabel>
@@ -180,14 +202,24 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
                 )}
               />
             </FieldGroup>
+            {rootError && (
+              <p
+                role="alert"
+                className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+              >
+                <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                {rootError.message}
+              </p>
+            )}
           </form>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsOpen(false)}>
+            <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isSaving}>
               Cancel
             </Button>
-            <Button type="submit" form={`form-add-task-${statusKey}`}>
-              Add task
+            <Button type="submit" form={`form-add-task-${statusKey}`} disabled={isSaving}>
+              {isSaving && <Spinner />}
+              {isSaving ? 'Saving…' : 'Add task'}
             </Button>
           </DialogFooter>
         </DialogContent>
