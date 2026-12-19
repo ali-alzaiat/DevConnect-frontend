@@ -23,6 +23,7 @@ import type {
 
 import type {
   ArticleResponseDto,
+  CoverUploadDto,
   CreateArticleDto,
   GetAllArticles200,
   GetAllArticlesParams,
@@ -499,4 +500,164 @@ export const useDeleteArticle = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getDeleteArticleMutationOptions(options), queryClient);
+};
+/**
+ * @summary Upload a cover image (PNG, JPEG or WebP, up to 5 MB)
+ */
+export const uploadArticleCover = (
+  id: number,
+  coverUploadDto: CoverUploadDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  const formData = new FormData();
+  formData.append(`file`, coverUploadDto.file);
+
+  return customFetch<ArticleResponseDto>(
+    {
+      url: `/v1/article/${id}/cover`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'multipart/form-data' },
+      data: formData,
+      signal
+    },
+    options
+  );
+};
+
+export const getUploadArticleCoverMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadArticleCover>>,
+    TError,
+    { id: number; data: CoverUploadDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadArticleCover>>,
+  TError,
+  { id: number; data: CoverUploadDto },
+  TContext
+> => {
+  const mutationKey = ['uploadArticleCover'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadArticleCover>>,
+    { id: number; data: CoverUploadDto }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return uploadArticleCover(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UploadArticleCoverMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadArticleCover>>
+>;
+export type UploadArticleCoverMutationBody = CoverUploadDto;
+export type UploadArticleCoverMutationError = void;
+
+/**
+ * @summary Upload a cover image (PNG, JPEG or WebP, up to 5 MB)
+ */
+export const useUploadArticleCover = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof uploadArticleCover>>,
+      TError,
+      { id: number; data: CoverUploadDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof uploadArticleCover>>,
+  TError,
+  { id: number; data: CoverUploadDto },
+  TContext
+> => {
+  return useMutation(getUploadArticleCoverMutationOptions(options), queryClient);
+};
+/**
+ * @summary Remove the cover image
+ */
+export const removeArticleCover = (
+  id: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<ArticleResponseDto>(
+    { url: `/v1/article/${id}/cover`, method: 'DELETE', signal },
+    options
+  );
+};
+
+export const getRemoveArticleCoverMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeArticleCover>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeArticleCover>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ['removeArticleCover'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeArticleCover>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return removeArticleCover(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveArticleCoverMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeArticleCover>>
+>;
+
+export type RemoveArticleCoverMutationError = void;
+
+/**
+ * @summary Remove the cover image
+ */
+export const useRemoveArticleCover = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeArticleCover>>,
+      TError,
+      { id: number },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeArticleCover>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getRemoveArticleCoverMutationOptions(options), queryClient);
 };

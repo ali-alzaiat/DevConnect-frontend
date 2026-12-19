@@ -14,6 +14,7 @@ export * from './chatMessageDto';
 export * from './chatPageDto';
 export * from './chatResponseDto';
 export * from './chatUserDto';
+export * from './coverUploadDto';
 export * from './createArticleDto';
 export * from './createChatDto';
 export * from './createProjectDto';
