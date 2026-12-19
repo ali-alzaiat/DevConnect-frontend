@@ -2,10 +2,15 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
+import { NotebookPen, Pencil, Trash2, Undo2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useGetArticleById } from '@/api/generated/articles/articles';
 import { canChangeVisibility, canEditItem } from '@/lib/permissions';
 import { useChangeArticleVisibility } from '@/hooks/api/useChangeVisibility';
+import { useArticlePublishing } from '@/hooks/api/useArticlePublishing';
+import { ArticleStatus } from '@/api/model';
+import ArticleStatusBadge from '../Publishing/ArticleStatusBadge';
+import PublishingBanner from '../Publishing/PublishingBanner';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
 import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
@@ -28,6 +33,7 @@ const ArticleDetails = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const visibility = useChangeArticleVisibility(Number(id));
+  const publishing = useArticlePublishing(Number(id));
 
   if (isLoading || isError || !article) {
     return (
@@ -51,6 +57,19 @@ const ArticleDetails = () => {
 
   const author = getPersonName(article.author);
   const isOwner = canChangeVisibility(String(article.permission));
+  // Only the author sees unpublished articles, and only the author publishes
+  const isAuthor = article.permission === 'OWNER';
+  const isPublished =
+    article.status !== ArticleStatus.DRAFT && article.status !== ArticleStatus.SCHEDULED;
+
+  const moveToDrafts = async () => {
+    try {
+      await publishing.moveToDrafts();
+      toast.success('Moved to drafts', { description: 'Only you can see it now.' });
+    } catch {
+      toast.error("Couldn't unpublish the article. Try again.");
+    }
+  };
 
   return (
     <Page width="reading">
@@ -70,7 +89,11 @@ const ArticleDetails = () => {
               />
               <span className="font-medium text-foreground">{author}</span>
             </span>
-            <span>{formatDate(article.updatedAt)}</span>
+            {isPublished ? (
+              <span>{formatDate(article.publishedAt ?? article.createdAt)}</span>
+            ) : (
+              <ArticleStatusBadge status={article.status} publishAt={article.publishAt} />
+            )}
             <span>{readingMinutes(article.content)} min read</span>
             {!isOwner && <VisibilityBadge visibility={article.visibility} showPublic />}
           </span>
@@ -88,6 +111,17 @@ const ArticleDetails = () => {
               <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                 <Pencil /> Edit
               </Button>
+              {isAuthor && isPublished && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={moveToDrafts}
+                  disabled={publishing.isPending}
+                  title="Take it down and keep it as a draft"
+                >
+                  <Undo2 /> Unpublish
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
@@ -101,6 +135,16 @@ const ArticleDetails = () => {
         }
         className="border-b mb-10"
       />
+      {isAuthor && !isPublished && (
+        <PublishingBanner
+          status={article.status}
+          publishAt={article.publishAt}
+          onPublishNow={publishing.publishNow}
+          onSchedule={publishing.schedule}
+          onMoveToDrafts={publishing.moveToDrafts}
+          pending={publishing.isPending}
+        />
+      )}
       <div className="prose-dc">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown>
       </div>
