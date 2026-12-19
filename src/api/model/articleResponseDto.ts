@@ -7,6 +7,7 @@
  */
 import type { ArticleResponseDtoAuthor } from './articleResponseDtoAuthor';
 import type { ArticleResponseDtoPermission } from './articleResponseDtoPermission';
+import type { ReactionSummaryDto } from './reactionSummaryDto';
 import type { Visibility } from './visibility';
 
 export interface ArticleResponseDto {
@@ -19,4 +20,6 @@ export interface ArticleResponseDto {
   updatedAt: string;
   visibility: Visibility;
   permission?: ArticleResponseDtoPermission;
+  /** Reaction counts and your own reactions (lists and detail) */
+  reactions?: ReactionSummaryDto;
 }

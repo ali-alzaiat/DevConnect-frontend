@@ -8,6 +8,7 @@ import { canChangeVisibility, canEditItem } from '@/lib/permissions';
 import { useChangeArticleVisibility } from '@/hooks/api/useChangeVisibility';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
+import ReactionBar from '@/components/general/Reactions/ReactionBar';
 import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
 import Page from '@/components/general/Page';
 import PageHeader from '@/components/general/PageHeader';
@@ -104,6 +105,12 @@ const ArticleDetails = () => {
       <div className="prose-dc">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown>
       </div>
+      <ReactionBar
+        target="article"
+        id={article.id}
+        reactions={article.reactions}
+        className="mt-12 border-t pt-6"
+      />
       <EditArticleDialog
         open={editOpen}
         onOpenChange={setEditOpen}

@@ -13,6 +13,7 @@ import { canChangeVisibility } from '@/lib/permissions';
 import { useChangeSnippetVisibility } from '@/hooks/api/useChangeVisibility';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
+import ReactionBar from '@/components/general/Reactions/ReactionBar';
 
 const SnippetDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -73,6 +74,12 @@ const SnippetDetails = () => {
         }
       />
       <CodeBlock code={code} language={language} title={snippet.name} />
+      <ReactionBar
+        target="snippet"
+        id={snippet.id}
+        reactions={snippet.reactions}
+        className="mt-6"
+      />
     </Page>
   );
 };
