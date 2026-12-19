@@ -1,4 +1,4 @@
-import { Bug, FileText, Puzzle } from 'lucide-react';
+import { Bug, FileText, Puzzle, Wrench } from 'lucide-react';
 import { TaskType } from './constants';
 import { cn } from '@/lib/utils';
 
@@ -10,6 +10,7 @@ type TaskTypeTagProps = {
 const TypeConfig = {
   [TaskType.FEATURE]: { label: 'Feature', icon: Puzzle, className: 'text-project bg-project/10' },
   [TaskType.BUG]: { label: 'Bug', icon: Bug, className: 'text-destructive bg-destructive/10' },
+  [TaskType.CHORE]: { label: 'Chore', icon: Wrench, className: 'text-muted-foreground bg-muted' },
   [TaskType.DOCS]: { label: 'Docs', icon: FileText, className: 'text-article bg-article/10' }
 };
 

@@ -32,15 +32,28 @@ import {
 } from '@/components/ui/select';
 import { Plus, CalendarIcon, CircleAlert } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
+import { ProjectMemberDto } from '@/api/model';
 import { Calendar } from '@/components/ui/calendar';
 
 type NewTaskButtonProps = {
   statusKey: string;
   /** Saves the task. Rejects with the API error when saving fails. */
   onAddTask: (data: TaskFormData, status: string) => Promise<void>;
+  /** People the task can be assigned to: the project's owner and everyone it is shared with. */
+  members?: ProjectMemberDto[];
 };
 
-export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
+/** Select items can't have an empty value, so "Unassigned" uses this one. */
+const UNASSIGNED_VALUE = 'unassigned';
+
+const typeLabels: Record<TaskType, string> = {
+  [TaskType.FEATURE]: 'Feature',
+  [TaskType.BUG]: 'Bug',
+  [TaskType.CHORE]: 'Chore',
+  [TaskType.DOCS]: 'Docs'
+};
+
+export const NewTaskButton = ({ statusKey, onAddTask, members = [] }: NewTaskButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const form = useForm<TaskFormData>({
@@ -48,6 +61,7 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
       title: '',
       priority: TaskPriority.MEDIUM,
       type: TaskType.FEATURE,
+      assigneeId: null,
       dueDate: new Date()
     }
   });
@@ -151,9 +165,42 @@ export const NewTaskButton = ({ statusKey, onAddTask }: NewTaskButtonProps) => {
                         <SelectValue placeholder="Select Type" />
                       </SelectTrigger>
                       <SelectContent position="popper">
-                        {Object.keys(TaskType).map((type) => (
-                          <SelectItem key={type} value={TaskType[type as keyof typeof TaskType]}>
-                            {type.charAt(0) + type.slice(1).toLowerCase()}
+                        {Object.values(TaskType).map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {typeLabels[type]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+
+              {/* Assignee Field */}
+              <Controller
+                name="assigneeId"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel>Assignee</FieldLabel>
+                    <Select
+                      onValueChange={(value) =>
+                        field.onChange(value === UNASSIGNED_VALUE ? null : Number(value))
+                      }
+                      value={field.value === null ? UNASSIGNED_VALUE : String(field.value)}
+                    >
+                      <SelectTrigger className="w-full" aria-label="Assignee">
+                        <SelectValue placeholder="Unassigned" />
+                      </SelectTrigger>
+                      <SelectContent position="popper">
+                        <SelectItem value={UNASSIGNED_VALUE}>Unassigned</SelectItem>
+                        {members.map((member) => (
+                          <SelectItem key={member.id} value={String(member.id)}>
+                            {member.name}
+                            {member.role === 'OWNER' && (
+                              <span className="text-muted-foreground">(owner)</span>
+                            )}
                           </SelectItem>
                         ))}
                       </SelectContent>

@@ -10,7 +10,8 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
-import type { GetAllProjects200, ProjectResponseDto, Task } from '../../model';
+import { Priority, TaskType } from '../../model';
+import type { GetAllProjects200, ProjectMemberDto, ProjectResponseDto, Task } from '../../model';
 
 export const getCreateProjectResponseMock = (
   overrideResponse: Partial<Extract<ProjectResponseDto, object>> = {}
@@ -26,7 +27,24 @@ export const getCreateProjectResponseMock = (
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    status: faker.string.alpha({ length: { min: 10, max: 20 } })
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    type: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(TaskType)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
   })),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -62,7 +80,24 @@ export const getGetAllProjectsResponseMock = (): GetAllProjects200 => ({
             title: faker.string.alpha({ length: { min: 10, max: 20 } }),
             description: faker.string.alpha({ length: { min: 10, max: 20 } }),
             dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-            status: faker.string.alpha({ length: { min: 10, max: 20 } })
+            status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+            priority: faker.helpers.arrayElement([
+              faker.helpers.arrayElement(Object.values(Priority)),
+              undefined
+            ]),
+            type: faker.helpers.arrayElement([
+              faker.helpers.arrayElement(Object.values(TaskType)),
+              undefined
+            ]),
+            assignee: faker.helpers.arrayElement([
+              {
+                ...{
+                  id: faker.number.float({ fractionDigits: 2 }),
+                  name: faker.string.alpha({ length: { min: 10, max: 20 } })
+                }
+              },
+              undefined
+            ])
           })
         ),
         owner: faker.helpers.arrayElement([{}, undefined]),
@@ -92,7 +127,24 @@ export const getGetProjectByIdResponseMock = (
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    status: faker.string.alpha({ length: { min: 10, max: 20 } })
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    type: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(TaskType)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
   })),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -118,7 +170,24 @@ export const getUpdateProjectResponseMock = (
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    status: faker.string.alpha({ length: { min: 10, max: 20 } })
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    type: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(TaskType)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
   })),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -138,8 +207,32 @@ export const getCreateTaskResponseMock = (
   description: faker.string.alpha({ length: { min: 10, max: 20 } }),
   dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
   status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  priority: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(Priority)),
+    undefined
+  ]),
+  type: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(TaskType)),
+    undefined
+  ]),
+  assignee: faker.helpers.arrayElement([
+    {
+      ...{
+        id: faker.number.float({ fractionDigits: 2 }),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    undefined
+  ]),
   ...overrideResponse
 });
+
+export const getGetProjectMembersResponseMock = (): ProjectMemberDto[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    role: faker.helpers.arrayElement(['OWNER', 'EDIT', 'SHARE', 'VIEW'] as const)
+  }));
 
 export const getCreateProjectMockHandler = (
   overrideResponse?:
@@ -277,11 +370,36 @@ export const getCreateTaskMockHandler = (
     options
   );
 };
+
+export const getGetProjectMembersMockHandler = (
+  overrideResponse?:
+    | ProjectMemberDto[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0]
+      ) => Promise<ProjectMemberDto[]> | ProjectMemberDto[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/v1/project/:projectId/members',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetProjectMembersResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 export const getProjectsMock = () => [
   getCreateProjectMockHandler(),
   getGetAllProjectsMockHandler(),
   getGetProjectByIdMockHandler(),
   getUpdateProjectMockHandler(),
   getDeleteProjectMockHandler(),
-  getCreateTaskMockHandler()
+  getCreateTaskMockHandler(),
+  getGetProjectMembersMockHandler()
 ];

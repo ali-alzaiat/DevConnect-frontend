@@ -1,6 +1,8 @@
 import axios from 'axios';
-import { TaskStatus } from '@/api/model';
-import { TaskFormData } from '@/components/projects/ProjectDetails/types';
+import { Priority, Task as ApiTask, TaskStatus, TaskType as ApiTaskType } from '@/api/model';
+import { Task as LocalTask, TaskFormData } from '@/components/projects/ProjectDetails/types';
+import { TaskPriority } from '@/components/projects/TaskPriorityTag/constants';
+import { TaskType } from '@/components/projects/TaskTypeTag/constants';
 
 /** Board column keys ('to-do') to the status the API stores ('TO_DO'). */
 export const toApiTaskStatus = (statusKey: string): TaskStatus => {
@@ -26,6 +28,52 @@ export const toDateKey = (date: Date): string => {
  */
 export const toApiDueDate = (date: Date): string => `${toDateKey(date)}T00:00:00.000Z`;
 
+/** Board priority ('high') to the priority the API stores ('HIGH'). */
+export const toApiPriority = (priority: TaskPriority): Priority =>
+  priority.toUpperCase() as Priority;
+
+/** Board type ('bug') to the type the API stores ('BUG'). */
+export const toApiTaskType = (type: TaskType): ApiTaskType => type.toUpperCase() as ApiTaskType;
+
+const localPriorities = Object.values(TaskPriority) as string[];
+const localTypes = Object.values(TaskType) as string[];
+
+/** API priority to the board's; tasks saved before priorities existed show as Medium. */
+export const fromApiPriority = (priority?: Priority): TaskPriority => {
+  const value = priority?.toLowerCase() ?? '';
+  return localPriorities.includes(value) ? (value as TaskPriority) : TaskPriority.MEDIUM;
+};
+
+/** API type to the board's; tasks saved before types existed show as Feature. */
+export const fromApiTaskType = (type?: ApiTaskType): TaskType => {
+  const value = type?.toLowerCase() ?? '';
+  return localTypes.includes(value) ? (value as TaskType) : TaskType.FEATURE;
+};
+
+export const UNASSIGNED = { id: 0, name: 'Unassigned' };
+
+const statusKeys: Record<string, string> = {
+  TO_DO: 'to-do',
+  IN_PROGRESS: 'in-progress',
+  DONE: 'done'
+};
+
+/** API status ('IN_PROGRESS') to the board column key ('in-progress'). */
+export const fromApiTaskStatus = (status: string): string =>
+  statusKeys[status] ?? status?.toLowerCase()?.replace(/_/g, '-') ?? 'to-do';
+
+/** A task from the API as a card on the board, at the given position. */
+export const mapApiTaskToLocal = (task: ApiTask, order: number): LocalTask => ({
+  id: task.id,
+  title: task.title,
+  status: fromApiTaskStatus(task.status),
+  dueDate: task.dueDate ? task.dueDate.split('T')[0] : '',
+  priority: fromApiPriority(task.priority),
+  type: fromApiTaskType(task.type),
+  assignee: task.assignee ?? UNASSIGNED,
+  order
+});
+
 export type TaskFormError = {
   field: keyof TaskFormData | 'root';
   message: string;
@@ -36,7 +84,9 @@ const fieldPrefixes: [string, keyof TaskFormData][] = [
   ['title', 'title'],
   ['due date', 'dueDate'],
   ['duedate', 'dueDate'],
-  ['priority', 'priority']
+  ['priority', 'priority'],
+  ['type', 'type'],
+  ['assignee', 'assigneeId']
 ];
 
 const fieldForMessage = (message: string): TaskFormError['field'] => {

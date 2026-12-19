@@ -5,6 +5,9 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { Priority } from './priority';
+import type { TaskAssignee } from './taskAssignee';
+import type { TaskType } from './taskType';
 
 export interface Task {
   id: number;
@@ -12,4 +15,8 @@ export interface Task {
   description: string;
   dueDate: string;
   status: string;
+  priority?: Priority;
+  type?: TaskType;
+  /** @nullable */
+  assignee?: TaskAssignee | null;
 }

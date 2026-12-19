@@ -5,6 +5,7 @@ import { Task, TaskFormData } from './types';
 import { TaskItem } from './TaskItem';
 import { NewTaskButton } from './NewTaskButton';
 import { cn } from '@/lib/utils';
+import { ProjectMemberDto } from '@/api/model';
 
 const statusTone: Record<string, string> = {
   'to-do': 'bg-todo',
@@ -18,7 +19,8 @@ export const TaskList = ({
   className,
   columnTasks,
   setBoardTasks,
-  onAddTask
+  onAddTask,
+  members = []
 }: {
   title: string;
   statusKey: string;
@@ -27,6 +29,8 @@ export const TaskList = ({
   setBoardTasks: React.Dispatch<React.SetStateAction<Task[]>>;
   /** Saves a new task in this column. Leave out to hide "Add task". */
   onAddTask?: (data: TaskFormData, status: string) => Promise<void>;
+  /** People the new task can be assigned to. */
+  members?: ProjectMemberDto[];
 }) => {
   const [{ isOver }, drop] = useDrop(() => ({
     accept: ItemTypes.TASK,
@@ -123,7 +127,7 @@ export const TaskList = ({
         </span>
       </h2>
       <div className="flex-1">{renderColumnTasks()}</div>
-      {onAddTask && <NewTaskButton statusKey={statusKey} onAddTask={onAddTask} />}
+      {onAddTask && <NewTaskButton statusKey={statusKey} onAddTask={onAddTask} members={members} />}
     </section>
   );
 };

@@ -1,33 +1,22 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Task as ApiTask, Priority, ProjectResponseDto } from '@/api/model';
+import { Task as ApiTask, ProjectResponseDto } from '@/api/model';
 import {
   getGetAllProjectsQueryKey,
   getGetProjectByIdQueryKey,
-  useCreateTask
+  useCreateTask,
+  useGetProjectMembers
 } from '@/api/generated/projects/projects';
 import { Task as LocalTask, TaskFormData } from './types';
 import { TaskList } from './TaskList';
 import { groupTasks } from '@/lib/projectUtils';
-import { toApiDueDate, toApiTaskStatus, toDateKey } from '@/lib/taskUtils';
-
-const mapApiStatusToLocal = (status: string): string => {
-  const statusMap: Record<string, string> = {
-    TO_DO: 'to-do',
-    IN_PROGRESS: 'in-progress',
-    DONE: 'done'
-  };
-  return statusMap[status] ?? status?.toLowerCase()?.replace(/_/g, '-') ?? 'to-do';
-};
-
-const mapApiTaskToLocal = (task: ApiTask, index: number): LocalTask => ({
-  id: task.id,
-  title: task.title,
-  status: mapApiStatusToLocal(task.status),
-  dueDate: task.dueDate ? task.dueDate.split('T')[0] : '',
-  assignee: { id: 0, name: 'Unassigned' },
-  order: index
-});
+import {
+  mapApiTaskToLocal,
+  toApiDueDate,
+  toApiPriority,
+  toApiTaskStatus,
+  toApiTaskType
+} from '@/lib/taskUtils';
 
 interface ProjectDetailsContentProps {
   projectId: number;
@@ -44,6 +33,10 @@ const ProjectDetailsContent = ({
   const [boardTasks, setBoardTasks] = useState<LocalTask[]>(() => apiTasks.map(mapApiTaskToLocal));
   const queryClient = useQueryClient();
   const { mutateAsync: createTask } = useCreateTask();
+  // Only people who can add tasks need the assignee list
+  const { data: members = [] } = useGetProjectMembers(projectId, {
+    query: { enabled: canEdit, staleTime: 60_000 }
+  });
 
   const columnTasks = useMemo(() => groupTasks(boardTasks), [boardTasks]);
 
@@ -56,7 +49,9 @@ const ProjectDetailsContent = ({
           title: data.title,
           dueDate: toApiDueDate(data.dueDate),
           status: toApiTaskStatus(statusKey),
-          priority: data.priority.toUpperCase() as Priority
+          priority: toApiPriority(data.priority),
+          type: toApiTaskType(data.type),
+          assigneeId: data.assigneeId
         }
       });
 
@@ -65,19 +60,7 @@ const ProjectDetailsContent = ({
           0,
           ...prev.filter((t) => t.status === statusKey).map((t) => t.order)
         );
-        return [
-          ...prev,
-          {
-            id: saved.id,
-            title: saved.title,
-            status: statusKey,
-            dueDate: saved.dueDate ? saved.dueDate.split('T')[0] : toDateKey(data.dueDate),
-            type: data.type,
-            priority: data.priority,
-            assignee: { id: 0, name: 'Unassigned' },
-            order: lastOrder + 1
-          }
-        ];
+        return [...prev, mapApiTaskToLocal(saved, lastOrder + 1)];
       });
 
       // Put the saved task in the cached project right away, so the board can
@@ -101,6 +84,7 @@ const ProjectDetailsContent = ({
         columnTasks={columnTasks['to-do']}
         setBoardTasks={setBoardTasks}
         onAddTask={canEdit ? handleAddTask : undefined}
+        members={members}
       />
       <TaskList
         title="In progress"
@@ -109,6 +93,7 @@ const ProjectDetailsContent = ({
         columnTasks={columnTasks['in-progress']}
         setBoardTasks={setBoardTasks}
         onAddTask={canEdit ? handleAddTask : undefined}
+        members={members}
       />
       <TaskList
         title="Done"
@@ -117,6 +102,7 @@ const ProjectDetailsContent = ({
         columnTasks={columnTasks['done']}
         setBoardTasks={setBoardTasks}
         onAddTask={canEdit ? handleAddTask : undefined}
+        members={members}
       />
     </div>
   );
