@@ -31,6 +31,32 @@ export const getGetAllArticlesResponseMock = (): GetAllArticles200 => ({
         permission: faker.helpers.arrayElement([
           faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
           undefined
+        ]),
+        seriesId: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+          undefined
+        ]),
+        series: faker.helpers.arrayElement([
+          {
+            ...{
+              id: faker.number.float({ fractionDigits: 2 }),
+              title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              description: faker.helpers.arrayElement([
+                faker.string.alpha({ length: { min: 10, max: 20 } }),
+                undefined
+              ]),
+              authorId: faker.number.float({ fractionDigits: 2 }),
+              articles: Array.from(
+                { length: faker.number.int({ min: 1, max: 10 }) },
+                (_, i) => i + 1
+              ).map(() => ({
+                id: faker.number.float({ fractionDigits: 2 }),
+                title: faker.string.alpha({ length: { min: 10, max: 20 } })
+              })),
+              position: faker.number.float({ fractionDigits: 2 })
+            }
+          },
+          undefined
         ])
       })),
       undefined
@@ -52,6 +78,32 @@ export const getCreateArticleResponseMock = (
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
   ]),
+  seriesId: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    undefined
+  ]),
+  series: faker.helpers.arrayElement([
+    {
+      ...{
+        id: faker.number.float({ fractionDigits: 2 }),
+        title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        description: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          undefined
+        ]),
+        authorId: faker.number.float({ fractionDigits: 2 }),
+        articles: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1
+        ).map(() => ({
+          id: faker.number.float({ fractionDigits: 2 }),
+          title: faker.string.alpha({ length: { min: 10, max: 20 } })
+        })),
+        position: faker.number.float({ fractionDigits: 2 })
+      }
+    },
+    undefined
+  ]),
   ...overrideResponse
 });
 
@@ -69,6 +121,32 @@ export const getGetArticleByIdResponseMock = (
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
   ]),
+  seriesId: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    undefined
+  ]),
+  series: faker.helpers.arrayElement([
+    {
+      ...{
+        id: faker.number.float({ fractionDigits: 2 }),
+        title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        description: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          undefined
+        ]),
+        authorId: faker.number.float({ fractionDigits: 2 }),
+        articles: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1
+        ).map(() => ({
+          id: faker.number.float({ fractionDigits: 2 }),
+          title: faker.string.alpha({ length: { min: 10, max: 20 } })
+        })),
+        position: faker.number.float({ fractionDigits: 2 })
+      }
+    },
+    undefined
+  ]),
   ...overrideResponse
 });
 
@@ -84,6 +162,32 @@ export const getUpdateArticleResponseMock = (
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
+    undefined
+  ]),
+  seriesId: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+    undefined
+  ]),
+  series: faker.helpers.arrayElement([
+    {
+      ...{
+        id: faker.number.float({ fractionDigits: 2 }),
+        title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        description: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          undefined
+        ]),
+        authorId: faker.number.float({ fractionDigits: 2 }),
+        articles: Array.from(
+          { length: faker.number.int({ min: 1, max: 10 }) },
+          (_, i) => i + 1
+        ).map(() => ({
+          id: faker.number.float({ fractionDigits: 2 }),
+          title: faker.string.alpha({ length: { min: 10, max: 20 } })
+        })),
+        position: faker.number.float({ fractionDigits: 2 })
+      }
+    },
     undefined
   ]),
   ...overrideResponse

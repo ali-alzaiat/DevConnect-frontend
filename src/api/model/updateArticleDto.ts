@@ -10,4 +10,9 @@ export interface UpdateArticleDto {
   title?: string;
   description?: string;
   content?: string;
+  /**
+   * Series to add the article to (must be one of your own). Send null to take it out of its series.
+   * @nullable
+   */
+  seriesId?: number | null;
 }
