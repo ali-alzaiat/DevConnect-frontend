@@ -6,6 +6,7 @@ import { parseSnippetCode } from '@/lib/snippetCode';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import ReactionCounts from '@/components/general/Reactions/ReactionCounts';
 
 type SnippetCardProps = {
   snippet: SnippetResponseDTO;
@@ -57,7 +58,10 @@ const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps)
             </Badge>
           ))}
           <VisibilityBadge visibility={snippet.visibility} />
-          <span className="ml-auto">{timeAgo(snippet.updatedAt)}</span>
+          <span className="ml-auto flex items-center gap-3">
+            <ReactionCounts reactions={snippet.reactions} />
+            {timeAgo(snippet.updatedAt)}
+          </span>
         </div>
       </div>
     </article>

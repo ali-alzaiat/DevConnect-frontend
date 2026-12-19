@@ -5,6 +5,7 @@ import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import ReactionCounts from '@/components/general/Reactions/ReactionCounts';
 
 type ArticleRowProps = {
   article: ArticleResponseDto;
@@ -52,6 +53,7 @@ const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) =>
         <span aria-hidden="true" className="h-3 w-px bg-border" />
         <span>{timeAgo(article.updatedAt)}</span>
         <VisibilityBadge visibility={article.visibility} className="ml-1" />
+        <ReactionCounts reactions={article.reactions} className="ml-auto" />
       </div>
     </article>
   );
