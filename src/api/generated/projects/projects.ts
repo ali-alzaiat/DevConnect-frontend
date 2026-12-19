@@ -25,6 +25,7 @@ import type {
   CreateProjectDto,
   GetAllProjects200,
   GetAllProjectsParams,
+  ProjectRepositoryDto,
   ProjectResponseDto,
   UpdateProjectDto
 } from '../../model';
@@ -500,3 +501,136 @@ export const useDeleteProject = <TError = unknown, TContext = unknown>(
 > => {
   return useMutation(getDeleteProjectMutationOptions(options), queryClient);
 };
+/**
+ * Stars, forks, language and the latest commit, read from GitHub and cached for 10 minutes. Check status: not_found means GitHub has no public repo at that address, unavailable means GitHub could not be reached.
+ * @summary Get GitHub details of the project's linked repository
+ */
+export const getProjectRepository = (
+  id: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<ProjectRepositoryDto>(
+    { url: `/v1/project/${id}/repository`, method: 'GET', signal },
+    options
+  );
+};
+
+export const getGetProjectRepositoryQueryKey = (id: number) => {
+  return [`/v1/project/${id}/repository`] as const;
+};
+
+export const getGetProjectRepositoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProjectRepository>>,
+  TError = void
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getProjectRepository>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetProjectRepositoryQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProjectRepository>>> = ({ signal }) =>
+    getProjectRepository(id, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions
+  } as UseQueryOptions<Awaited<ReturnType<typeof getProjectRepository>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetProjectRepositoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProjectRepository>>
+>;
+export type GetProjectRepositoryQueryError = void;
+
+export function useGetProjectRepository<
+  TData = Awaited<ReturnType<typeof getProjectRepository>>,
+  TError = void
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getProjectRepository>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectRepository>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectRepository>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetProjectRepository<
+  TData = Awaited<ReturnType<typeof getProjectRepository>>,
+  TError = void
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getProjectRepository>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectRepository>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectRepository>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetProjectRepository<
+  TData = Awaited<ReturnType<typeof getProjectRepository>>,
+  TError = void
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getProjectRepository>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Get GitHub details of the project's linked repository
+ */
+
+export function useGetProjectRepository<
+  TData = Awaited<ReturnType<typeof getProjectRepository>>,
+  TError = void
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getProjectRepository>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetProjectRepositoryQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
