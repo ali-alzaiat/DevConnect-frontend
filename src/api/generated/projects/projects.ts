@@ -22,12 +22,20 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BoardResponseDto,
+  CreateColumnDto,
+  CreateLabelDto,
   CreateProjectDto,
+  DeleteColumnParams,
   GetAllProjects200,
   GetAllProjectsParams,
   MoveTaskDto,
   ProjectResponseDto,
+  ReorderColumnsDto,
+  SetTaskLabelsDto,
   Task,
+  UpdateColumnDto,
+  UpdateLabelDto,
   UpdateProjectDto
 } from '../../model';
 
@@ -583,4 +591,637 @@ export const useMoveTask = <TError = void, TContext = unknown>(
   TContext
 > => {
   return useMutation(getMoveTaskMutationOptions(options), queryClient);
+};
+/**
+ * @summary Add a column to the end of the board
+ */
+export const createColumn = (
+  projectId: number,
+  createColumnDto: CreateColumnDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<BoardResponseDto>(
+    {
+      url: `/v1/project/${projectId}/columns`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createColumnDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getCreateColumnMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createColumn>>,
+    TError,
+    { projectId: number; data: CreateColumnDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createColumn>>,
+  TError,
+  { projectId: number; data: CreateColumnDto },
+  TContext
+> => {
+  const mutationKey = ['createColumn'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createColumn>>,
+    { projectId: number; data: CreateColumnDto }
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return createColumn(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateColumnMutationResult = NonNullable<Awaited<ReturnType<typeof createColumn>>>;
+export type CreateColumnMutationBody = CreateColumnDto;
+export type CreateColumnMutationError = void;
+
+/**
+ * @summary Add a column to the end of the board
+ */
+export const useCreateColumn = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createColumn>>,
+      TError,
+      { projectId: number; data: CreateColumnDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createColumn>>,
+  TError,
+  { projectId: number; data: CreateColumnDto },
+  TContext
+> => {
+  return useMutation(getCreateColumnMutationOptions(options), queryClient);
+};
+/**
+ * @summary Reorder the board columns
+ */
+export const reorderColumns = (
+  projectId: number,
+  reorderColumnsDto: ReorderColumnsDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<BoardResponseDto>(
+    {
+      url: `/v1/project/${projectId}/columns/order`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: reorderColumnsDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getReorderColumnsMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reorderColumns>>,
+    TError,
+    { projectId: number; data: ReorderColumnsDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reorderColumns>>,
+  TError,
+  { projectId: number; data: ReorderColumnsDto },
+  TContext
+> => {
+  const mutationKey = ['reorderColumns'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reorderColumns>>,
+    { projectId: number; data: ReorderColumnsDto }
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return reorderColumns(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReorderColumnsMutationResult = NonNullable<Awaited<ReturnType<typeof reorderColumns>>>;
+export type ReorderColumnsMutationBody = ReorderColumnsDto;
+export type ReorderColumnsMutationError = void;
+
+/**
+ * @summary Reorder the board columns
+ */
+export const useReorderColumns = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reorderColumns>>,
+      TError,
+      { projectId: number; data: ReorderColumnsDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof reorderColumns>>,
+  TError,
+  { projectId: number; data: ReorderColumnsDto },
+  TContext
+> => {
+  return useMutation(getReorderColumnsMutationOptions(options), queryClient);
+};
+/**
+ * @summary Rename a column or change the status its tasks count as
+ */
+export const updateColumn = (
+  projectId: number,
+  columnId: number,
+  updateColumnDto: UpdateColumnDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<BoardResponseDto>(
+    {
+      url: `/v1/project/${projectId}/columns/${columnId}`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateColumnDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getUpdateColumnMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateColumn>>,
+    TError,
+    { projectId: number; columnId: number; data: UpdateColumnDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateColumn>>,
+  TError,
+  { projectId: number; columnId: number; data: UpdateColumnDto },
+  TContext
+> => {
+  const mutationKey = ['updateColumn'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateColumn>>,
+    { projectId: number; columnId: number; data: UpdateColumnDto }
+  > = (props) => {
+    const { projectId, columnId, data } = props ?? {};
+
+    return updateColumn(projectId, columnId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateColumnMutationResult = NonNullable<Awaited<ReturnType<typeof updateColumn>>>;
+export type UpdateColumnMutationBody = UpdateColumnDto;
+export type UpdateColumnMutationError = void;
+
+/**
+ * @summary Rename a column or change the status its tasks count as
+ */
+export const useUpdateColumn = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateColumn>>,
+      TError,
+      { projectId: number; columnId: number; data: UpdateColumnDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateColumn>>,
+  TError,
+  { projectId: number; columnId: number; data: UpdateColumnDto },
+  TContext
+> => {
+  return useMutation(getUpdateColumnMutationOptions(options), queryClient);
+};
+/**
+ * A column with tasks needs moveTasksTo; its tasks go to the end of that column. The last column cannot be deleted.
+ * @summary Delete a column
+ */
+export const deleteColumn = (
+  projectId: number,
+  columnId: number,
+  params?: DeleteColumnParams,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<BoardResponseDto>(
+    { url: `/v1/project/${projectId}/columns/${columnId}`, method: 'DELETE', params, signal },
+    options
+  );
+};
+
+export const getDeleteColumnMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteColumn>>,
+    TError,
+    { projectId: number; columnId: number; params?: DeleteColumnParams },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteColumn>>,
+  TError,
+  { projectId: number; columnId: number; params?: DeleteColumnParams },
+  TContext
+> => {
+  const mutationKey = ['deleteColumn'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteColumn>>,
+    { projectId: number; columnId: number; params?: DeleteColumnParams }
+  > = (props) => {
+    const { projectId, columnId, params } = props ?? {};
+
+    return deleteColumn(projectId, columnId, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteColumnMutationResult = NonNullable<Awaited<ReturnType<typeof deleteColumn>>>;
+
+export type DeleteColumnMutationError = void;
+
+/**
+ * @summary Delete a column
+ */
+export const useDeleteColumn = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteColumn>>,
+      TError,
+      { projectId: number; columnId: number; params?: DeleteColumnParams },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteColumn>>,
+  TError,
+  { projectId: number; columnId: number; params?: DeleteColumnParams },
+  TContext
+> => {
+  return useMutation(getDeleteColumnMutationOptions(options), queryClient);
+};
+/**
+ * @summary Add a label to the project
+ */
+export const createLabel = (
+  projectId: number,
+  createLabelDto: CreateLabelDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<BoardResponseDto>(
+    {
+      url: `/v1/project/${projectId}/labels`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: createLabelDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getCreateLabelMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLabel>>,
+    TError,
+    { projectId: number; data: CreateLabelDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createLabel>>,
+  TError,
+  { projectId: number; data: CreateLabelDto },
+  TContext
+> => {
+  const mutationKey = ['createLabel'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createLabel>>,
+    { projectId: number; data: CreateLabelDto }
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return createLabel(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateLabelMutationResult = NonNullable<Awaited<ReturnType<typeof createLabel>>>;
+export type CreateLabelMutationBody = CreateLabelDto;
+export type CreateLabelMutationError = void;
+
+/**
+ * @summary Add a label to the project
+ */
+export const useCreateLabel = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createLabel>>,
+      TError,
+      { projectId: number; data: CreateLabelDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createLabel>>,
+  TError,
+  { projectId: number; data: CreateLabelDto },
+  TContext
+> => {
+  return useMutation(getCreateLabelMutationOptions(options), queryClient);
+};
+/**
+ * @summary Rename or recolor a label
+ */
+export const updateLabel = (
+  projectId: number,
+  labelId: number,
+  updateLabelDto: UpdateLabelDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<BoardResponseDto>(
+    {
+      url: `/v1/project/${projectId}/labels/${labelId}`,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      data: updateLabelDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getUpdateLabelMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateLabel>>,
+    TError,
+    { projectId: number; labelId: number; data: UpdateLabelDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateLabel>>,
+  TError,
+  { projectId: number; labelId: number; data: UpdateLabelDto },
+  TContext
+> => {
+  const mutationKey = ['updateLabel'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateLabel>>,
+    { projectId: number; labelId: number; data: UpdateLabelDto }
+  > = (props) => {
+    const { projectId, labelId, data } = props ?? {};
+
+    return updateLabel(projectId, labelId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateLabelMutationResult = NonNullable<Awaited<ReturnType<typeof updateLabel>>>;
+export type UpdateLabelMutationBody = UpdateLabelDto;
+export type UpdateLabelMutationError = void;
+
+/**
+ * @summary Rename or recolor a label
+ */
+export const useUpdateLabel = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateLabel>>,
+      TError,
+      { projectId: number; labelId: number; data: UpdateLabelDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateLabel>>,
+  TError,
+  { projectId: number; labelId: number; data: UpdateLabelDto },
+  TContext
+> => {
+  return useMutation(getUpdateLabelMutationOptions(options), queryClient);
+};
+/**
+ * @summary Delete a label and take it off every task
+ */
+export const deleteLabel = (
+  projectId: number,
+  labelId: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<BoardResponseDto>(
+    { url: `/v1/project/${projectId}/labels/${labelId}`, method: 'DELETE', signal },
+    options
+  );
+};
+
+export const getDeleteLabelMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteLabel>>,
+    TError,
+    { projectId: number; labelId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteLabel>>,
+  TError,
+  { projectId: number; labelId: number },
+  TContext
+> => {
+  const mutationKey = ['deleteLabel'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteLabel>>,
+    { projectId: number; labelId: number }
+  > = (props) => {
+    const { projectId, labelId } = props ?? {};
+
+    return deleteLabel(projectId, labelId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteLabelMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLabel>>>;
+
+export type DeleteLabelMutationError = void;
+
+/**
+ * @summary Delete a label and take it off every task
+ */
+export const useDeleteLabel = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteLabel>>,
+      TError,
+      { projectId: number; labelId: number },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteLabel>>,
+  TError,
+  { projectId: number; labelId: number },
+  TContext
+> => {
+  return useMutation(getDeleteLabelMutationOptions(options), queryClient);
+};
+/**
+ * @summary Replace a task's labels
+ */
+export const setTaskLabels = (
+  projectId: number,
+  taskId: number,
+  setTaskLabelsDto: SetTaskLabelsDto,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<BoardResponseDto>(
+    {
+      url: `/v1/project/${projectId}/tasks/${taskId}/labels`,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: setTaskLabelsDto,
+      signal
+    },
+    options
+  );
+};
+
+export const getSetTaskLabelsMutationOptions = <TError = void, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setTaskLabels>>,
+    TError,
+    { projectId: number; taskId: number; data: SetTaskLabelsDto },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setTaskLabels>>,
+  TError,
+  { projectId: number; taskId: number; data: SetTaskLabelsDto },
+  TContext
+> => {
+  const mutationKey = ['setTaskLabels'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setTaskLabels>>,
+    { projectId: number; taskId: number; data: SetTaskLabelsDto }
+  > = (props) => {
+    const { projectId, taskId, data } = props ?? {};
+
+    return setTaskLabels(projectId, taskId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SetTaskLabelsMutationResult = NonNullable<Awaited<ReturnType<typeof setTaskLabels>>>;
+export type SetTaskLabelsMutationBody = SetTaskLabelsDto;
+export type SetTaskLabelsMutationError = void;
+
+/**
+ * @summary Replace a task's labels
+ */
+export const useSetTaskLabels = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setTaskLabels>>,
+      TError,
+      { projectId: number; taskId: number; data: SetTaskLabelsDto },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof setTaskLabels>>,
+  TError,
+  { projectId: number; taskId: number; data: SetTaskLabelsDto },
+  TContext
+> => {
+  return useMutation(getSetTaskLabelsMutationOptions(options), queryClient);
 };

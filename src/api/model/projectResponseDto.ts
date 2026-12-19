@@ -5,6 +5,8 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { BoardColumn } from './boardColumn';
+import type { Label } from './label';
 import type { ProjectResponseDtoOwner } from './projectResponseDtoOwner';
 import type { ProjectResponseDtoPermission } from './projectResponseDtoPermission';
 import type { Task } from './task';
@@ -14,6 +16,10 @@ export interface ProjectResponseDto {
   title: string;
   description?: string;
   tasks: Task[];
+  /** Board columns from left to right (single project only) */
+  columns?: BoardColumn[];
+  /** Labels tasks can use (single project only) */
+  labels?: Label[];
   owner?: ProjectResponseDtoOwner;
   createdAt: string;
   updatedAt: string;

@@ -7,7 +7,8 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { GetAllProjects200, ProjectResponseDto, Task } from '../../model';
+import { LabelColor, Priority, TaskStatusEnum } from '../../model';
+import type { BoardResponseDto, GetAllProjects200, ProjectResponseDto, Task } from '../../model';
 
 export const getCreateProjectResponseMock = (
   overrideResponse: Partial<Extract<ProjectResponseDto, object>> = {}
@@ -24,8 +25,45 @@ export const getCreateProjectResponseMock = (
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
     status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined])
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
   })),
+  columns: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })),
+    undefined
+  ]),
+  labels: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })),
+    undefined
+  ]),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -64,9 +102,53 @@ export const getGetAllProjectsResponseMock = (): GetAllProjects200 => ({
             order: faker.helpers.arrayElement([
               faker.number.float({ fractionDigits: 2 }),
               undefined
+            ]),
+            columnId: faker.helpers.arrayElement([
+              faker.number.float({ fractionDigits: 2 }),
+              undefined
+            ]),
+            labelIds: faker.helpers.arrayElement([
+              Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+                () => faker.number.float({ fractionDigits: 2 })
+              ),
+              undefined
+            ]),
+            priority: faker.helpers.arrayElement([
+              faker.helpers.arrayElement(Object.values(Priority)),
+              undefined
+            ]),
+            assignee: faker.helpers.arrayElement([
+              {
+                ...{
+                  id: faker.number.float({ fractionDigits: 2 }),
+                  name: faker.string.alpha({ length: { min: 10, max: 20 } })
+                }
+              },
+              undefined
             ])
           })
         ),
+        columns: faker.helpers.arrayElement([
+          Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+            () => ({
+              id: faker.number.float({ fractionDigits: 2 }),
+              name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+              category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+              order: faker.number.float({ fractionDigits: 2 })
+            })
+          ),
+          undefined
+        ]),
+        labels: faker.helpers.arrayElement([
+          Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+            () => ({
+              id: faker.number.float({ fractionDigits: 2 }),
+              name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+              color: faker.helpers.arrayElement(Object.values(LabelColor))
+            })
+          ),
+          undefined
+        ]),
         owner: faker.helpers.arrayElement([{}, undefined]),
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
         updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -95,8 +177,45 @@ export const getGetProjectByIdResponseMock = (
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
     status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined])
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
   })),
+  columns: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })),
+    undefined
+  ]),
+  labels: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })),
+    undefined
+  ]),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -122,8 +241,45 @@ export const getUpdateProjectResponseMock = (
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
     status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined])
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
   })),
+  columns: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })),
+    undefined
+  ]),
+  labels: faker.helpers.arrayElement([
+    Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })),
+    undefined
+  ]),
   owner: faker.helpers.arrayElement([{}, undefined]),
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -141,5 +297,417 @@ export const getMoveTaskResponseMock = (): Task[] =>
     description: faker.string.alpha({ length: { min: 10, max: 20 } }),
     dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
     status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined])
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
   }));
+
+export const getCreateColumnResponseMock = (
+  overrideResponse: Partial<Extract<BoardResponseDto, object>> = {}
+): BoardResponseDto => ({
+  columns: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })
+  ),
+  labels: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
+  })),
+  ...overrideResponse
+});
+
+export const getReorderColumnsResponseMock = (
+  overrideResponse: Partial<Extract<BoardResponseDto, object>> = {}
+): BoardResponseDto => ({
+  columns: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })
+  ),
+  labels: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
+  })),
+  ...overrideResponse
+});
+
+export const getUpdateColumnResponseMock = (
+  overrideResponse: Partial<Extract<BoardResponseDto, object>> = {}
+): BoardResponseDto => ({
+  columns: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })
+  ),
+  labels: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
+  })),
+  ...overrideResponse
+});
+
+export const getDeleteColumnResponseMock = (
+  overrideResponse: Partial<Extract<BoardResponseDto, object>> = {}
+): BoardResponseDto => ({
+  columns: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })
+  ),
+  labels: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
+  })),
+  ...overrideResponse
+});
+
+export const getCreateLabelResponseMock = (
+  overrideResponse: Partial<Extract<BoardResponseDto, object>> = {}
+): BoardResponseDto => ({
+  columns: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })
+  ),
+  labels: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
+  })),
+  ...overrideResponse
+});
+
+export const getUpdateLabelResponseMock = (
+  overrideResponse: Partial<Extract<BoardResponseDto, object>> = {}
+): BoardResponseDto => ({
+  columns: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })
+  ),
+  labels: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
+  })),
+  ...overrideResponse
+});
+
+export const getDeleteLabelResponseMock = (
+  overrideResponse: Partial<Extract<BoardResponseDto, object>> = {}
+): BoardResponseDto => ({
+  columns: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })
+  ),
+  labels: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
+  })),
+  ...overrideResponse
+});
+
+export const getSetTaskLabelsResponseMock = (
+  overrideResponse: Partial<Extract<BoardResponseDto, object>> = {}
+): BoardResponseDto => ({
+  columns: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 50 } }),
+      category: faker.helpers.arrayElement(Object.values(TaskStatusEnum)),
+      order: faker.number.float({ fractionDigits: 2 })
+    })
+  ),
+  labels: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.number.float({ fractionDigits: 2 }),
+      name: faker.string.alpha({ length: { min: 10, max: 40 } }),
+      color: faker.helpers.arrayElement(Object.values(LabelColor))
+    })
+  ),
+  tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    dueDate: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    order: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    columnId: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    labelIds: faker.helpers.arrayElement([
+      Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+        faker.number.float({ fractionDigits: 2 })
+      ),
+      undefined
+    ]),
+    priority: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(Priority)),
+      undefined
+    ]),
+    assignee: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ])
+  })),
+  ...overrideResponse
+});
