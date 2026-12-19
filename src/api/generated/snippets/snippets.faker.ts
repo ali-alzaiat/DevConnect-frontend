@@ -8,7 +8,7 @@
 import { faker } from '@faker-js/faker';
 
 import { SnippetLanguage } from '../../model';
-import type { GetAllSnippets200, SnippetResponseDTO } from '../../model';
+import type { GetAllSnippets200, SnippetResponseDTO, SnippetRevisionDTO } from '../../model';
 
 export const getGetAllSnippetsResponseMock = (): GetAllSnippets200 => ({
   ...{
@@ -101,6 +101,62 @@ export const getGetSnippetByIdResponseMock = (
 });
 
 export const getUpdateSnippetResponseMock = (
+  overrideResponse: Partial<Extract<SnippetResponseDTO, object>> = {}
+): SnippetResponseDTO => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  tags: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.string.alpha({ length: { min: 10, max: 20 } })
+  ),
+  code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  language: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(SnippetLanguage)),
+    null
+  ]),
+  description: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  permission: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
+    undefined
+  ]),
+  ...overrideResponse
+});
+
+export const getGetSnippetRevisionsResponseMock = (): SnippetRevisionDTO[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    number: faker.number.float({ fractionDigits: 2 }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+      undefined
+    ]),
+    code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    language: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(SnippetLanguage)),
+      null
+    ]),
+    restoredFrom: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      undefined
+    ]),
+    author: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ]),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+  }));
+
+export const getRestoreSnippetRevisionResponseMock = (
   overrideResponse: Partial<Extract<SnippetResponseDTO, object>> = {}
 ): SnippetResponseDTO => ({
   id: faker.number.float({ fractionDigits: 2 }),

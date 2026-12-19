@@ -11,7 +11,7 @@ import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
 import { SnippetLanguage } from '../../model';
-import type { GetAllSnippets200, SnippetResponseDTO } from '../../model';
+import type { GetAllSnippets200, SnippetResponseDTO, SnippetRevisionDTO } from '../../model';
 
 export const getGetAllSnippetsResponseMock = (): GetAllSnippets200 => ({
   ...{
@@ -104,6 +104,62 @@ export const getGetSnippetByIdResponseMock = (
 });
 
 export const getUpdateSnippetResponseMock = (
+  overrideResponse: Partial<Extract<SnippetResponseDTO, object>> = {}
+): SnippetResponseDTO => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  tags: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.string.alpha({ length: { min: 10, max: 20 } })
+  ),
+  code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  language: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(SnippetLanguage)),
+    null
+  ]),
+  description: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  permission: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
+    undefined
+  ]),
+  ...overrideResponse
+});
+
+export const getGetSnippetRevisionsResponseMock = (): SnippetRevisionDTO[] =>
+  Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: faker.number.float({ fractionDigits: 2 }),
+    number: faker.number.float({ fractionDigits: 2 }),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+      undefined
+    ]),
+    code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    language: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(Object.values(SnippetLanguage)),
+      null
+    ]),
+    restoredFrom: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), null]),
+      undefined
+    ]),
+    author: faker.helpers.arrayElement([
+      {
+        ...{
+          id: faker.number.float({ fractionDigits: 2 }),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } })
+        }
+      },
+      undefined
+    ]),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'
+  }));
+
+export const getRestoreSnippetRevisionResponseMock = (
   overrideResponse: Partial<Extract<SnippetResponseDTO, object>> = {}
 ): SnippetResponseDTO => ({
   id: faker.number.float({ fractionDigits: 2 }),
@@ -243,10 +299,60 @@ export const getDeleteSnippetMockHandler = (
     options
   );
 };
+
+export const getGetSnippetRevisionsMockHandler = (
+  overrideResponse?:
+    | SnippetRevisionDTO[]
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0]
+      ) => Promise<SnippetRevisionDTO[]> | SnippetRevisionDTO[]),
+  options?: RequestHandlerOptions
+) => {
+  return http.get(
+    '*/v1/snippet/:id/revisions',
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetSnippetRevisionsResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
+
+export const getRestoreSnippetRevisionMockHandler = (
+  overrideResponse?:
+    | SnippetResponseDTO
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0]
+      ) => Promise<SnippetResponseDTO> | SnippetResponseDTO),
+  options?: RequestHandlerOptions
+) => {
+  return http.post(
+    '*/v1/snippet/:id/revisions/:revisionId/restore',
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRestoreSnippetRevisionResponseMock(),
+        { status: 200 }
+      );
+    },
+    options
+  );
+};
 export const getSnippetsMock = () => [
   getGetAllSnippetsMockHandler(),
   getCreateSnippetMockHandler(),
   getGetSnippetByIdMockHandler(),
   getUpdateSnippetMockHandler(),
-  getDeleteSnippetMockHandler()
+  getDeleteSnippetMockHandler(),
+  getGetSnippetRevisionsMockHandler(),
+  getRestoreSnippetRevisionMockHandler()
 ];
