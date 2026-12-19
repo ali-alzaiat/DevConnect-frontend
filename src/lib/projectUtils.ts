@@ -1,13 +1,14 @@
 import { Task } from '@/components/projects/ProjectDetails/types';
-import { TaskStatusEnum } from '@/api/model';
 
-export const groupTasks = (tasks: Task[]) => {
-  return {
-    'to-do': tasks.filter((t) => t.status === 'to-do'),
-    'in-progress': tasks.filter((t) => t.status === 'in-progress'),
-    done: tasks.filter((t) => t.status === 'done')
-  };
+/** The board's tasks per column key, with an empty list for empty columns. */
+export const groupTasksByColumn = (tasks: Task[], columnKeys: string[]) => {
+  const groups: Record<string, Task[]> = Object.fromEntries(columnKeys.map((key) => [key, []]));
+  for (const task of tasks) groups[task.status]?.push(task);
+  return groups;
 };
+
+/** A board column's key for a column id: the board keys columns by string. */
+export const columnKey = (columnId: number) => String(columnId);
 
 export type TaskStatusCounts = { todo: number; doing: number; done: number; total: number };
 
@@ -24,16 +25,6 @@ export const countTaskStatuses = (tasks: { status: string }[] = []): TaskStatusC
   }
   return counts;
 };
-
-const API_STATUS_BY_BOARD_STATUS: Record<string, TaskStatusEnum> = {
-  'to-do': TaskStatusEnum.TO_DO,
-  'in-progress': TaskStatusEnum.IN_PROGRESS,
-  done: TaskStatusEnum.DONE
-};
-
-/** Board column key ("in-progress") as the API status (IN_PROGRESS). */
-export const toApiTaskStatus = (status: string): TaskStatusEnum =>
-  API_STATUS_BY_BOARD_STATUS[status] ?? TaskStatusEnum.TO_DO;
 
 export type TaskColumnPosition = { status: string; index: number };
 

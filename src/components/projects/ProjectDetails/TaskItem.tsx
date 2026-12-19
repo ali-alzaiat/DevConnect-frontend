@@ -7,6 +7,9 @@ import { useDrop, useDrag } from 'react-dnd';
 import TaskPriorityTag from '../TaskPriorityTag/TaskPriorityTag';
 import TaskTypeTag from '../TaskTypeTag/TaskTypeTag';
 import { Task, TaskDragItem } from './types';
+import { Label } from '@/api/model';
+import LabelChip from '../LabelChip/LabelChip';
+import TaskLabelsMenu from '../BoardLabels/TaskLabelsMenu';
 import { Identifier, XYCoord } from 'dnd-core';
 
 const startOfToday = () => {
@@ -21,11 +24,24 @@ const formatDue = (date: string) =>
 
 export const TaskItem = ({
   task,
+  isDone = false,
+  labelsById,
+  canEdit = false,
+  onLabelsChange,
+  onManageLabels,
   moveCard,
   onDragStart,
   onDragEnd
 }: {
   task: Task;
+  /** The card is in a column that counts as done, so it is never overdue */
+  isDone?: boolean;
+  /** The project's labels, to show the card's label names and colors */
+  labelsById?: Map<number, Label>;
+  /** Shows the label menu on the card */
+  canEdit?: boolean;
+  onLabelsChange?: (taskId: number, labelIds: number[]) => void;
+  onManageLabels?: () => void;
   /** Called when this card starts being dragged. */
   onDragStart?: () => void;
   /** Called with this card's id when its drag ends, dropped or not. */
@@ -119,8 +135,10 @@ export const TaskItem = ({
     [drag, drop]
   );
 
-  const overdue =
-    task.status !== 'done' && !!task.dueDate && new Date(task.dueDate) < startOfToday();
+  const overdue = !isDone && !!task.dueDate && new Date(task.dueDate) < startOfToday();
+  const taskLabels = (task.labelIds ?? [])
+    .map((id) => labelsById?.get(id))
+    .filter((label): label is Label => !!label);
 
   return (
     <div
@@ -131,7 +149,28 @@ export const TaskItem = ({
         isDragging && 'opacity-40'
       )}
     >
-      <p className="text-sm font-medium leading-snug text-pretty">{task.title}</p>
+      <div className="flex items-start gap-2">
+        <p className="flex-1 text-sm font-medium leading-snug text-pretty">{task.title}</p>
+        {canEdit && labelsById && onLabelsChange && (
+          <TaskLabelsMenu
+            taskTitle={task.title}
+            labels={[...labelsById.values()]}
+            selected={task.labelIds ?? []}
+            onChange={(ids) => onLabelsChange(task.id, ids)}
+            onManage={() => onManageLabels?.()}
+            className="-mt-0.5 -mr-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
+          />
+        )}
+      </div>
+      {taskLabels.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1" aria-label="Labels">
+          {taskLabels.map((label) => (
+            <li key={label.id} className="max-w-full">
+              <LabelChip name={label.name} color={label.color} />
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         {task.type && <TaskTypeTag type={task.type} />}
         {task.priority && <TaskPriorityTag priority={task.priority} />}

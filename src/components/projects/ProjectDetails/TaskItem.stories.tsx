@@ -53,3 +53,26 @@ export const Overdue: Story = {
     moveCard: fn()
   }
 };
+
+export const WithLabels: Story = {
+  args: {
+    ...Default.args,
+    task: { ...Default.args.task, labelIds: [1, 2] },
+    labelsById: new Map([
+      [1, { id: 1, name: 'frontend', color: 'blue' }],
+      [2, { id: 2, name: 'bug', color: 'red' }],
+      [3, { id: 3, name: 'docs', color: 'green' }]
+    ]),
+    canEdit: true,
+    onLabelsChange: fn(),
+    onManageLabels: fn()
+  }
+};
+
+export const DoneAndPastDue: Story = {
+  args: {
+    ...Default.args,
+    task: { ...Default.args.task, dueDate: '2020-01-01' },
+    isDone: true
+  }
+};

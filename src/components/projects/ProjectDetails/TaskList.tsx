@@ -6,32 +6,46 @@ import { increseCount } from './initialTasks';
 import { TaskItem } from './TaskItem';
 import { NewTaskButton } from './NewTaskButton';
 import { cn } from '@/lib/utils';
-
-const statusTone: Record<string, string> = {
-  'to-do': 'bg-todo',
-  'in-progress': 'bg-doing',
-  done: 'bg-done'
-};
+import { Label, TaskStatusEnum } from '@/api/model';
+import { categoryTone } from '../BoardColumns/constants';
 
 export const TaskList = ({
   title,
   statusKey,
-  className,
+  category,
   columnTasks,
+  isVisible = () => true,
+  labelsById,
+  menu,
+  canEdit = false,
+  onLabelsChange,
+  onManageLabels,
   setBoardTasks,
   onDragStart,
   onDragEnd
 }: {
   title: string;
+  /** The column's key on the board (its id as a string) */
   statusKey: string;
-  className: string;
+  /** The status the column's tasks count as */
+  category: string;
+  /** Every task in the column, shown or not, in any order */
   columnTasks: Task[];
+  /** Which tasks the board filters let through */
+  isVisible?: (task: Task) => boolean;
+  labelsById?: Map<number, Label>;
+  /** The column options menu, for people who can edit the board */
+  menu?: React.ReactNode;
+  canEdit?: boolean;
+  onLabelsChange?: (taskId: number, labelIds: number[]) => void;
+  onManageLabels?: () => void;
   setBoardTasks: React.Dispatch<React.SetStateAction<Task[]>>;
   /** Called when a card starts being dragged. */
   onDragStart: () => void;
   /** Called with the card's id when a drag ends, dropped or not. */
   onDragEnd: (taskId: number) => void;
 }) => {
+  const isDone = category === TaskStatusEnum.DONE;
   const handleAddTask = (newTaskData: TaskFormData, status: string) => {
     const d = newTaskData.dueDate;
     const year = d.getFullYear();
@@ -132,13 +146,18 @@ export const TaskList = ({
         <TaskItem
           key={task.id}
           task={task}
+          isDone={isDone}
+          labelsById={labelsById}
+          canEdit={canEdit}
+          onLabelsChange={onLabelsChange}
+          onManageLabels={onManageLabels}
           moveCard={moveCard}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
         />
       );
     },
-    [moveCard, onDragStart, onDragEnd]
+    [isDone, labelsById, canEdit, onLabelsChange, onManageLabels, moveCard, onDragStart, onDragEnd]
   );
 
   const setNodeRef = useCallback(
@@ -148,30 +167,39 @@ export const TaskList = ({
     [drop]
   );
 
-  const renderColumnTasks = useCallback(() => {
-    return columnTasks.sort((a, b) => a.order - b.order).map(renderTaskItem);
-  }, [columnTasks, renderTaskItem]);
-
-  const tone = statusTone[statusKey] ?? 'bg-todo';
+  const shownTasks = columnTasks.filter(isVisible).sort((a, b) => a.order - b.order);
+  const filtered = shownTasks.length !== columnTasks.length;
 
   return (
     <section
       ref={setNodeRef}
       aria-label={title}
       className={cn(
-        className,
         'flex min-h-48 flex-col rounded-xl border border-transparent bg-muted/70 p-2 transition-colors',
         isOver && 'border-primary/40 bg-primary/5'
       )}
     >
-      <h2 className="flex items-center gap-2 px-2 pt-1.5 pb-3 text-sm font-semibold">
-        <span aria-hidden="true" className={cn('size-2 rounded-full', tone)} />
-        {title}
-        <span className="ml-auto rounded-full bg-background px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
-          {columnTasks.length}
+      <div className="flex items-center gap-2 px-2 pt-1.5 pb-3">
+        <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+          <span
+            aria-hidden="true"
+            className={cn('size-2 shrink-0 rounded-full', categoryTone(category))}
+          />
+          <span className="truncate">{title}</span>
+        </h2>
+        <span
+          className="ml-auto rounded-full bg-background px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground"
+          aria-label={
+            filtered
+              ? `${shownTasks.length} of ${columnTasks.length} tasks shown`
+              : `${columnTasks.length} tasks`
+          }
+        >
+          {filtered ? `${shownTasks.length}/${columnTasks.length}` : columnTasks.length}
         </span>
-      </h2>
-      <div className="flex-1">{renderColumnTasks()}</div>
+        {menu}
+      </div>
+      <div className="flex-1">{shownTasks.map(renderTaskItem)}</div>
       <NewTaskButton statusKey={statusKey} onAddTask={handleAddTask} />
     </section>
   );
