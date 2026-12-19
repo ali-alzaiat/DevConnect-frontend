@@ -6,6 +6,8 @@ import { useGetAllProjects } from '@/api/generated/projects/projects';
 import { useGetAllArticles } from '@/api/generated/articles/articles';
 import { useGetAllSnippets } from '@/api/generated/snippets/snippets';
 import { ListScope } from '@/api/model';
+import { useGetUserProfile } from '@/api/generated/follows/follows';
+import FollowCounts from '@/components/general/Follow/FollowCounts';
 import Page from '@/components/general/Page';
 import PageHeader from '@/components/general/PageHeader';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
@@ -27,6 +29,7 @@ const Profile = () => {
   const projects = useGetAllProjects({ limit: 1, scope: ListScope.mine });
   const articles = useGetAllArticles({ limit: 1, scope: ListScope.mine });
   const snippets = useGetAllSnippets({ limit: 1, scope: ListScope.mine });
+  const { data: social } = useGetUserProfile(user?.id ?? 0, { query: { enabled: !!user } });
 
   if (isLoading || isError || !user) {
     return (
@@ -65,6 +68,16 @@ const Profile = () => {
             />
             <span className="min-w-0">{user.name}</span>
           </span>
+        }
+        meta={
+          social && (
+            <FollowCounts
+              userId={user.id}
+              followerCount={social.followerCount}
+              followingCount={social.followingCount}
+              followedTagCount={social.followedTagCount}
+            />
+          )
         }
         actions={
           <Button variant="outline" onClick={() => setEditOpen(true)}>

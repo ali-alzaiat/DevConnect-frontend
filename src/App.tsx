@@ -18,6 +18,7 @@ const Profile = lazy(() => import('./components/profile/Profile'));
 const Chats = lazy(() => import('./components/chats/Chats'));
 const Explore = lazy(() => import('./components/explore/Explore'));
 const UserDetail = lazy(() => import('./components/users/UserDetail/UserDetail'));
+const TagPage = lazy(() => import('./components/tags/TagPage/TagPage'));
 const ForgotPassword = lazy(() => import('./components/ForgotPassword/ForgotPassword'));
 const ResetPassword = lazy(() => import('./components/ResetPassword/ResetPassword'));
 const Login = lazy(() => import('./components/login/Login'));
@@ -49,6 +50,7 @@ function App() {
             <Route path="/explore" element={<Explore />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/users/:id" element={<UserDetail />} />
+            <Route path="/tags/:name" element={<TagPage />} />
             <Route path="/settings" element={<Preferences />} />
             <Route path="*" element={<NotFound />} />
           </Route>

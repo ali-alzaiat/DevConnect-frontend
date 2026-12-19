@@ -1,3 +1,4 @@
+import { parseTagInput } from '@/lib/tags';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -58,12 +59,7 @@ const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) =
         data: {
           name: data.name,
           code: data.code,
-          tags: data.tags
-            ? data.tags
-                .split(',')
-                .map((t) => t.trim())
-                .filter(Boolean)
-            : [],
+          tags: parseTagInput(data.tags ?? ''),
           description: data.description ?? '',
           visibility: data.visibility
         }

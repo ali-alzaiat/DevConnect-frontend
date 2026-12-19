@@ -14,6 +14,7 @@ export interface ArticleResponseDto {
   title: string;
   description: string;
   content: string;
+  tags: string[];
   author: ArticleResponseDtoAuthor;
   createdAt: string;
   updatedAt: string;

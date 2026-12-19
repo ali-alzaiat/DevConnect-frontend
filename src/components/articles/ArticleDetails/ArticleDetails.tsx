@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
@@ -15,6 +15,7 @@ import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import { Button } from '@/components/ui/button';
+import TagLink from '@/components/general/Follow/TagLink';
 import EditArticleDialog from './EditArticleDialog';
 import DeleteArticleDialog from './DeleteArticleDialog';
 
@@ -68,11 +69,23 @@ const ArticleDetails = () => {
                 textSize="text-[10px]"
                 hideTooltip
               />
-              <span className="font-medium text-foreground">{author}</span>
+              {getPersonId(article.author) ? (
+                <Link
+                  to={`/users/${getPersonId(article.author)}`}
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  {author}
+                </Link>
+              ) : (
+                <span className="font-medium text-foreground">{author}</span>
+              )}
             </span>
             <span>{formatDate(article.updatedAt)}</span>
             <span>{readingMinutes(article.content)} min read</span>
             {!isOwner && <VisibilityBadge visibility={article.visibility} showPublic />}
+            {article.tags.map((tag) => (
+              <TagLink key={tag} tag={tag} />
+            ))}
           </span>
         }
         actions={

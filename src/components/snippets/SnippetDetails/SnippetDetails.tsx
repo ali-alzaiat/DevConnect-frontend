@@ -1,3 +1,4 @@
+import TagLink from '@/components/general/Follow/TagLink';
 import { useParams } from 'react-router';
 import { Braces } from 'lucide-react';
 import { useGetSnippetById } from '@/api/generated/snippets/snippets';
@@ -6,7 +7,6 @@ import PageHeader from '@/components/general/PageHeader';
 import CodeBlock from '@/components/general/CodeBlock';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
-import { Badge } from '@/components/ui/badge';
 import { parseSnippetCode } from '@/lib/snippetCode';
 import { timeAgo } from '@/lib/time-ago';
 import { canChangeVisibility } from '@/lib/permissions';
@@ -62,9 +62,7 @@ const SnippetDetails = () => {
           <span className="flex flex-wrap items-center gap-1.5">
             {!isOwner && <VisibilityBadge visibility={snippet.visibility} showPublic />}
             {snippet.tags?.map((tag) => (
-              <Badge key={tag} variant="secondary" className="font-normal">
-                {tag}
-              </Badge>
+              <TagLink key={tag} tag={tag} />
             ))}
             <span className="ml-1.5">
               {lineCount} {lineCount === 1 ? 'line' : 'lines'}, updated {timeAgo(snippet.updatedAt)}

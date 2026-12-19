@@ -13,6 +13,7 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormDescription,
   FormLabel,
   FormMessage
 } from '@/components/ui/form';
@@ -25,6 +26,7 @@ import { toast } from 'sonner';
 import VisibilityField from '@/components/general/Visibility/VisibilityField';
 import { DEFAULT_VISIBILITY } from '@/components/general/Visibility/constants';
 import { Visibility } from '@/api/model';
+import { parseTagInput } from '@/lib/tags';
 
 type CreateArticleDialogProps = {
   open: boolean;
@@ -38,6 +40,7 @@ const formSchema = z.object({
     .min(1, 'Description is required')
     .max(200, 'Description must be less than 200 characters'),
   content: z.string().min(1, 'Content is required'),
+  tags: z.string(),
   visibility: z.enum([Visibility.PUBLIC, Visibility.UNLISTED, Visibility.PRIVATE])
 });
 
@@ -52,6 +55,7 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
       title: '',
       description: '',
       content: '',
+      tags: '',
       visibility: DEFAULT_VISIBILITY
     }
   });
@@ -60,7 +64,9 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
 
   const onSubmit = async (data: FormValues) => {
     try {
-      const article = await createArticle({ data });
+      const article = await createArticle({
+        data: { ...data, tags: parseTagInput(data.tags) }
+      });
       toast.success(data.visibility === Visibility.PRIVATE ? 'Article saved' : 'Article published');
       onOpenChange(false);
       form.reset();
@@ -120,6 +126,22 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
                       {...field}
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="tags"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tags</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. react, testing, career" {...field} />
+                  </FormControl>
+                  <FormDescription>
+                    Up to 10, separated by commas. People who follow a tag see your article.
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
