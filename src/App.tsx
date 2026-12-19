@@ -5,6 +5,7 @@ import { useCheckLoginStatus } from './api/generated/auth/auth';
 import { ProtectedRoute } from './components/general/ProtectedRoute';
 import SignUp from './components/SignUp/SignUp';
 import { CustomSpinner } from './components/general/CustomSpinner';
+import { useServerRenderedPage } from './hooks/useServerRenderedPage';
 
 const Home = lazy(() => import('./components/home/Home'));
 const Projects = lazy(() => import('./components/projects/Projects'));
@@ -27,10 +28,12 @@ function App() {
   const { data: user, isLoading } = useCheckLoginStatus();
   const hasToken = !!localStorage.getItem('accessToken');
 
-  if (isLoading) return <CustomSpinner fullPage />;
-
   const isAuthenticated = user != null;
   const showProtected = isAuthenticated || hasToken;
+  // A signed-out visitor on a public page keeps reading the server-rendered HTML
+  const showServerPage = useServerRenderedPage(!isLoading && showProtected);
+  if (showServerPage) return null;
+  if (isLoading) return <CustomSpinner fullPage />;
 
   return (
     <Suspense fallback={null}>
