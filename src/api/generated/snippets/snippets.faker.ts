@@ -7,7 +7,7 @@
  */
 import { faker } from '@faker-js/faker';
 
-import { Visibility } from '../../model';
+import { ReactionType, Visibility } from '../../model';
 import type { GetAllSnippets200, SnippetResponseDTO } from '../../model';
 
 export const getGetAllSnippetsResponseMock = (): GetAllSnippets200 => ({
@@ -38,6 +38,19 @@ export const getGetAllSnippetsResponseMock = (): GetAllSnippets200 => ({
         permission: faker.helpers.arrayElement([
           faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
           undefined
+        ]),
+        reactions: faker.helpers.arrayElement([
+          {
+            ...{
+              counts: {
+                LIKE: faker.number.float({ fractionDigits: 2 }),
+                INSIGHTFUL: faker.number.float({ fractionDigits: 2 }),
+                FIRE: faker.number.float({ fractionDigits: 2 })
+              },
+              mine: faker.helpers.arrayElements(Object.values(ReactionType))
+            }
+          },
+          undefined
         ])
       })),
       undefined
@@ -65,6 +78,19 @@ export const getCreateSnippetResponseMock = (
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
   ]),
+  reactions: faker.helpers.arrayElement([
+    {
+      ...{
+        counts: {
+          LIKE: faker.number.float({ fractionDigits: 2 }),
+          INSIGHTFUL: faker.number.float({ fractionDigits: 2 }),
+          FIRE: faker.number.float({ fractionDigits: 2 })
+        },
+        mine: faker.helpers.arrayElements(Object.values(ReactionType))
+      }
+    },
+    undefined
+  ]),
   ...overrideResponse
 });
 
@@ -88,6 +114,19 @@ export const getGetSnippetByIdResponseMock = (
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
   ]),
+  reactions: faker.helpers.arrayElement([
+    {
+      ...{
+        counts: {
+          LIKE: faker.number.float({ fractionDigits: 2 }),
+          INSIGHTFUL: faker.number.float({ fractionDigits: 2 }),
+          FIRE: faker.number.float({ fractionDigits: 2 })
+        },
+        mine: faker.helpers.arrayElements(Object.values(ReactionType))
+      }
+    },
+    undefined
+  ]),
   ...overrideResponse
 });
 
@@ -109,6 +148,19 @@ export const getUpdateSnippetResponseMock = (
   visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
+    undefined
+  ]),
+  reactions: faker.helpers.arrayElement([
+    {
+      ...{
+        counts: {
+          LIKE: faker.number.float({ fractionDigits: 2 }),
+          INSIGHTFUL: faker.number.float({ fractionDigits: 2 }),
+          FIRE: faker.number.float({ fractionDigits: 2 })
+        },
+        mine: faker.helpers.arrayElements(Object.values(ReactionType))
+      }
+    },
     undefined
   ]),
   ...overrideResponse

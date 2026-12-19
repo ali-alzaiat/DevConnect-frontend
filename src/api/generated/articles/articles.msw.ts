@@ -10,7 +10,7 @@ import { faker } from '@faker-js/faker';
 import { HttpResponse, http } from 'msw';
 import type { RequestHandlerOptions } from 'msw';
 
-import { Visibility } from '../../model';
+import { ReactionType, Visibility } from '../../model';
 import type { ArticleResponseDto, GetAllArticles200 } from '../../model';
 
 export const getGetAllArticlesResponseMock = (): GetAllArticles200 => ({
@@ -36,6 +36,19 @@ export const getGetAllArticlesResponseMock = (): GetAllArticles200 => ({
         permission: faker.helpers.arrayElement([
           faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
           undefined
+        ]),
+        reactions: faker.helpers.arrayElement([
+          {
+            ...{
+              counts: {
+                LIKE: faker.number.float({ fractionDigits: 2 }),
+                INSIGHTFUL: faker.number.float({ fractionDigits: 2 }),
+                FIRE: faker.number.float({ fractionDigits: 2 })
+              },
+              mine: faker.helpers.arrayElements(Object.values(ReactionType))
+            }
+          },
+          undefined
         ])
       })),
       undefined
@@ -58,6 +71,19 @@ export const getCreateArticleResponseMock = (
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
   ]),
+  reactions: faker.helpers.arrayElement([
+    {
+      ...{
+        counts: {
+          LIKE: faker.number.float({ fractionDigits: 2 }),
+          INSIGHTFUL: faker.number.float({ fractionDigits: 2 }),
+          FIRE: faker.number.float({ fractionDigits: 2 })
+        },
+        mine: faker.helpers.arrayElements(Object.values(ReactionType))
+      }
+    },
+    undefined
+  ]),
   ...overrideResponse
 });
 
@@ -76,6 +102,19 @@ export const getGetArticleByIdResponseMock = (
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
   ]),
+  reactions: faker.helpers.arrayElement([
+    {
+      ...{
+        counts: {
+          LIKE: faker.number.float({ fractionDigits: 2 }),
+          INSIGHTFUL: faker.number.float({ fractionDigits: 2 }),
+          FIRE: faker.number.float({ fractionDigits: 2 })
+        },
+        mine: faker.helpers.arrayElements(Object.values(ReactionType))
+      }
+    },
+    undefined
+  ]),
   ...overrideResponse
 });
 
@@ -92,6 +131,19 @@ export const getUpdateArticleResponseMock = (
   visibility: faker.helpers.arrayElement(Object.values(Visibility)),
   permission: faker.helpers.arrayElement([
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
+    undefined
+  ]),
+  reactions: faker.helpers.arrayElement([
+    {
+      ...{
+        counts: {
+          LIKE: faker.number.float({ fractionDigits: 2 }),
+          INSIGHTFUL: faker.number.float({ fractionDigits: 2 }),
+          FIRE: faker.number.float({ fractionDigits: 2 })
+        },
+        mine: faker.helpers.arrayElements(Object.values(ReactionType))
+      }
+    },
     undefined
   ]),
   ...overrideResponse

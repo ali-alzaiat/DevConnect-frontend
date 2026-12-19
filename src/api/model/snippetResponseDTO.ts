@@ -5,6 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { ReactionSummaryDto } from './reactionSummaryDto';
 import type { SnippetResponseDTOPermission } from './snippetResponseDTOPermission';
 import type { Visibility } from './visibility';
 
@@ -18,4 +19,6 @@ export interface SnippetResponseDTO {
   updatedAt: string;
   visibility: Visibility;
   permission?: SnippetResponseDTOPermission;
+  /** Reaction counts and your own reactions (lists and detail) */
+  reactions?: ReactionSummaryDto;
 }
