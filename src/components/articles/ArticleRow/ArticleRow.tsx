@@ -5,6 +5,7 @@ import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import CommentCount from '@/components/comments/CommentCount/CommentCount';
 
 type ArticleRowProps = {
   article: ArticleResponseDto;
@@ -51,6 +52,12 @@ const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) =>
         <span>{minutes} min read</span>
         <span aria-hidden="true" className="h-3 w-px bg-border" />
         <span>{timeAgo(article.updatedAt)}</span>
+        {!!article.commentCount && (
+          <>
+            <span aria-hidden="true" className="h-3 w-px bg-border" />
+            <CommentCount count={article.commentCount} />
+          </>
+        )}
         <VisibilityBadge visibility={article.visibility} className="ml-1" />
       </div>
     </article>

@@ -18,5 +18,7 @@ export interface ArticleResponseDto {
   createdAt: string;
   updatedAt: string;
   visibility: Visibility;
+  /** Comments shown on the item */
+  commentCount: number;
   permission?: ArticleResponseDtoPermission;
 }
