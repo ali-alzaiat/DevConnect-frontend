@@ -7,6 +7,7 @@
  */
 import type { ArticleResponseDtoAuthor } from './articleResponseDtoAuthor';
 import type { ArticleResponseDtoPermission } from './articleResponseDtoPermission';
+import type { ArticleStatus } from './articleStatus';
 import type { Visibility } from './visibility';
 
 export interface ArticleResponseDto {
@@ -18,5 +19,16 @@ export interface ArticleResponseDto {
   createdAt: string;
   updatedAt: string;
   visibility: Visibility;
+  status: ArticleStatus;
+  /**
+   * When a SCHEDULED article will go live
+   * @nullable
+   */
+  publishAt?: string | null;
+  /**
+   * When the article went live; null for drafts
+   * @nullable
+   */
+  publishedAt?: string | null;
   permission?: ArticleResponseDtoPermission;
 }

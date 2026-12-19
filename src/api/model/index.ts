@@ -9,6 +9,7 @@
 export * from './articleResponseDto';
 export * from './articleResponseDtoAuthor';
 export * from './articleResponseDtoPermission';
+export * from './articleStatus';
 export * from './chatMemberDto';
 export * from './chatMessageDto';
 export * from './chatPageDto';

@@ -5,6 +5,8 @@ import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import ArticleStatusBadge from '../Publishing/ArticleStatusBadge';
+import { ArticleStatus } from '@/api/model';
 
 type ArticleRowProps = {
   article: ArticleResponseDto;
@@ -17,6 +19,8 @@ type ArticleRowProps = {
 const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) => {
   const author = getPersonName(article.author);
   const minutes = readingMinutes(article.content);
+  // Published articles show when they went live, drafts when last edited
+  const published = article.status !== ArticleStatus.DRAFT;
 
   return (
     <article className={cn('group relative py-5', className)}>
@@ -49,8 +53,21 @@ const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) =>
         <span className="font-medium text-foreground/80">{author}</span>
         <span aria-hidden="true" className="h-3 w-px bg-border" />
         <span>{minutes} min read</span>
-        <span aria-hidden="true" className="h-3 w-px bg-border" />
-        <span>{timeAgo(article.updatedAt)}</span>
+        {article.status !== ArticleStatus.SCHEDULED && (
+          <>
+            <span aria-hidden="true" className="h-3 w-px bg-border" />
+            <span>
+              {published
+                ? timeAgo(article.publishedAt ?? article.createdAt)
+                : `Edited ${timeAgo(article.updatedAt)}`}
+            </span>
+          </>
+        )}
+        <ArticleStatusBadge
+          status={article.status}
+          publishAt={article.publishAt}
+          className="ml-1"
+        />
         <VisibilityBadge visibility={article.visibility} className="ml-1" />
       </div>
     </article>
