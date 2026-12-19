@@ -6,6 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from './aiTextResponseDto';
+export * from './aiUsageDto';
 export * from './articleResponseDto';
 export * from './articleResponseDtoAuthor';
 export * from './articleResponseDtoPermission';
@@ -50,7 +52,14 @@ export * from './sendMessageDto';
 export * from './signupDto';
 export * from './snippetResponseDTO';
 export * from './snippetResponseDTOPermission';
+export * from './suggestedTaskDto';
+export * from './suggestedTaskPriority';
+export * from './suggestTagsDto';
+export * from './suggestTagsDtoKind';
+export * from './suggestTasksDto';
+export * from './tagSuggestionsResponseDto';
 export * from './task';
+export * from './taskSuggestionsResponseDto';
 export * from './unreadTotalDto';
 export * from './updateArticleDto';
 export * from './updateProjectDto';

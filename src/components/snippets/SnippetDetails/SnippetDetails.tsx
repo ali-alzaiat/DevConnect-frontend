@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams } from 'react-router';
 import { Braces } from 'lucide-react';
 import { useGetSnippetById } from '@/api/generated/snippets/snippets';
@@ -9,10 +10,18 @@ import EmptyContent from '@/components/general/EmptyContent';
 import { Badge } from '@/components/ui/badge';
 import { parseSnippetCode } from '@/lib/snippetCode';
 import { timeAgo } from '@/lib/time-ago';
+import { getErrorMessage } from '@/lib/utils';
+import { useExplainSnippet } from '@/api/generated/ai/ai';
+import { useAiEnabled } from '@/hooks/api/useAiEnabled';
+import AiPanel from '@/components/ai/AiPanel';
+import AiActionButton from '@/components/ai/AiActionButton';
 
 const SnippetDetails = () => {
   const { id } = useParams<{ id: string }>();
   const { data: snippet, isLoading, isError } = useGetSnippetById(Number(id));
+  const aiEnabled = useAiEnabled();
+  const explanation = useExplainSnippet<Error>();
+  const [explanationOpen, setExplanationOpen] = useState(false);
 
   if (isLoading || isError || !snippet) {
     return (
@@ -36,6 +45,10 @@ const SnippetDetails = () => {
 
   const { code, language } = parseSnippetCode(snippet.code);
   const lineCount = code ? code.split('\n').length : 0;
+  const explain = () => {
+    setExplanationOpen(true);
+    explanation.mutate({ id: snippet.id });
+  };
 
   return (
     <Page>
@@ -55,8 +68,25 @@ const SnippetDetails = () => {
             </span>
           </span>
         }
+        actions={
+          aiEnabled && (
+            <AiActionButton label="Explain" onClick={explain} disabled={explanation.isPending} />
+          )
+        }
       />
       <CodeBlock code={code} language={language} title={snippet.name} />
+      {explanationOpen && (
+        <AiPanel
+          title="AI explanation"
+          className="mt-6"
+          isPending={explanation.isPending}
+          text={explanation.data?.text}
+          cached={explanation.data?.cached}
+          error={explanation.isError ? getErrorMessage(explanation.error) : undefined}
+          onRetry={explain}
+          onClose={() => setExplanationOpen(false)}
+        />
+      )}
     </Page>
   );
 };

@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -20,6 +20,16 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateSnippet } from '@/hooks/api/useCreateSnippet';
 import { toast } from 'sonner';
+import { useAiEnabled } from '@/hooks/api/useAiEnabled';
+import SuggestTagsButton from '@/components/ai/SuggestTagsButton';
+
+const splitTags = (value?: string) =>
+  value
+    ? value
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+    : [];
 
 const formSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100, 'Name must be less than 100 characters'),
@@ -37,6 +47,7 @@ interface SnippetCreateDialogProps {
 
 const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) => {
   const { mutateAsync: createSnippet, isPending } = useCreateSnippet();
+  const aiEnabled = useAiEnabled();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -47,18 +58,20 @@ const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) =
     }
   });
 
+  const [draftName, draftCode] = useWatch({ control: form.control, name: ['name', 'code'] });
+
+  const addTag = (tag: string) => {
+    const tags = splitTags(form.getValues('tags'));
+    form.setValue('tags', [...tags, tag].join(', '), { shouldDirty: true });
+  };
+
   const onSubmit = async (data: FormValues) => {
     try {
       await createSnippet({
         data: {
           name: data.name,
           code: data.code,
-          tags: data.tags
-            ? data.tags
-                .split(',')
-                .map((t) => t.trim())
-                .filter(Boolean)
-            : [],
+          tags: splitTags(data.tags),
           description: data.description ?? ''
         }
       });
@@ -134,6 +147,15 @@ const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) =
                     <Input placeholder="e.g. React, TypeScript, hooks" {...field} />
                   </FormControl>
                   <p className="text-xs text-muted-foreground">Comma-separated list of tags</p>
+                  {aiEnabled && (
+                    <SuggestTagsButton
+                      kind="snippet"
+                      title={draftName}
+                      content={draftCode}
+                      currentTags={splitTags(field.value)}
+                      onAdd={addTag}
+                    />
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
