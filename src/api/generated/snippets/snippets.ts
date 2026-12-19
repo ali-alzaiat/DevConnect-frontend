@@ -26,6 +26,7 @@ import type {
   GetAllSnippets200,
   GetAllSnippetsParams,
   SnippetResponseDTO,
+  SnippetRevisionDTO,
   UpdateSnippetDto
 } from '../../model';
 
@@ -499,4 +500,216 @@ export const useDeleteSnippet = <TError = unknown, TContext = unknown>(
   TContext
 > => {
   return useMutation(getDeleteSnippetMutationOptions(options), queryClient);
+};
+/**
+ * @summary List a snippet's saved versions, newest first (up to 100)
+ */
+export const getSnippetRevisions = (
+  id: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<SnippetRevisionDTO[]>(
+    { url: `/v1/snippet/${id}/revisions`, method: 'GET', signal },
+    options
+  );
+};
+
+export const getGetSnippetRevisionsQueryKey = (id: number) => {
+  return [`/v1/snippet/${id}/revisions`] as const;
+};
+
+export const getGetSnippetRevisionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSnippetRevisions>>,
+  TError = void
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSnippetRevisions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSnippetRevisionsQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSnippetRevisions>>> = ({ signal }) =>
+    getSnippetRevisions(id, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions
+  } as UseQueryOptions<Awaited<ReturnType<typeof getSnippetRevisions>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetSnippetRevisionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSnippetRevisions>>
+>;
+export type GetSnippetRevisionsQueryError = void;
+
+export function useGetSnippetRevisions<
+  TData = Awaited<ReturnType<typeof getSnippetRevisions>>,
+  TError = void
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSnippetRevisions>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSnippetRevisions>>,
+          TError,
+          Awaited<ReturnType<typeof getSnippetRevisions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetSnippetRevisions<
+  TData = Awaited<ReturnType<typeof getSnippetRevisions>>,
+  TError = void
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSnippetRevisions>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSnippetRevisions>>,
+          TError,
+          Awaited<ReturnType<typeof getSnippetRevisions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetSnippetRevisions<
+  TData = Awaited<ReturnType<typeof getSnippetRevisions>>,
+  TError = void
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSnippetRevisions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary List a snippet's saved versions, newest first (up to 100)
+ */
+
+export function useGetSnippetRevisions<
+  TData = Awaited<ReturnType<typeof getSnippetRevisions>>,
+  TError = void
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSnippetRevisions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetSnippetRevisionsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Restore an older version; the restore is saved as a new version
+ */
+export const restoreSnippetRevision = (
+  id: number,
+  revisionId: number,
+  options?: SecondParameter<typeof customFetch>,
+  signal?: AbortSignal
+) => {
+  return customFetch<SnippetResponseDTO>(
+    { url: `/v1/snippet/${id}/revisions/${revisionId}/restore`, method: 'POST', signal },
+    options
+  );
+};
+
+export const getRestoreSnippetRevisionMutationOptions = <
+  TError = void,
+  TContext = unknown
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restoreSnippetRevision>>,
+    TError,
+    { id: number; revisionId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restoreSnippetRevision>>,
+  TError,
+  { id: number; revisionId: number },
+  TContext
+> => {
+  const mutationKey = ['restoreSnippetRevision'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restoreSnippetRevision>>,
+    { id: number; revisionId: number }
+  > = (props) => {
+    const { id, revisionId } = props ?? {};
+
+    return restoreSnippetRevision(id, revisionId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestoreSnippetRevisionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof restoreSnippetRevision>>
+>;
+
+export type RestoreSnippetRevisionMutationError = void;
+
+/**
+ * @summary Restore an older version; the restore is saved as a new version
+ */
+export const useRestoreSnippetRevision = <TError = void, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof restoreSnippetRevision>>,
+      TError,
+      { id: number; revisionId: number },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof restoreSnippetRevision>>,
+  TError,
+  { id: number; revisionId: number },
+  TContext
+> => {
+  return useMutation(getRestoreSnippetRevisionMutationOptions(options), queryClient);
 };

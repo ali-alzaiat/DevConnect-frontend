@@ -51,6 +51,8 @@ export * from './signupDto';
 export * from './snippetLanguage';
 export * from './snippetResponseDTO';
 export * from './snippetResponseDTOPermission';
+export * from './snippetRevisionAuthorDTO';
+export * from './snippetRevisionDTO';
 export * from './task';
 export * from './unreadTotalDto';
 export * from './updateArticleDto';
