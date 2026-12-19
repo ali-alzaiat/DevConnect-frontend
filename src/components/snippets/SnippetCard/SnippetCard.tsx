@@ -1,11 +1,12 @@
 import { Link } from 'react-router';
-import type { SnippetResponseDTO } from '@/api/model';
+import { BookmarkType, type SnippetResponseDTO } from '@/api/model';
 import CodeBlock from '@/components/general/CodeBlock';
 import { Badge } from '@/components/ui/badge';
 import { parseSnippetCode } from '@/lib/snippetCode';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import BookmarkButton from '@/components/general/Bookmark/BookmarkButton';
 
 type SnippetCardProps = {
   snippet: SnippetResponseDTO;
@@ -34,14 +35,21 @@ const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps)
         className="rounded-none border-0 border-b [&_p]:hidden [&_pre]:overflow-hidden [&_pre]:[mask-image:linear-gradient(to_right,black_80%,transparent)]"
       />
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="truncate font-semibold tracking-[-0.01em]">
-          <Link
-            to={`/snippets/${snippet.id}`}
-            className="outline-none after:absolute after:inset-0 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4"
-          >
-            {snippet.name}
-          </Link>
-        </h3>
+        <div className="flex items-start gap-2">
+          <h3 className="min-w-0 flex-1 truncate font-semibold tracking-[-0.01em]">
+            <Link
+              to={`/snippets/${snippet.id}`}
+              className="outline-none after:absolute after:inset-0 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4"
+            >
+              {snippet.name}
+            </Link>
+          </h3>
+          <BookmarkButton
+            type={BookmarkType.snippet}
+            id={snippet.id}
+            className="-mt-1.5 -mr-2 shrink-0"
+          />
+        </div>
         {snippet.description && (
           <p className="line-clamp-2 text-sm text-muted-foreground">{snippet.description}</p>
         )}

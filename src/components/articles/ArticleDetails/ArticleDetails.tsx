@@ -8,6 +8,8 @@ import { canChangeVisibility, canEditItem } from '@/lib/permissions';
 import { useChangeArticleVisibility } from '@/hooks/api/useChangeVisibility';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
+import BookmarkButton from '@/components/general/Bookmark/BookmarkButton';
+import { BookmarkType } from '@/api/model';
 import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
 import Page from '@/components/general/Page';
 import PageHeader from '@/components/general/PageHeader';
@@ -76,28 +78,31 @@ const ArticleDetails = () => {
           </span>
         }
         actions={
-          canEditItem(String(article.permission)) && (
-            <>
-              {isOwner && (
-                <VisibilityMenu
-                  value={article.visibility}
-                  onChange={visibility.changeVisibility}
-                  pending={visibility.isPending}
-                />
-              )}
-              <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-                <Pencil /> Edit
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                onClick={() => setDeleteOpen(true)}
-              >
-                <Trash2 /> Delete
-              </Button>
-            </>
-          )
+          <>
+            <BookmarkButton type={BookmarkType.article} id={article.id} variant="label" />
+            {canEditItem(String(article.permission)) && (
+              <>
+                {isOwner && (
+                  <VisibilityMenu
+                    value={article.visibility}
+                    onChange={visibility.changeVisibility}
+                    pending={visibility.isPending}
+                  />
+                )}
+                <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+                  <Pencil /> Edit
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setDeleteOpen(true)}
+                >
+                  <Trash2 /> Delete
+                </Button>
+              </>
+            )}
+          </>
         }
         className="border-b mb-10"
       />

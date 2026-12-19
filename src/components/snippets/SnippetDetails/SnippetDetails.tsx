@@ -13,6 +13,8 @@ import { canChangeVisibility } from '@/lib/permissions';
 import { useChangeSnippetVisibility } from '@/hooks/api/useChangeVisibility';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
+import BookmarkButton from '@/components/general/Bookmark/BookmarkButton';
+import { BookmarkType } from '@/api/model';
 
 const SnippetDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -50,13 +52,16 @@ const SnippetDetails = () => {
         title={snippet.name}
         description={snippet.description}
         actions={
-          isOwner && (
-            <VisibilityMenu
-              value={snippet.visibility}
-              onChange={visibility.changeVisibility}
-              pending={visibility.isPending}
-            />
-          )
+          <>
+            <BookmarkButton type={BookmarkType.snippet} id={snippet.id} variant="label" />
+            {isOwner && (
+              <VisibilityMenu
+                value={snippet.visibility}
+                onChange={visibility.changeVisibility}
+                pending={visibility.isPending}
+              />
+            )}
+          </>
         }
         meta={
           <span className="flex flex-wrap items-center gap-1.5">
