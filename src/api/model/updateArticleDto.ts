@@ -13,4 +13,6 @@ export interface UpdateArticleDto {
   content?: string;
   /** PUBLIC is listed for everyone signed in, UNLISTED opens by link only, PRIVATE is for the owner and people it is shared with */
   visibility?: Visibility;
+  /** Topics, at most 10. Stored lower case without "#", spaces become dashes */
+  tags?: string[];
 }

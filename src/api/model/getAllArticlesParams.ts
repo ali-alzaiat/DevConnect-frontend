@@ -18,4 +18,8 @@ export type GetAllArticlesParams = {
    * all (default): yours, shared with you and everyone public. mine: yours and shared with you only
    */
   scope?: ListScope;
+  /**
+   * Only articles with this tag
+   */
+  tag?: string;
 };
