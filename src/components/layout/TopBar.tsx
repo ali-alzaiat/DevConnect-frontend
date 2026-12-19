@@ -1,18 +1,9 @@
-import { Link } from 'react-router';
-import { Moon, Plus, Search, Sun } from 'lucide-react';
+import { Moon, Search, Sun } from 'lucide-react';
 import { SidebarTrigger } from '../ui/sidebar';
 import { Separator } from '../ui/separator';
 import { Button } from '../ui/button';
 import { Kbd, KbdGroup } from '../ui/kbd';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger
-} from '../ui/dropdown-menu';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
-import { createItems } from './constants';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -20,7 +11,7 @@ type TopBarProps = {
   onOpenSearch: () => void;
 };
 
-/** The bar above every page: sidebar toggle, search, create and theme. */
+/** The bar above every page: sidebar toggle, search and theme. Create buttons live on each page. */
 const TopBar = ({ onOpenSearch }: TopBarProps) => {
   const { resolved, toggle } = useResolvedTheme();
 
@@ -41,27 +32,6 @@ const TopBar = ({ onOpenSearch }: TopBarProps) => {
         </KbdGroup>
       </button>
       <div className="ml-auto flex items-center gap-1.5">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm" className="gap-1.5">
-              <Plus />
-              <span className="hidden sm:inline">New</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Create a
-            </DropdownMenuLabel>
-            {createItems.map((item) => (
-              <DropdownMenuItem key={item.path} asChild>
-                <Link to={item.path}>
-                  <item.icon />
-                  {item.name}
-                </Link>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
         <Button
           variant="ghost"
           size="icon-sm"

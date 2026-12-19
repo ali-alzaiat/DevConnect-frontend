@@ -1,14 +1,12 @@
-import { CalendarClock, FilePen, NotebookPen, PenLine } from 'lucide-react';
+import { CalendarClock, FilePen, NotebookPen } from 'lucide-react';
 import { useGetAllArticles } from '@/api/generated/articles/articles';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
-import { Button } from '@/components/ui/button';
 import ArticleRow from '../ArticleRow/ArticleRow';
 import { ARTICLE_VIEW_QUERY } from '@/hooks/useArticleView';
 import type { ArticleView } from '../types';
 
 type ArticlesListContentProps = {
-  onCreate?: () => void;
   /**
    * all (default) includes everyone's public articles; mine keeps yours and
    * shared ones; drafts and scheduled list only your own unpublished ones.
@@ -30,7 +28,7 @@ const UNPUBLISHED_EMPTY = {
   }
 } as const;
 
-const ArticlesListContent = ({ onCreate, view = 'all' }: ArticlesListContentProps) => {
+const ArticlesListContent = ({ view = 'all' }: ArticlesListContentProps) => {
   const { data: articles, isLoading, isError } = useGetAllArticles(ARTICLE_VIEW_QUERY[view]);
   const articleList = articles?.data ?? [];
 
@@ -56,13 +54,6 @@ const ArticlesListContent = ({ onCreate, view = 'all' }: ArticlesListContentProp
         icon={<NotebookPen />}
         title="No articles yet"
         description="Write about something you built, fixed or learned."
-        action={
-          onCreate && (
-            <Button onClick={onCreate}>
-              <PenLine /> Write an article
-            </Button>
-          )
-        }
       />
     );
   }

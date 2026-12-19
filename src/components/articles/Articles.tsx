@@ -24,7 +24,7 @@ const Articles = () => {
         }
       />
       <ArticleViewTabs value={view} onChange={setView} className="mb-6" />
-      <ArticlesListContent view={view} onCreate={() => setCreateOpen(true)} />
+      <ArticlesListContent view={view} />
       <CreateArticleDialog open={createOpen} onOpenChange={setCreateOpen} />
     </Page>
   );

@@ -24,7 +24,7 @@ const Projects = () => {
         }
       />
       <ListScopeTabs value={scope} onChange={setScope} className="mb-6" />
-      <ProjectsListContent scope={scope} onCreate={() => setCreateOpen(true)} />
+      <ProjectsListContent scope={scope} />
       <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
     </Page>
   );
