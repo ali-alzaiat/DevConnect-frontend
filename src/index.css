@@ -12,7 +12,7 @@
    without edits. DevConnect adds a few of its own:
 
    canvas            the app shell behind the sidebar and the content sheet
-   marker            highlighter yellow: the current page, unread counts,
+   marker            highlighter yellow: unread counts, the logo mark,
                      text selection. Used sparingly, it is the signature.
    project / article / snippet
                      one hue per kind of content, used on its small glyph
@@ -48,7 +48,6 @@
 
   --marker: #f6d84a;
   --marker-foreground: #2b2300;
-  --marker-stroke: var(--marker);
 
   --project: #2e62c9;
   --article: #9a6410;
@@ -108,7 +107,6 @@
 
   --marker: #ebcb4b;
   --marker-foreground: #221b00;
-  --marker-stroke: color-mix(in oklab, var(--marker) 42%, transparent);
 
   --project: #84aaf5;
   --article: #dcaa5f;
@@ -252,22 +250,6 @@
     font-weight: 640;
     letter-spacing: -0.022em;
     line-height: 1.02;
-  }
-
-  /* The highlighter stroke behind the current page in the sidebar */
-  .marker-stroke {
-    background-image: linear-gradient(
-      100deg,
-      transparent 0.2em,
-      var(--marker-stroke) 0.35em,
-      var(--marker-stroke) calc(100% - 0.35em),
-      transparent calc(100% - 0.2em)
-    );
-    background-size: 100% 0.62em;
-    background-position: 0 78%;
-    background-repeat: no-repeat;
-    padding-inline: 0.15em;
-    margin-inline: -0.15em;
   }
 
   /* Long-form reading: articles and markdown */

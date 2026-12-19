@@ -38,17 +38,19 @@ const AppSidebar = () => {
               asChild
               isActive={active}
               tooltip={item.name}
-              className="relative h-9 data-[active=true]:bg-transparent data-[active=true]:font-semibold group-data-[collapsible=icon]:data-[active=true]:bg-marker group-data-[collapsible=icon]:data-[active=true]:text-marker-foreground"
+              className="relative h-9 data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground data-[active=true]:shadow-xs data-[active=true]:hover:bg-sidebar-primary/90 data-[active=true]:hover:text-sidebar-primary-foreground"
             >
               <Link to={item.path} aria-current={active ? 'page' : undefined}>
                 <item.icon />
-                <span className={cn(active && 'marker-stroke')}>{item.name}</span>
+                <span>{item.name}</span>
                 {badge > 0 && (
                   <span
                     aria-hidden="true"
                     className={cn(
                       'absolute top-1 right-1 hidden size-2 rounded-full ring-2 group-data-[collapsible=icon]:block',
-                      active ? 'bg-marker-foreground ring-marker' : 'bg-marker ring-sidebar'
+                      active
+                        ? 'bg-sidebar-primary-foreground ring-sidebar-primary'
+                        : 'bg-marker ring-sidebar'
                     )}
                   />
                 )}
@@ -57,7 +59,12 @@ const AppSidebar = () => {
             {badge > 0 && (
               <SidebarMenuBadge
                 aria-label={`${badge} unread messages`}
-                className="top-2 rounded-full bg-marker px-1.5 text-[11px] font-semibold text-marker-foreground peer-hover/menu-button:text-marker-foreground"
+                className={cn(
+                  'top-2 rounded-full px-1.5 text-[11px] font-semibold',
+                  active
+                    ? 'bg-sidebar-primary-foreground text-sidebar-primary peer-hover/menu-button:text-sidebar-primary'
+                    : 'bg-marker text-marker-foreground peer-hover/menu-button:text-marker-foreground'
+                )}
               >
                 {formatBadge(badge)}
               </SidebarMenuBadge>

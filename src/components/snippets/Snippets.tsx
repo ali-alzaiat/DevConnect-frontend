@@ -47,7 +47,6 @@ const Snippets = () => {
           icon={<Braces />}
           title="No snippets yet"
           description="Save a command or helper you keep looking up."
-          action={newButton}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

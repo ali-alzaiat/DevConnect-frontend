@@ -1,18 +1,16 @@
-import { NotebookPen, PenLine } from 'lucide-react';
+import { NotebookPen } from 'lucide-react';
 import { useGetAllArticles } from '@/api/generated/articles/articles';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
-import { Button } from '@/components/ui/button';
 import ArticleRow from '../ArticleRow/ArticleRow';
 import { ListScope } from '@/api/model';
 
 type ArticlesListContentProps = {
-  onCreate?: () => void;
   /** all (default) includes everyone's public articles; mine keeps yours and shared ones. */
   scope?: ListScope;
 };
 
-const ArticlesListContent = ({ onCreate, scope = ListScope.all }: ArticlesListContentProps) => {
+const ArticlesListContent = ({ scope = ListScope.all }: ArticlesListContentProps) => {
   const {
     data: articles,
     isLoading,
@@ -38,13 +36,6 @@ const ArticlesListContent = ({ onCreate, scope = ListScope.all }: ArticlesListCo
         icon={<NotebookPen />}
         title="No articles yet"
         description="Write about something you built, fixed or learned."
-        action={
-          onCreate && (
-            <Button onClick={onCreate}>
-              <PenLine /> Write an article
-            </Button>
-          )
-        }
       />
     );
   }
