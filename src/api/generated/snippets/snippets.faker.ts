@@ -7,6 +7,7 @@
  */
 import { faker } from '@faker-js/faker';
 
+import { SnippetLanguage } from '../../model';
 import type { GetAllSnippets200, SnippetResponseDTO } from '../../model';
 
 export const getGetAllSnippetsResponseMock = (): GetAllSnippets200 => ({
@@ -27,6 +28,10 @@ export const getGetAllSnippetsResponseMock = (): GetAllSnippets200 => ({
           () => faker.string.alpha({ length: { min: 10, max: 20 } })
         ),
         code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        language: faker.helpers.arrayElement([
+          faker.helpers.arrayElement(Object.values(SnippetLanguage)),
+          null
+        ]),
         description: faker.helpers.arrayElement([
           faker.string.alpha({ length: { min: 10, max: 20 } }),
           undefined
@@ -52,6 +57,10 @@ export const getCreateSnippetResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } })
   ),
   code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  language: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(SnippetLanguage)),
+    null
+  ]),
   description: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined
@@ -74,6 +83,10 @@ export const getGetSnippetByIdResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } })
   ),
   code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  language: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(SnippetLanguage)),
+    null
+  ]),
   description: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined
@@ -96,6 +109,10 @@ export const getUpdateSnippetResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } })
   ),
   code: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  language: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(Object.values(SnippetLanguage)),
+    null
+  ]),
   description: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined

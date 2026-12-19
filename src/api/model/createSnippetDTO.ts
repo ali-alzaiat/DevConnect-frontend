@@ -5,10 +5,13 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { SnippetLanguage } from './snippetLanguage';
 
 export interface CreateSnippetDTO {
   name: string;
   tags: string[];
   code: string;
+  /** Language used to color the code */
+  language?: SnippetLanguage | null;
   description?: string;
 }
