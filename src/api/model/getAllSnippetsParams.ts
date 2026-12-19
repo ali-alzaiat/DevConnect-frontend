@@ -10,7 +10,7 @@ export type GetAllSnippetsParams = {
   page?: number;
   limit?: number;
   /**
-   * Search snippets by name, description, or tag
+   * Search snippets by name, description, code or tag, best match first
    */
   q?: string;
 };

@@ -10,7 +10,7 @@ export type FindAllUsersParams = {
   page?: number;
   limit?: number;
   /**
-   * Search users by name or email
+   * Search users by name or the start of their email, best match first
    */
   q?: string;
 };
