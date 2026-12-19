@@ -28,14 +28,14 @@ const SeriesNav = ({ series, currentId, onManage }: SeriesNavProps) => {
           <p className="text-xs font-semibold tracking-wide text-article uppercase">
             Part {series.position} of {total}
           </p>
-          <p className="truncate font-semibold">{series.title}</p>
+          <p className="font-semibold sm:truncate">{series.title}</p>
           {series.description && (
             <p className="mt-0.5 text-sm text-muted-foreground">{series.description}</p>
           )}
         </div>
         {onManage && (
-          <Button variant="ghost" size="sm" onClick={onManage}>
-            <Settings2 /> Manage
+          <Button variant="ghost" size="sm" onClick={onManage} aria-label="Manage series">
+            <Settings2 /> <span className="hidden sm:inline">Manage</span>
           </Button>
         )}
         <Button
