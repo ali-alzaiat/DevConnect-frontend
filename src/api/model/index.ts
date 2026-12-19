@@ -6,9 +6,13 @@
  * OpenAPI spec version: 1.0
  */
 
+export * from './activityDayDto';
+export * from './activityResponseDto';
 export * from './articleResponseDto';
 export * from './articleResponseDtoAuthor';
 export * from './articleResponseDtoPermission';
+export * from './avatarResponseDto';
+export * from './avatarUploadDto';
 export * from './chatMemberDto';
 export * from './chatMessageDto';
 export * from './chatPageDto';
@@ -43,6 +47,11 @@ export * from './messagePageDto';
 export * from './messageResponseDto';
 export * from './paginatedResponseDto';
 export * from './paginationMetaDto';
+export * from './pinKind';
+export * from './pinnedItemDto';
+export * from './pinRefDto';
+export * from './profileResponseDto';
+export * from './profileStatsDto';
 export * from './projectResponseDto';
 export * from './projectResponseDtoOwner';
 export * from './projectResponseDtoPermission';
@@ -54,6 +63,8 @@ export * from './snippetResponseDTOPermission';
 export * from './task';
 export * from './unreadTotalDto';
 export * from './updateArticleDto';
+export * from './updatePinsDto';
+export * from './updateProfileDto';
 export * from './updateProjectDto';
 export * from './updateSnippetDto';
 export * from './updateUserDto';
