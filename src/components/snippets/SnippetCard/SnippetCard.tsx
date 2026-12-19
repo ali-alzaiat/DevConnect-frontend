@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { GitFork } from 'lucide-react';
 import type { SnippetResponseDTO } from '@/api/model';
 import CodeBlock from '@/components/general/CodeBlock';
 import { Badge } from '@/components/ui/badge';
@@ -57,6 +58,16 @@ const SnippetCard = ({ snippet, previewLines = 6, className }: SnippetCardProps)
             </Badge>
           ))}
           <VisibilityBadge visibility={snippet.visibility} />
+          {snippet.forkCount > 0 && (
+            <span
+              className="inline-flex items-center gap-1 tabular-nums"
+              title={`${snippet.forkCount} ${snippet.forkCount === 1 ? 'fork' : 'forks'}`}
+            >
+              <GitFork className="size-3.5" aria-hidden />
+              {snippet.forkCount}
+              <span className="sr-only">{snippet.forkCount === 1 ? 'fork' : 'forks'}</span>
+            </span>
+          )}
           <span className="ml-auto">{timeAgo(snippet.updatedAt)}</span>
         </div>
       </div>

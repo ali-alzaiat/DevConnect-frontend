@@ -1,5 +1,5 @@
-import { useParams } from 'react-router';
-import { Braces } from 'lucide-react';
+import { Link, useParams } from 'react-router';
+import { Braces, GitFork } from 'lucide-react';
 import { useGetSnippetById } from '@/api/generated/snippets/snippets';
 import Page from '@/components/general/Page';
 import PageHeader from '@/components/general/PageHeader';
@@ -13,6 +13,7 @@ import { canChangeVisibility } from '@/lib/permissions';
 import { useChangeSnippetVisibility } from '@/hooks/api/useChangeVisibility';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
+import ForkSnippetButton from './ForkSnippetButton';
 
 const SnippetDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -50,16 +51,32 @@ const SnippetDetails = () => {
         title={snippet.name}
         description={snippet.description}
         actions={
-          isOwner && (
-            <VisibilityMenu
-              value={snippet.visibility}
-              onChange={visibility.changeVisibility}
-              pending={visibility.isPending}
-            />
-          )
+          <>
+            <ForkSnippetButton snippetId={snippet.id} forkCount={snippet.forkCount} />
+            {isOwner && (
+              <VisibilityMenu
+                value={snippet.visibility}
+                onChange={visibility.changeVisibility}
+                pending={visibility.isPending}
+              />
+            )}
+          </>
         }
         meta={
           <span className="flex flex-wrap items-center gap-1.5">
+            {snippet.forkedFrom && (
+              <span className="mr-1.5 inline-flex items-center gap-1">
+                <GitFork className="size-3.5" aria-hidden />
+                Forked from
+                <Link
+                  to={`/snippets/${snippet.forkedFrom.id}`}
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  {snippet.forkedFrom.name}
+                </Link>
+                {snippet.forkedFrom.creatorName && <>by {snippet.forkedFrom.creatorName}</>}
+              </span>
+            )}
             {!isOwner && <VisibilityBadge visibility={snippet.visibility} showPublic />}
             {snippet.tags?.map((tag) => (
               <Badge key={tag} variant="secondary" className="font-normal">
