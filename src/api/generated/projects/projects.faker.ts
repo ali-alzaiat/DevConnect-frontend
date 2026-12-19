@@ -7,7 +7,7 @@
  */
 import { faker } from '@faker-js/faker';
 
-import type { GetAllProjects200, ProjectResponseDto } from '../../model';
+import type { GetAllProjects200, ProjectRepositoryDto, ProjectResponseDto } from '../../model';
 
 export const getCreateProjectResponseMock = (
   overrideResponse: Partial<Extract<ProjectResponseDto, object>> = {}
@@ -16,6 +16,10 @@ export const getCreateProjectResponseMock = (
   title: faker.string.alpha({ length: { min: 10, max: 20 } }),
   description: faker.helpers.arrayElement([
     faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  repoUrl: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
     undefined
   ]),
   tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
@@ -53,6 +57,10 @@ export const getGetAllProjectsResponseMock = (): GetAllProjects200 => ({
           faker.string.alpha({ length: { min: 10, max: 20 } }),
           undefined
         ]),
+        repoUrl: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          undefined
+        ]),
         tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
           () => ({
             id: faker.number.float({ fractionDigits: 2 }),
@@ -84,6 +92,10 @@ export const getGetProjectByIdResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined
   ]),
+  repoUrl: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined
+  ]),
   tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.number.float({ fractionDigits: 2 }),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -110,6 +122,10 @@ export const getUpdateProjectResponseMock = (
     faker.string.alpha({ length: { min: 10, max: 20 } }),
     undefined
   ]),
+  repoUrl: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined
+  ]),
   tasks: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: faker.number.float({ fractionDigits: 2 }),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -124,5 +140,46 @@ export const getUpdateProjectResponseMock = (
     faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
     undefined
   ]),
+  ...overrideResponse
+});
+
+export const getGetProjectRepositoryResponseMock = (
+  overrideResponse: Partial<Extract<ProjectRepositoryDto, object>> = {}
+): ProjectRepositoryDto => ({
+  status: faker.helpers.arrayElement(['ok', 'not_found', 'unavailable'] as const),
+  repoUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  fullName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  description: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined
+  ]),
+  stars: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+  forks: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+  openIssues: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+  language: faker.helpers.arrayElement([
+    faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+    undefined
+  ]),
+  defaultBranch: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  archived: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
+  lastCommit: faker.helpers.arrayElement([
+    {
+      ...{
+        sha: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        message: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        date: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        author: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([faker.string.alpha({ length: { min: 10, max: 20 } }), null]),
+          undefined
+        ]),
+        url: faker.string.alpha({ length: { min: 10, max: 20 } })
+      }
+    },
+    undefined
+  ]),
+  fetchedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   ...overrideResponse
 });

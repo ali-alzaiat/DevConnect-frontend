@@ -10,5 +10,10 @@ import type { Task } from './task';
 export interface UpdateProjectDto {
   title?: string;
   description?: string;
+  /**
+   * GitHub repository to link, such as https://github.com/owner/repo or owner/repo. Stored as https://github.com/owner/repo. Send null or an empty string to unlink.
+   * @nullable
+   */
+  repoUrl?: string | null;
   tasks?: Task[];
 }

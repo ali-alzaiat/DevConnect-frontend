@@ -22,10 +22,17 @@ import { Button } from '@/components/ui/button';
 import { useCreateProject } from '@/hooks/api/useCreateProject';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
+import { toCanonicalGithubRepoUrl } from '@/lib/githubRepo';
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required').max(50, 'Title must be less than 50 characters'),
-  description: z.string().max(200, 'Description must be less than 200 characters')
+  description: z.string().max(200, 'Description must be less than 200 characters'),
+  repoUrl: z
+    .string()
+    .refine(
+      (value) => value.trim() === '' || toCanonicalGithubRepoUrl(value) !== null,
+      'Paste a GitHub repository address, like https://github.com/owner/repo'
+    )
 });
 
 type CreateProjectDialogProps = {
@@ -40,13 +47,16 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: '',
-      description: ''
+      description: '',
+      repoUrl: ''
     }
   });
 
-  const onSubmit = async (data: { title: string; description?: string }) => {
+  const onSubmit = async ({ repoUrl, ...rest }: z.infer<typeof formSchema>) => {
     try {
-      const project = await createProject({ data });
+      const project = await createProject({
+        data: { ...rest, repoUrl: toCanonicalGithubRepoUrl(repoUrl) }
+      });
       toast.success('Project created');
       form.reset();
       onOpenChange(false);
@@ -92,6 +102,22 @@ const CreateProjectDialog = ({ open, onOpenChange }: CreateProjectDialogProps) =
                       placeholder="One or two sentences about the goal"
                       {...field}
                     />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="repoUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    GitHub repository{' '}
+                    <span className="font-normal text-muted-foreground">(optional)</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder="https://github.com/owner/repo" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

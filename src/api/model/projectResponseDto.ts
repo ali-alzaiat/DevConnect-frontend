@@ -13,6 +13,11 @@ export interface ProjectResponseDto {
   id: number;
   title: string;
   description?: string;
+  /**
+   * Linked GitHub repository, as https://github.com/owner/repo
+   * @nullable
+   */
+  repoUrl?: string | null;
   tasks: Task[];
   owner?: ProjectResponseDtoOwner;
   createdAt: string;
