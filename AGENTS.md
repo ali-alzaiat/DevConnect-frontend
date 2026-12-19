@@ -63,6 +63,7 @@ React 19, Vite 8, TanStack Query v5, Zustand, Tailwind v4, shadcn/ui, react-rout
 - Lazy load all route-level components.
 - Use `React.memo` only when profiling shows a bottleneck — not preemptively.
 - Keep bundle size in check: no unnecessary re-renders, no large libraries without approval.
+- CI enforces a performance budget (`.github/workflows/performance.yml`): gzip bundle limits in `performance-budget.json` (`npm run check:bundle`) and Lighthouse CI on the sign-in pages (`lighthouserc.cjs`, `npm run lighthouse`). Every `npm run build` writes a treemap to `bundle-report/stats.html`. Raise a limit only on purpose, in the same PR that causes the growth.
 
 ### Comments
 

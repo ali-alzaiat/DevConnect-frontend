@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "initialJsKb": 235,
+    "initialCssKb": 22,
+    "largestLazyChunkKb": 52,
+    "totalJsKb": 400
+  }
+}

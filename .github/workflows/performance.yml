@@ -1,0 +1,56 @@
+name: Frontend CI - Performance budget
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: performance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Lighthouse CI needs Node 22.19 or newer.
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # No backend runs in CI. Pointing the app at a closed port makes the
+      # sign-in check fail fast, so the public pages render as for a signed-out visitor.
+      - name: Build
+        run: npm run build
+        env:
+          VITE_BACKEND_URL: http://127.0.0.1:9
+
+      - name: Upload bundle report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-report
+          path: bundle-report/stats.html
+          if-no-files-found: ignore
+
+      - name: Check bundle budget
+        run: npm run check:bundle
+
+      - name: Lighthouse CI
+        run: npm run lighthouse
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+          if-no-files-found: ignore
