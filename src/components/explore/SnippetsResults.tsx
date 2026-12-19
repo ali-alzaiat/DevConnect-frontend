@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import Card from '@/components/general/Card';
-import InitialsAvatar from '@/components/general/InitialsAvatar';
-import OverflowTooltip from '@/components/general/OverflowTooltip';
+import { Braces } from 'lucide-react';
+import SnippetCard from '@/components/snippets/SnippetCard/SnippetCard';
 import EmptyContent from '@/components/general/EmptyContent';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import { useGetAllSnippets } from '@/api/generated/snippets/snippets';
@@ -12,7 +10,6 @@ import type { ResultsProps } from './types';
 
 const SnippetsResults = ({ query }: ResultsProps) => {
   const [page, setPage] = useState(1);
-  const navigate = useNavigate();
   const { data, isLoading, isError } = useGetAllSnippets({
     page,
     limit: PAGE_SIZE,
@@ -20,17 +17,18 @@ const SnippetsResults = ({ query }: ResultsProps) => {
   });
 
   if (isLoading) return <CustomSpinner />;
-  const snippets = data?.data ?? [];
-  if (isError || snippets.length === 0)
+  const items = data?.data ?? [];
+  if (isError || items.length === 0)
     return (
       <EmptyContent
-        title={isError ? 'Something went wrong' : 'No snippets found'}
+        icon={<Braces />}
+        title={isError ? "Snippets didn't load" : 'No snippets found'}
         description={
           isError
-            ? 'Failed to load snippets. Please try again later.'
+            ? 'Check your connection and try again.'
             : query
-              ? `No snippets matching "${query}".`
-              : 'No snippets yet.'
+              ? `Nothing matches "${query}". Try a shorter or different word.`
+              : 'There are no snippets yet.'
         }
       />
     );
@@ -38,24 +36,8 @@ const SnippetsResults = ({ query }: ResultsProps) => {
   return (
     <>
       <ResultsGrid>
-        {snippets.map((snippet) => (
-          <Card
-            key={snippet.id}
-            onClick={() => navigate(`/snippets/${snippet.id}`)}
-            title={snippet.name}
-            description={<OverflowTooltip text={String(snippet.description ?? '')} />}
-            icon={
-              <InitialsAvatar
-                name={snippet.name}
-                index={snippet.id}
-                className="rounded-lg size-10"
-                textSize="text-base"
-                hideTooltip
-              />
-            }
-            headerClassName="flex items-center gap-6 flex-1 min-h-0"
-            iconClassName="!p-0"
-          />
+        {items.map((snippet) => (
+          <SnippetCard key={snippet.id} snippet={snippet} previewLines={5} />
         ))}
       </ResultsGrid>
       <Pagination page={page} totalPages={data?.meta.totalPages ?? 1} onPageChange={setPage} />

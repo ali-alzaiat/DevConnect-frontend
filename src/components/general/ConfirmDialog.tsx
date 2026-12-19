@@ -1,11 +1,11 @@
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog';
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
 interface ConfirmDialogProps {
@@ -36,22 +36,22 @@ const ConfirmDialog = ({
   onConfirm,
   onCancel
 }: ConfirmDialogProps) => (
-  <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
-      <DialogFooter>
+  <AlertDialog open={open} onOpenChange={(next) => !next && onCancel()}>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>{title}</AlertDialogTitle>
+        <AlertDialogDescription>{description}</AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
         <Button variant="outline" onClick={onCancel}>
           {cancelText}
         </Button>
         <Button variant={variant} disabled={isPending} onClick={onConfirm}>
           {confirmText}
         </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
 );
 
 export default ConfirmDialog;

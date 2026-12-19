@@ -56,19 +56,19 @@ const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogPro
   const onSubmit = async (data: { title: string; description: string; content: string }) => {
     try {
       await updateArticle({ id: article.id, data });
-      toast.success('Article updated successfully');
+      toast.success('Article saved');
       onOpenChange(false);
     } catch {
-      toast.error('Failed to update article');
+      toast.error("Couldn't save the article. Try again.");
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Edit Article</DialogTitle>
-          <DialogDescription>Update your article content.</DialogDescription>
+          <DialogTitle>Edit article</DialogTitle>
+          <DialogDescription>Changes show up as soon as you save.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -79,7 +79,7 @@ const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogPro
                 <FormItem>
                   <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter article title" {...field} />
+                    <Input placeholder="A clear, specific title" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -120,7 +120,7 @@ const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogPro
                 Cancel
               </Button>
               <Button type="submit" disabled={isPending}>
-                {isPending ? 'Saving...' : 'Save Changes'}
+                {isPending ? 'Saving...' : 'Save changes'}
               </Button>
             </div>
           </form>

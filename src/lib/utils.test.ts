@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cn } from './utils';
+import { cn, getPersonId, getPersonName, readingMinutes } from './utils';
 
 describe('cn utility', () => {
   it('deduplicates conflicting tailwind classes', () => {
@@ -20,5 +20,22 @@ describe('cn utility', () => {
     expect(result).toContain('base-class');
     expect(result).toContain('extra-class');
     expect(result).not.toContain('hidden-class');
+  });
+});
+
+describe('getPersonName and getPersonId', () => {
+  it('reads name and id from loosely typed people', () => {
+    expect(getPersonName({ id: 3, name: 'Sara' })).toBe('Sara');
+    expect(getPersonName({ id: 3 })).toBe('Unknown');
+    expect(getPersonName(null, 'Nobody')).toBe('Nobody');
+    expect(getPersonId({ id: 7 })).toBe(7);
+    expect(getPersonId(undefined)).toBe(0);
+  });
+});
+
+describe('readingMinutes', () => {
+  it('rounds to whole minutes with a minimum of one', () => {
+    expect(readingMinutes('')).toBe(1);
+    expect(readingMinutes(Array(660).fill('word').join(' '))).toBe(3);
   });
 });

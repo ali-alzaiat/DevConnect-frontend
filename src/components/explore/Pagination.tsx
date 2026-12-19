@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function Pagination({
   page,
@@ -12,16 +13,16 @@ export function Pagination({
 }) {
   if (totalPages <= 1) return null;
   return (
-    <div className="flex items-center justify-center gap-3 mt-6">
+    <nav aria-label="Pages" className="mt-8 flex items-center justify-between border-t pt-4">
       <Button
         variant="outline"
         size="sm"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
-        <ChevronLeft className="size-4" /> Prev
+        <ChevronLeft /> Previous
       </Button>
-      <span className="text-sm text-muted">
+      <span className="text-sm text-muted-foreground tabular-nums">
         Page {page} of {totalPages}
       </span>
       <Button
@@ -30,16 +31,20 @@ export function Pagination({
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
       >
-        Next <ChevronRight className="size-4" />
+        Next <ChevronRight />
       </Button>
-    </div>
+    </nav>
   );
 }
 
-export function ResultsGrid({ children }: { children: React.ReactNode }) {
+export function ResultsGrid({
+  children,
+  className
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="mt-6 grid gap-4 w-full grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
-      {children}
-    </div>
+    <div className={cn('grid gap-4 sm:grid-cols-2 xl:grid-cols-3', className)}>{children}</div>
   );
 }

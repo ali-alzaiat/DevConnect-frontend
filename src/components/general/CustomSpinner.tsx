@@ -1,22 +1,15 @@
-import { LoaderIcon } from 'lucide-react';
-
+import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 
-function Spinner({ className, ...props }: React.ComponentProps<'svg'>) {
+export function CustomSpinner({ fullPage = false }: { fullPage?: boolean }) {
   return (
-    <LoaderIcon
-      role="status"
-      aria-label="Loading"
-      className={cn('size-4 animate-spin', className)}
-      {...props}
-    />
-  );
-}
-
-export function CustomSpinner({ fullPage = false }) {
-  return (
-    <div className={`flex items-center justify-center ${fullPage ? 'w-full h-screen' : 'w-full'}`}>
-      <Spinner />
+    <div
+      className={cn(
+        'flex w-full items-center justify-center text-muted-foreground',
+        fullPage ? 'h-screen' : 'py-16'
+      )}
+    >
+      <Spinner className="size-5" />
     </div>
   );
 }

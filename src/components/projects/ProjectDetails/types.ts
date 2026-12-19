@@ -7,8 +7,10 @@ export type Task = {
   status: string;
   dueDate: string;
   assignee: { id: number; name: string };
-  type: TaskType;
-  priority: TaskPriority;
+  /** Not stored by the API yet: only tasks added on this board have one. */
+  type?: TaskType;
+  /** Not stored by the API yet: only tasks added on this board have one. */
+  priority?: TaskPriority;
   order: number;
 };
 

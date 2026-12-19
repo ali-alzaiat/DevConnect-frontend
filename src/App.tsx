@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
-import './App.css';
 import Layout from './components/layout/Layout';
 import { useCheckLoginStatus } from './api/generated/auth/auth';
 import { ProtectedRoute } from './components/general/ProtectedRoute';
@@ -22,6 +21,7 @@ const UserDetail = lazy(() => import('./components/users/UserDetail/UserDetail')
 const ForgotPassword = lazy(() => import('./components/ForgotPassword/ForgotPassword'));
 const ResetPassword = lazy(() => import('./components/ResetPassword/ResetPassword'));
 const Login = lazy(() => import('./components/login/Login'));
+const NotFound = lazy(() => import('./components/general/NotFound'));
 
 function App() {
   const { data: user, isLoading } = useCheckLoginStatus();
@@ -50,6 +50,7 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/users/:id" element={<UserDetail />} />
             <Route path="/settings" element={<Preferences />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
         <Route path="/login" element={<Login />} />

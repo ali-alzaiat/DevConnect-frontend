@@ -1,12 +1,13 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 
-const colors = [
-  'bg-brand-tint text-in-brand',
-  'bg-article-tint text-in-article',
-  'bg-snippet-tint text-in-snippet'
+const tones = [
+  'bg-chart-1/14 text-chart-1',
+  'bg-chart-2/14 text-chart-2',
+  'bg-chart-3/16 text-chart-3',
+  'bg-chart-4/14 text-chart-4'
 ];
 
 type InitialsAvatarProps = {
@@ -17,6 +18,7 @@ type InitialsAvatarProps = {
   hideTooltip?: boolean;
 };
 
+/** A person's initials on a tint picked from their id, so a person keeps one color. */
 function InitialsAvatar({
   className,
   name,
@@ -24,27 +26,21 @@ function InitialsAvatar({
   textSize,
   hideTooltip = false
 }: InitialsAvatarProps) {
-  const color = colors[index % colors.length];
-  return hideTooltip ? (
-    <Avatar className={clsx('size-7', className)}>
-      <AvatarFallback className={clsx(`rounded-lg font-semibold`, textSize || 'text-xs', color)}>
+  const tone = tones[Math.abs(index) % tones.length];
+  const avatar = (
+    <Avatar className={cn('size-7', className)}>
+      <AvatarFallback className={cn('font-semibold', textSize || 'text-[11px]', tone)}>
         {getInitials(name)}
       </AvatarFallback>
     </Avatar>
-  ) : (
+  );
+  if (hideTooltip) return avatar;
+  return (
     <Tooltip>
-      <TooltipTrigger>
-        <Avatar className={clsx('size-7', className)}>
-          <AvatarFallback
-            className={clsx(`rounded-lg font-semibold`, textSize || 'text-xs', color)}
-          >
-            {getInitials(name)}
-          </AvatarFallback>
-        </Avatar>
+      <TooltipTrigger asChild>
+        <span className="inline-flex">{avatar}</span>
       </TooltipTrigger>
-      <TooltipContent>
-        <p>{name}</p>
-      </TooltipContent>
+      <TooltipContent>{name}</TooltipContent>
     </Tooltip>
   );
 }

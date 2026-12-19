@@ -62,20 +62,22 @@ const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) =
           description: data.description ?? ''
         }
       });
-      toast.success('Snippet created successfully');
+      toast.success('Snippet saved');
       form.reset();
       onOpenChange(false);
     } catch {
-      toast.error('Failed to create snippet');
+      toast.error("Couldn't save the snippet. Try again.");
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Create New Snippet</DialogTitle>
-          <DialogDescription>Share a reusable code snippet with the community.</DialogDescription>
+          <DialogTitle>New snippet</DialogTitle>
+          <DialogDescription>
+            Paste the code as it is. Tags make it easier to find later.
+          </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -147,9 +149,9 @@ const SnippetCreateDialog = ({ open, onOpenChange }: SnippetCreateDialogProps) =
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-4 py-2 text-sm rounded-md bg-brand text-brand-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="px-4 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {isPending ? 'Creating...' : 'Create Snippet'}
+                {isPending ? 'Saving...' : 'Save snippet'}
               </button>
             </div>
           </form>

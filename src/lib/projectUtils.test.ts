@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupTasks } from './projectUtils';
+import { countTaskStatuses, groupTasks } from './projectUtils';
 import { Task } from '@/components/projects/ProjectDetails/types';
 
 const mockTasks: Task[] = [
@@ -49,5 +49,20 @@ describe('groupTasks', () => {
     expect(grouped['to-do']).toEqual([]);
     expect(grouped['in-progress']).toEqual([]);
     expect(grouped['done']).toEqual([]);
+  });
+});
+
+describe('countTaskStatuses', () => {
+  it('counts tasks by API status', () => {
+    expect(
+      countTaskStatuses([
+        { status: 'TO_DO' },
+        { status: 'IN_PROGRESS' },
+        { status: 'DONE' },
+        { status: 'DONE' },
+        { status: 'SOMETHING_ELSE' }
+      ])
+    ).toEqual({ todo: 2, doing: 1, done: 2, total: 5 });
+    expect(countTaskStatuses()).toEqual({ todo: 0, doing: 0, done: 0, total: 0 });
   });
 });

@@ -1,91 +1,139 @@
 import { useState } from 'react';
-import Header from '../general/header';
+import { Link } from 'react-router';
+import { Pencil, Trash2, UserRound } from 'lucide-react';
 import { useCheckLoginStatus } from '@/api/generated/auth/auth';
+import { useGetAllProjects } from '@/api/generated/projects/projects';
+import { useGetAllArticles } from '@/api/generated/articles/articles';
+import { useGetAllSnippets } from '@/api/generated/snippets/snippets';
+import Page from '@/components/general/Page';
+import PageHeader from '@/components/general/PageHeader';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Pencil, Trash2, Mail, Shield, Calendar } from 'lucide-react';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
+import KindIcon, { type ContentKind } from '@/components/general/KindIcon';
+import { Button } from '@/components/ui/button';
 import EditProfileDialog from './EditProfileDialog';
 import DeleteAccountDialog from './DeleteAccountDialog';
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 
 const Profile = () => {
   const { data: user, isLoading, isError } = useCheckLoginStatus();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const projects = useGetAllProjects({ limit: 1 });
+  const articles = useGetAllArticles({ limit: 1 });
+  const snippets = useGetAllSnippets({ limit: 1 });
 
-  if (isLoading) {
+  if (isLoading || isError || !user) {
     return (
-      <div className="profile-container">
-        <Breadcrumbs items={[{ label: 'Profile' }]} />
-        <Header title="Profile" description="" />
-        <CustomSpinner />
-      </div>
+      <Page width="reading">
+        <PageHeader crumbs={[{ label: 'Profile' }]} title="Profile" />
+        {isLoading ? (
+          <CustomSpinner />
+        ) : (
+          <EmptyContent
+            icon={<UserRound />}
+            title="Your profile didn't load"
+            description="Check your connection and reload the page."
+          />
+        )}
+      </Page>
     );
   }
 
-  if (isError || !user) {
-    return (
-      <div className="profile-container">
-        <Breadcrumbs items={[{ label: 'Profile' }]} />
-        <Header title="Profile" description="" />
-        <EmptyContent
-          title="Something went wrong"
-          description="Failed to load profile. Please try again later."
-        />
-      </div>
-    );
-  }
+  const work: { kind: ContentKind; label: string; href: string; total?: number }[] = [
+    { kind: 'project', label: 'Projects', href: '/projects', total: projects.data?.meta.total },
+    { kind: 'article', label: 'Articles', href: '/articles', total: articles.data?.meta.total },
+    { kind: 'snippet', label: 'Snippets', href: '/snippets', total: snippets.data?.meta.total }
+  ];
 
   return (
-    <div className="profile-container">
-      <Breadcrumbs items={[{ label: 'Profile' }]} />
-      <Header title="Profile" description="Manage your account settings." />
-      <div className="px-3 mt-6">
-        <Card className="max-w-2xl">
-          <CardContent className="pt-6">
-            <div className="flex items-start gap-6">
-              <InitialsAvatar
-                name={user.name}
-                index={user.id}
-                className="size-16"
-                textSize="text-2xl"
-                hideTooltip
-              />
-              <div className="flex-1">
-                <h2 className="text-2xl font-bold">{user.name}</h2>
-                <div className="mt-3 space-y-2 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-2">
-                    <Mail className="size-4" />
-                    <span>{user.email}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Shield className="size-4" />
-                    <span className="capitalize">{user.role}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="size-4" />
-                    <span>Member since {new Date(user.createdAt).toLocaleDateString()}</span>
-                  </div>
-                </div>
-                <div className="mt-4 flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-                    <Pencil className="size-4" /> Edit Profile
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setDeleteOpen(true)}>
-                    <Trash2 className="size-4" /> Delete Account
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    <Page width="reading">
+      <PageHeader
+        title={
+          <span className="flex items-center gap-5">
+            <InitialsAvatar
+              name={user.name}
+              index={user.id}
+              className="size-16 rounded-xl sm:size-20"
+              textSize="text-2xl"
+              hideTooltip
+            />
+            <span className="min-w-0">{user.name}</span>
+          </span>
+        }
+        actions={
+          <Button variant="outline" onClick={() => setEditOpen(true)}>
+            <Pencil /> Edit profile
+          </Button>
+        }
+      />
+
+      <dl className="grid gap-x-8 gap-y-5 border-y py-6 sm:grid-cols-3">
+        <div>
+          <dt className="text-sm text-muted-foreground">Email</dt>
+          <dd className="mt-1 truncate font-medium">{user.email}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-muted-foreground">Role</dt>
+          <dd className="mt-1 font-medium capitalize">{user.role.toLowerCase()}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-muted-foreground">Member since</dt>
+          <dd className="mt-1 font-medium">{formatDate(user.createdAt)}</dd>
+        </div>
+      </dl>
+
+      <section className="mt-10" aria-labelledby="profile-work">
+        <h2 id="profile-work" className="mb-4 text-lg font-semibold">
+          Your work
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {work.map((item) => (
+            <li key={item.kind}>
+              <Link
+                to={item.href}
+                className="flex items-center gap-3 rounded-xl border bg-card p-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                <KindIcon kind={item.kind} />
+                <span>
+                  <span className="block text-2xl font-semibold tabular-nums leading-none">
+                    {item.total ?? '–'}
+                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{item.label}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section
+        className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-destructive/30 p-5"
+        aria-labelledby="profile-delete"
+      >
+        <div>
+          <h2 id="profile-delete" className="font-semibold">
+            Delete account
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Permanently removes your account and your data. This can't be undone.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          onClick={() => setDeleteOpen(true)}
+        >
+          <Trash2 /> Delete account
+        </Button>
+      </section>
+
       <EditProfileDialog open={editOpen} onOpenChange={setEditOpen} user={user} />
       <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
-    </div>
+    </Page>
   );
 };
 

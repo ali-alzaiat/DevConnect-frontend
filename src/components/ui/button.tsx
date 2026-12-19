@@ -1,9 +1,8 @@
 import * as React from 'react';
-import { Slot } from 'radix-ui';
-
-import { cn } from '@/lib/utils';
+import { type VariantProps } from 'class-variance-authority';
 import { buttonVariants } from '@/constants';
-import { VariantProps } from 'class-variance-authority';
+import { cn } from '@/lib/utils';
+import { Slot } from 'radix-ui';
 
 function Button({
   className,

@@ -85,7 +85,7 @@ const ChatList = ({
                 className={clsx(
                   'w-full h-full flex items-center rounded-lg text-left transition-colors',
                   collapsed ? 'justify-center p-2' : 'gap-3 p-3',
-                  active ? 'bg-brand-tint' : 'hover:bg-surface-hover'
+                  active ? 'bg-secondary' : 'hover:bg-accent/70'
                 )}
               >
                 <span className="relative shrink-0">
@@ -99,13 +99,13 @@ const ChatList = ({
                   {online && (
                     <span
                       aria-label="Online"
-                      className="absolute bottom-0 right-0 size-2.5 rounded-full bg-green-500 ring-2 ring-surface"
+                      className="absolute bottom-0 right-0 size-2.5 rounded-full bg-online ring-2 ring-background"
                     />
                   )}
                   {collapsed && chat.unreadCount > 0 && (
                     <span
                       aria-label={`${chat.unreadCount} unread`}
-                      className="absolute -top-1 -right-1 bg-brand text-on-brand text-[10px] font-semibold rounded-full min-w-4.5 h-4.5 px-1 flex items-center justify-center ring-2 ring-surface"
+                      className="absolute -top-1 -right-1 bg-marker text-marker-foreground text-[10px] font-semibold rounded-full min-w-4.5 h-4.5 px-1 flex items-center justify-center ring-2 ring-background"
                     >
                       {formatUnread(chat.unreadCount)}
                     </span>
@@ -114,17 +114,24 @@ const ChatList = ({
                 {!collapsed && (
                   <>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium truncate">{chat.name}</span>
-                      <span className="block text-xs text-muted truncate">
+                      <span
+                        className={clsx(
+                          'block text-sm truncate',
+                          chat.unreadCount > 0 || active ? 'font-semibold' : 'font-medium'
+                        )}
+                      >
+                        {chat.name}
+                      </span>
+                      <span className="block text-xs text-muted-foreground truncate">
                         {getMessagePreview(chat.lastMessage)}
                       </span>
                     </span>
                     <span className="flex flex-col items-end gap-1 shrink-0">
-                      <span className="text-[10px] text-muted">
+                      <span className="text-[10px] text-muted-foreground">
                         {formatChatListTime(chat.lastMessage?.createdAt ?? chat.updatedAt)}
                       </span>
                       {chat.unreadCount > 0 && (
-                        <span className="bg-brand text-on-brand text-[10px] font-semibold rounded-full min-w-4.5 h-4.5 px-1.5 flex items-center justify-center">
+                        <span className="bg-marker text-marker-foreground text-[10px] font-semibold rounded-full min-w-4.5 h-4.5 px-1.5 flex items-center justify-center">
                           {formatUnread(chat.unreadCount)}
                         </span>
                       )}

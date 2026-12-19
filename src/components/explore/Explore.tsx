@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import Header from '../general/header';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import clsx from 'clsx';
+import { useSearchParams } from 'react-router';
 import { Search } from 'lucide-react';
+import Page from '../general/Page';
+import PageHeader from '../general/PageHeader';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useCheckLoginStatus } from '@/api/generated/auth/auth';
 import UsersResults from './UsersResults';
@@ -12,16 +12,12 @@ import ProjectsResults from './ProjectsResults';
 import ArticlesResults from './ArticlesResults';
 import SnippetsResults from './SnippetsResults';
 import { tabs } from './constants';
-
-const tabButtonClass = (isActive: boolean) =>
-  clsx(
-    'px-4 py-2 text-sm rounded-md transition-colors',
-    isActive ? 'bg-brand-tint text-in-brand font-medium' : 'text-secondary hover:bg-surface-hover'
-  );
+import type { ExploreTab } from './types';
 
 const Explore = () => {
-  const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('projects');
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
+  const [activeTab, setActiveTab] = useState<ExploreTab>('projects');
   const debouncedQuery = useDebouncedValue(query.trim(), 300);
   const { data: user } = useCheckLoginStatus();
   const visibleTabs = tabs.filter((tab) => tab.value !== 'users' || user?.role === 'ADMIN');
@@ -30,44 +26,47 @@ const Explore = () => {
     : (visibleTabs[0]?.value ?? 'projects');
 
   return (
-    <div className="explore-container">
-      <Breadcrumbs items={[{ label: 'Explore' }]} />
-      <Header
+    <Page>
+      <PageHeader
         title="Explore"
-        description="Browse and search users, projects, articles, and snippets."
+        description="Find projects, articles and snippets across DevConnect."
+        className="pb-6"
       />
-      <div className="px-3 mt-4 relative max-w-xl">
-        <Search className="absolute left-6 top-1/2 -translate-y-1/2 size-4 text-muted" />
+      <div className="relative mb-6 max-w-2xl">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
         <Input
-          className="pl-9"
-          placeholder="Search..."
+          type="text"
+          enterKeyHint="search"
+          aria-label="Search"
+          className="h-12 rounded-lg pl-11 text-base md:text-base"
+          placeholder="Search by title, description or tag"
           value={query}
+          autoFocus
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
-      <div className="flex gap-2 px-3 mt-4">
-        {visibleTabs.map((tab) => (
-          <Button
-            key={tab.value}
-            variant="ghost"
-            className={tabButtonClass(effectiveTab === tab.value)}
-            onClick={() => setActiveTab(tab.value)}
-          >
-            {tab.label}
-          </Button>
-        ))}
-      </div>
-      {effectiveTab === 'users' && <UsersResults key={debouncedQuery} query={debouncedQuery} />}
-      {effectiveTab === 'projects' && (
-        <ProjectsResults key={debouncedQuery} query={debouncedQuery} />
-      )}
-      {effectiveTab === 'articles' && (
-        <ArticlesResults key={debouncedQuery} query={debouncedQuery} />
-      )}
-      {effectiveTab === 'snippets' && (
-        <SnippetsResults key={debouncedQuery} query={debouncedQuery} />
-      )}
-    </div>
+      <Tabs value={effectiveTab} onValueChange={(value) => setActiveTab(value as ExploreTab)}>
+        <TabsList variant="line" className="mb-6 w-full justify-start border-b">
+          {visibleTabs.map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value} className="flex-none px-3">
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="users">
+          <UsersResults key={debouncedQuery} query={debouncedQuery} />
+        </TabsContent>
+        <TabsContent value="projects">
+          <ProjectsResults key={debouncedQuery} query={debouncedQuery} />
+        </TabsContent>
+        <TabsContent value="articles">
+          <ArticlesResults key={debouncedQuery} query={debouncedQuery} />
+        </TabsContent>
+        <TabsContent value="snippets">
+          <SnippetsResults key={debouncedQuery} query={debouncedQuery} />
+        </TabsContent>
+      </Tabs>
+    </Page>
   );
 };
 

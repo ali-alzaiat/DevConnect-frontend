@@ -1,21 +1,23 @@
-import * as React from 'react'
-import * as LabelPrimitive from '@radix-ui/react-label'
-import { Slot } from '@radix-ui/react-slot'
+'use client';
+
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+import type { Label as LabelPrimitive } from 'radix-ui';
+import { Slot } from 'radix-ui';
 import {
   Controller,
   FormProvider,
   type ControllerProps,
   type FieldPath,
   type FieldValues
-} from 'react-hook-form'
+} from 'react-hook-form';
 
-import { cn } from '@/lib/utils'
-import { Label } from '@/components/ui/label'
-import { useFormField } from '@/hooks/useFormField'
-import { FormItemContext } from '../../contexts/FormItemContext'
-import { FormFieldContext } from '../../contexts/FormFieldContext'
+import { Label } from '@/components/ui/label';
+import { useFormField } from '@/hooks/useFormField';
+import { FormItemContext } from '@/contexts/FormItemContext';
+import { FormFieldContext } from '@/contexts/FormFieldContext';
 
-const Form = FormProvider
+const Form = FormProvider;
 
 const FormField = <
   TFieldValues extends FieldValues = FieldValues,
@@ -27,21 +29,21 @@ const FormField = <
     <FormFieldContext.Provider value={{ name: props.name }}>
       <Controller {...props} />
     </FormFieldContext.Provider>
-  )
-}
+  );
+};
 
 function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
-  const id = React.useId()
+  const id = React.useId();
 
   return (
     <FormItemContext.Provider value={{ id }}>
       <div data-slot="form-item" className={cn('grid gap-2', className)} {...props} />
     </FormItemContext.Provider>
-  )
+  );
 }
 
 function FormLabel({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
-  const { error, formItemId } = useFormField()
+  const { error, formItemId } = useFormField();
 
   return (
     <Label
@@ -51,54 +53,54 @@ function FormLabel({ className, ...props }: React.ComponentProps<typeof LabelPri
       htmlFor={formItemId}
       {...props}
     />
-  )
+  );
 }
 
-function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
+function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
+  const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
 
   return (
-    <Slot
+    <Slot.Root
       data-slot="form-control"
       id={formItemId}
       aria-describedby={!error ? `${formDescriptionId}` : `${formDescriptionId} ${formMessageId}`}
       aria-invalid={!!error}
       {...props}
     />
-  )
+  );
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
-  const { formDescriptionId } = useFormField()
+  const { formDescriptionId } = useFormField();
 
   return (
     <p
       data-slot="form-description"
       id={formDescriptionId}
-      className={cn('text-muted-foreground text-sm', className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
     />
-  )
+  );
 }
 
 function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
-  const { error, formMessageId } = useFormField()
-  const body = error ? String(error?.message ?? '') : props.children
+  const { error, formMessageId } = useFormField();
+  const body = error ? String(error?.message ?? '') : props.children;
 
   if (!body) {
-    return null
+    return null;
   }
 
   return (
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn('text-destructive text-sm', className)}
+      className={cn('text-sm text-destructive', className)}
       {...props}
     >
       {body}
     </p>
-  )
+  );
 }
 
-export { Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, FormField }
+export { Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, FormField };

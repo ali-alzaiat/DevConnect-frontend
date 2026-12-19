@@ -1,6 +1,6 @@
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import { ItemTypes } from '@/constants';
-import clsx from 'clsx';
+import { cn } from '@/lib/utils';
 import { CalendarIcon } from 'lucide-react';
 import { useCallback, useRef } from 'react';
 import { useDrop, useDrag } from 'react-dnd';
@@ -8,6 +8,16 @@ import TaskPriorityTag from '../TaskPriorityTag/TaskPriorityTag';
 import TaskTypeTag from '../TaskTypeTag/TaskTypeTag';
 import { Task, TaskDragItem } from './types';
 import { Identifier, XYCoord } from 'dnd-core';
+
+const startOfToday = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+/** "2026-12-24" as "24 Dec". */
+const formatDue = (date: string) =>
+  new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
 export const TaskItem = ({
   task,
@@ -95,26 +105,44 @@ export const TaskItem = ({
     [drag, drop]
   );
 
+  const overdue =
+    task.status !== 'done' && !!task.dueDate && new Date(task.dueDate) < startOfToday();
+
   return (
     <div
       ref={setNodeRef}
       data-handler-id={handlerId}
-      className={`mb-2 bg-topbar rounded-md border border-transparent hover:border-brand transition-colors p-3 cursor-pointer ${isDragging ? 'opacity-50' : ''}`}
+      className={cn(
+        'group mb-2 cursor-grab rounded-lg border bg-card p-3 shadow-xs transition-[border-color,opacity] hover:border-foreground/25 active:cursor-grabbing',
+        isDragging && 'opacity-40'
+      )}
     >
-      <span className="text-lg font-medium text-primary">{task.title}</span>
-      <div className="flex items-center gap-2 flex-wrap mt-2">
-        <TaskPriorityTag priority={task.priority} />
-        <TaskTypeTag type={task.type} />
-        <span
-          className={clsx(
-            'flex items-center gap-1 text-xs ml-auto',
-            new Date(task.dueDate) < new Date() ? 'text-error' : 'text-secondary'
+      <p className="text-sm font-medium leading-snug text-pretty">{task.title}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        {task.type && <TaskTypeTag type={task.type} />}
+        {task.priority && <TaskPriorityTag priority={task.priority} />}
+        <span className="ml-auto flex items-center gap-2">
+          {task.dueDate && (
+            <span
+              className={cn(
+                'flex items-center gap-1 text-xs tabular-nums',
+                overdue ? 'font-medium text-destructive' : 'text-muted-foreground'
+              )}
+            >
+              <CalendarIcon className="size-3" aria-hidden="true" />
+              {overdue && <span className="sr-only">Overdue,</span>}
+              {formatDue(task.dueDate)}
+            </span>
           )}
-        >
-          <CalendarIcon className="size-3" />
-          {task.dueDate}
+          {task.assignee.id > 0 && (
+            <InitialsAvatar
+              name={task.assignee.name}
+              index={task.assignee.id}
+              className="size-5"
+              textSize="text-[9px]"
+            />
+          )}
         </span>
-        <InitialsAvatar name={task.assignee.name} index={task.assignee.id || 0} />
       </div>
     </div>
   );
