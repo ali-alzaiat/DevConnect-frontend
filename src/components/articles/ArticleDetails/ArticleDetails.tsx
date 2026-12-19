@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { NotebookPen, Pencil, Trash2 } from 'lucide-react';
 import { useGetArticleById } from '@/api/generated/articles/articles';
 import { canEditItem } from '@/lib/permissions';
@@ -12,6 +10,7 @@ import { CustomSpinner } from '@/components/general/CustomSpinner';
 import EmptyContent from '@/components/general/EmptyContent';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import { Button } from '@/components/ui/button';
+import ArticleContent from '@/components/articles/ArticleContent/ArticleContent';
 import EditArticleDialog from './EditArticleDialog';
 import DeleteArticleDialog from './DeleteArticleDialog';
 
@@ -88,9 +87,7 @@ const ArticleDetails = () => {
         }
         className="border-b mb-10"
       />
-      <div className="prose-dc">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown>
-      </div>
+      <ArticleContent markdown={article.content} />
       <EditArticleDialog open={editOpen} onOpenChange={setEditOpen} article={article} />
       <DeleteArticleDialog
         open={deleteOpen}

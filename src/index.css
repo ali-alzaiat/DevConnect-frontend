@@ -358,7 +358,8 @@
     border-radius: 4px;
     padding: 0.1em 0.35em;
   }
-  .prose-dc pre {
+  /* Embedded components (such as snippet embeds) style their own code. */
+  .prose-dc pre:not(.not-prose-dc *) {
     font-size: 0.85rem;
     line-height: 1.6;
     background: var(--code-bg);

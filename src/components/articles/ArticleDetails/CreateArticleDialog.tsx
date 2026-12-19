@@ -67,7 +67,9 @@ const CreateArticleDialog = ({ open, onOpenChange }: CreateArticleDialogProps) =
         <DialogHeader>
           <DialogTitle>Write an article</DialogTitle>
           <DialogDescription>
-            Markdown works in the content: headings, lists, links and code blocks.
+            Markdown works in the content: headings, lists, links and code blocks. To embed one of
+            your snippets, put <code className="font-mono">{'{% snippet 123 %}'}</code> on its own
+            line.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>

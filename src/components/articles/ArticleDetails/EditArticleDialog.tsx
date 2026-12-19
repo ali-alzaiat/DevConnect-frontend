@@ -68,7 +68,10 @@ const EditArticleDialog = ({ open, onOpenChange, article }: EditArticleDialogPro
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit article</DialogTitle>
-          <DialogDescription>Changes show up as soon as you save.</DialogDescription>
+          <DialogDescription>
+            Changes show up as soon as you save. To embed one of your snippets, put{' '}
+            <code className="font-mono">{'{% snippet 123 %}'}</code> on its own line.
+          </DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
