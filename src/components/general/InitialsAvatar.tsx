@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
@@ -16,19 +16,26 @@ type InitialsAvatarProps = {
   name: string;
   index: number;
   hideTooltip?: boolean;
+  /** Profile picture; the initials show until it loads or if it fails */
+  src?: string;
 };
 
-/** A person's initials on a tint picked from their id, so a person keeps one color. */
+/**
+ * A person's picture, or their initials on a tint picked from their id, so a
+ * person keeps one color.
+ */
 function InitialsAvatar({
   className,
   name,
   index,
   textSize,
-  hideTooltip = false
+  hideTooltip = false,
+  src
 }: InitialsAvatarProps) {
   const tone = tones[Math.abs(index) % tones.length];
   const avatar = (
     <Avatar className={cn('size-7', className)}>
+      {src && <AvatarImage src={src} alt="" className="object-cover" />}
       <AvatarFallback className={cn('font-semibold', textSize || 'text-[11px]', tone)}>
         {getInitials(name)}
       </AvatarFallback>
