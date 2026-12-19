@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Task as ApiTask } from '@/api/model';
+import { Task as ApiTask, ProjectResponseDto } from '@/api/model';
 import {
   getGetAllProjectsQueryKey,
   getGetProjectByIdQueryKey,
@@ -63,8 +63,13 @@ const ProjectDetailsContent = ({
         return [...prev, mapApiTaskToLocal(saved, lastOrder + 1)];
       });
 
-      // Refresh the header progress and the projects list in the background
-      void queryClient.invalidateQueries({ queryKey: getGetProjectByIdQueryKey(projectId) });
+      // Put the saved task in the cached project right away, so the board can
+      // move it before the refetch finishes, then refresh in the background
+      const projectKey = getGetProjectByIdQueryKey(projectId);
+      queryClient.setQueryData<ProjectResponseDto>(projectKey, (project) =>
+        project ? { ...project, tasks: [...(project.tasks ?? []), saved] } : project
+      );
+      void queryClient.invalidateQueries({ queryKey: projectKey });
       void queryClient.invalidateQueries({ queryKey: getGetAllProjectsQueryKey() });
     },
     [createTask, projectId, queryClient]
