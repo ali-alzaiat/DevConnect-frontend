@@ -5,6 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { ArticleStatus } from './articleStatus';
 import type { Visibility } from './visibility';
 
 export interface UpdateArticleDto {
@@ -13,4 +14,8 @@ export interface UpdateArticleDto {
   content?: string;
   /** PUBLIC is listed for everyone signed in, UNLISTED opens by link only, PRIVATE is for the owner and people it is shared with */
   visibility?: Visibility;
+  /** DRAFT and SCHEDULED articles are seen by their author only. SCHEDULED needs publishAt */
+  status?: ArticleStatus;
+  /** When a SCHEDULED article goes live (ISO 8601, must be in the future) */
+  publishAt?: string;
 }

@@ -5,6 +5,7 @@
  * The DevConnect API documentation
  * OpenAPI spec version: 1.0
  */
+import type { ArticleStatus } from './articleStatus';
 import type { ListScope } from './listScope';
 
 export type GetAllArticlesParams = {
@@ -18,4 +19,8 @@ export type GetAllArticlesParams = {
    * all (default): yours, shared with you and everyone public. mine: yours and shared with you only
    */
   scope?: ListScope;
+  /**
+   * PUBLISHED (default), newest first. DRAFT (last edited first) and SCHEDULED (soonest first) list only your own
+   */
+  status?: ArticleStatus;
 };
