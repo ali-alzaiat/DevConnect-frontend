@@ -15,6 +15,10 @@ export interface ArticleResponseDto {
   description: string;
   content: string;
   tags: string[];
+  /** Cover image address: a full URL when files are served from a public bucket, otherwise a path on this API */
+  coverImageUrl?: string;
+  /** Estimated minutes to read, calculated when the article is saved */
+  readingTimeMinutes: number;
   author: ArticleResponseDtoAuthor;
   createdAt: string;
   updatedAt: string;

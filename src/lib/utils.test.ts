@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cn, getPersonId, getPersonName, readingMinutes } from './utils';
+import { cn, getPersonId, getPersonName } from './utils';
 
 describe('cn utility', () => {
   it('deduplicates conflicting tailwind classes', () => {
@@ -30,12 +30,5 @@ describe('getPersonName and getPersonId', () => {
     expect(getPersonName(null, 'Nobody')).toBe('Nobody');
     expect(getPersonId({ id: 7 })).toBe(7);
     expect(getPersonId(undefined)).toBe(0);
-  });
-});
-
-describe('readingMinutes', () => {
-  it('rounds to whole minutes with a minimum of one', () => {
-    expect(readingMinutes('')).toBe(1);
-    expect(readingMinutes(Array(660).fill('word').join(' '))).toBe(3);
   });
 });

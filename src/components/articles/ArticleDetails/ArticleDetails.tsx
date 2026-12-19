@@ -8,7 +8,8 @@ import { canChangeVisibility, canEditItem } from '@/lib/permissions';
 import { useChangeArticleVisibility } from '@/hooks/api/useChangeVisibility';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
 import VisibilityMenu from '@/components/general/Visibility/VisibilityMenu';
-import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
+import { getPersonId, getPersonName } from '@/lib/utils';
+import ArticleCover from '@/components/articles/CoverImage/ArticleCover';
 import Page from '@/components/general/Page';
 import PageHeader from '@/components/general/PageHeader';
 import { CustomSpinner } from '@/components/general/CustomSpinner';
@@ -81,7 +82,7 @@ const ArticleDetails = () => {
               )}
             </span>
             <span>{formatDate(article.updatedAt)}</span>
-            <span>{readingMinutes(article.content)} min read</span>
+            <span>{article.readingTimeMinutes} min read</span>
             {!isOwner && <VisibilityBadge visibility={article.visibility} showPublic />}
             {article.tags.map((tag) => (
               <TagLink key={tag} tag={tag} />
@@ -114,6 +115,9 @@ const ArticleDetails = () => {
         }
         className="border-b mb-10"
       />
+      {article.coverImageUrl && (
+        <ArticleCover url={article.coverImageUrl} priority className="mb-10" />
+      )}
       <div className="prose-dc">
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content}</ReactMarkdown>
       </div>

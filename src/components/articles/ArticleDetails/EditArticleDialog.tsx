@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,7 +25,9 @@ import { useUpdateArticle } from '@/api/generated/articles/articles';
 import { toast } from 'sonner';
 import VisibilityField from '@/components/general/Visibility/VisibilityField';
 import { Visibility } from '@/api/model';
-import { parseTagInput } from '@/lib/tags';
+import { MAX_ARTICLE_TAGS, parseTagInput } from '@/lib/tags';
+import CoverImageField from '@/components/articles/CoverImage/CoverImageField';
+import { useArticleCover, type CoverChange } from '@/hooks/api/useArticleCover';
 
 type EditArticleDialogProps = {
   open: boolean;
@@ -36,6 +39,7 @@ type EditArticleDialogProps = {
     content: string;
     tags: string[];
     visibility: Visibility;
+    coverImageUrl?: string;
   };
   /** Editors who are not the owner can change the content but not who sees it. */
   canChangeVisibility?: boolean;
@@ -48,7 +52,12 @@ const formSchema = z.object({
     .min(1, 'Description is required')
     .max(200, 'Description must be less than 200 characters'),
   content: z.string().min(1, 'Content is required'),
-  tags: z.string(),
+  tags: z
+    .string()
+    .refine(
+      (value) => parseTagInput(value, Infinity).length <= MAX_ARTICLE_TAGS,
+      `Use at most ${MAX_ARTICLE_TAGS} tags`
+    ),
   visibility: z.enum([Visibility.PUBLIC, Visibility.UNLISTED, Visibility.PRIVATE])
 });
 
@@ -61,6 +70,8 @@ const EditArticleDialog = ({
   canChangeVisibility = false
 }: EditArticleDialogProps) => {
   const { mutateAsync: updateArticle, isPending } = useUpdateArticle();
+  const { saveCover, isPending: isSavingCover } = useArticleCover();
+  const [cover, setCover] = useState<CoverChange>();
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -73,28 +84,51 @@ const EditArticleDialog = ({
   });
 
   const onSubmit = async ({ visibility, tags, ...fields }: FormValues) => {
-    const content = { ...fields, tags: parseTagInput(tags) };
+    const content = { ...fields, tags: parseTagInput(tags, MAX_ARTICLE_TAGS) };
     try {
       await updateArticle({
         id: article.id,
         data: canChangeVisibility ? { ...content, visibility } : content
       });
-      toast.success('Article saved');
-      onOpenChange(false);
     } catch {
       toast.error("Couldn't save the article. Try again.");
+      return;
+    }
+    try {
+      await saveCover(article.id, cover);
+      toast.success('Article saved');
+      setCover(undefined);
+      onOpenChange(false);
+    } catch {
+      toast.error("The changes are saved, but the cover image didn't upload. Try again.");
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // A picked cover that wasn't saved is dropped with the dialog
+        if (!next) setCover(undefined);
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit article</DialogTitle>
           <DialogDescription>Changes show up as soon as you save.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="space-y-2">
+              <span className="text-sm font-medium">Cover image</span>
+              <CoverImageField
+                currentUrl={article.coverImageUrl}
+                value={cover}
+                onChange={setCover}
+                disabled={isPending || isSavingCover}
+              />
+            </div>
             <FormField
               control={form.control}
               name="title"
@@ -148,7 +182,7 @@ const EditArticleDialog = ({
                     <Input placeholder="e.g. react, testing, career" {...field} />
                   </FormControl>
                   <FormDescription>
-                    Up to 10, separated by commas. People who follow a tag see your article.
+                    Up to 4, separated by commas. People who follow a tag see your article.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -177,8 +211,8 @@ const EditArticleDialog = ({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? 'Saving...' : 'Save changes'}
+              <Button type="submit" disabled={isPending || isSavingCover}>
+                {isPending || isSavingCover ? 'Saving...' : 'Save changes'}
               </Button>
             </div>
           </form>

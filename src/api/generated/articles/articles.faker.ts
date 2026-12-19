@@ -29,6 +29,11 @@ export const getGetAllArticlesResponseMock = (): GetAllArticles200 => ({
         tags: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
           () => faker.string.alpha({ length: { min: 10, max: 20 } })
         ),
+        coverImageUrl: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          undefined
+        ]),
+        readingTimeMinutes: faker.number.float({ fractionDigits: 2 }),
         author: {},
         createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
         updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -53,6 +58,11 @@ export const getCreateArticleResponseMock = (
   tags: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
     faker.string.alpha({ length: { min: 10, max: 20 } })
   ),
+  coverImageUrl: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  readingTimeMinutes: faker.number.float({ fractionDigits: 2 }),
   author: {},
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -74,6 +84,11 @@ export const getGetArticleByIdResponseMock = (
   tags: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
     faker.string.alpha({ length: { min: 10, max: 20 } })
   ),
+  coverImageUrl: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  readingTimeMinutes: faker.number.float({ fractionDigits: 2 }),
   author: {},
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -95,6 +110,63 @@ export const getUpdateArticleResponseMock = (
   tags: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
     faker.string.alpha({ length: { min: 10, max: 20 } })
   ),
+  coverImageUrl: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  readingTimeMinutes: faker.number.float({ fractionDigits: 2 }),
+  author: {},
+  createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
+  permission: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
+    undefined
+  ]),
+  ...overrideResponse
+});
+
+export const getUploadArticleCoverResponseMock = (
+  overrideResponse: Partial<Extract<ArticleResponseDto, object>> = {}
+): ArticleResponseDto => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  content: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  tags: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.string.alpha({ length: { min: 10, max: 20 } })
+  ),
+  coverImageUrl: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  readingTimeMinutes: faker.number.float({ fractionDigits: 2 }),
+  author: {},
+  createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  visibility: faker.helpers.arrayElement(Object.values(Visibility)),
+  permission: faker.helpers.arrayElement([
+    faker.helpers.arrayElement(['ADMIN', 'OWNER', 'EDIT', 'SHARE', 'VIEW'] as const),
+    undefined
+  ]),
+  ...overrideResponse
+});
+
+export const getRemoveArticleCoverResponseMock = (
+  overrideResponse: Partial<Extract<ArticleResponseDto, object>> = {}
+): ArticleResponseDto => ({
+  id: faker.number.float({ fractionDigits: 2 }),
+  title: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  description: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  content: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  tags: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() =>
+    faker.string.alpha({ length: { min: 10, max: 20 } })
+  ),
+  coverImageUrl: faker.helpers.arrayElement([
+    faker.string.alpha({ length: { min: 10, max: 20 } }),
+    undefined
+  ]),
+  readingTimeMinutes: faker.number.float({ fractionDigits: 2 }),
   author: {},
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
