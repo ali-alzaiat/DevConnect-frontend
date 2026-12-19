@@ -1,4 +1,5 @@
 import {
+  Bookmark,
   Braces,
   Compass,
   House,
@@ -14,7 +15,8 @@ export const workspaceNav: NavItem[] = [
   { name: 'Home', icon: House, path: '/home' },
   { name: 'Projects', icon: KanbanSquare, path: '/projects' },
   { name: 'Articles', icon: NotebookPen, path: '/articles' },
-  { name: 'Snippets', icon: Braces, path: '/snippets' }
+  { name: 'Snippets', icon: Braces, path: '/snippets' },
+  { name: 'Reading list', icon: Bookmark, path: '/reading-list' }
 ];
 
 export const peopleNav: NavItem[] = [

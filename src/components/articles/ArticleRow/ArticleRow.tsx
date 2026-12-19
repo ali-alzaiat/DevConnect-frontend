@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
-import type { ArticleResponseDto } from '@/api/model';
+import { BookmarkType, type ArticleResponseDto } from '@/api/model';
 import InitialsAvatar from '@/components/general/InitialsAvatar';
 import { getPersonId, getPersonName, readingMinutes } from '@/lib/utils';
 import { timeAgo } from '@/lib/time-ago';
 import { cn } from '@/lib/utils';
 import VisibilityBadge from '@/components/general/Visibility/VisibilityBadge';
+import BookmarkButton from '@/components/general/Bookmark/BookmarkButton';
 
 type ArticleRowProps = {
   article: ArticleResponseDto;
@@ -19,7 +20,12 @@ const ArticleRow = ({ article, compact = false, className }: ArticleRowProps) =>
   const minutes = readingMinutes(article.content);
 
   return (
-    <article className={cn('group relative py-5', className)}>
+    <article className={cn('group relative py-5 pr-10', className)}>
+      <BookmarkButton
+        type={BookmarkType.article}
+        id={article.id}
+        className={cn('absolute right-0', compact ? 'top-4' : 'top-5')}
+      />
       <h3
         className={cn(
           'font-semibold tracking-[-0.012em] text-pretty [font-stretch:90%]',
